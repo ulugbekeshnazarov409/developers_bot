@@ -18,6 +18,7 @@ import { shortDate, timeAgo } from "@/lib/time";
 import type { ActivityItem, Member, Post } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
+import { gradientCss } from "@/lib/channel-theme";
 import { EditProfileSheet } from "./edit-profile-sheet";
 import { PostList } from "./post-list";
 import { PostRow } from "./post-card";
@@ -107,29 +108,30 @@ export function DeveloperProfile({ id }: { id?: string }) {
       />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[var(--feed-w)]">
-          <header className="px-4 pb-4 pt-5">
-            <div className="flex items-start gap-4">
-              <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-16 text-xl" />
-              <div className="min-w-0 flex-1">
-                <h2 className="t-display truncate">{view.name}</h2>
-                <p className="t-meta mt-0.5 flex flex-wrap items-center gap-x-1.5">
-                  {view.username && <span>@{view.username}</span>}{view.username && role && <span>·</span>}{role && <span>{role}</span>}
-                  {LEVEL_KEY[view.level] && <Badge variant="outline" className="ml-1">{t(LEVEL_KEY[view.level])}</Badge>}
-                </p>
-                {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
+          <header className="pb-4">
+            <div className="h-24 sm:h-28" style={{ background: gradientCss(view.id ?? "me", 135) }} aria-hidden />
+            <div className="px-4">
+              <div className="-mt-9 flex items-end justify-between gap-3">
+                <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-[72px] text-2xl ring-4 ring-background" />
+                {isMe
+                  ? <Button size="sm" variant="secondary" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
+                  : <Button size="sm" variant={view.following ? "secondary" : "default"} onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
               </div>
-              {isMe
-                ? <Button size="sm" variant="secondary" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
-                : <Button size="sm" variant={view.following ? "secondary" : "default"} onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
-            </div>
+              <h2 className="t-display mt-3 break-words">{view.name}</h2>
+              <p className="t-meta mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                {view.username && <span>@{view.username}</span>}{view.username && role && <span>·</span>}{role && <span className="whitespace-nowrap">{role}</span>}
+                {LEVEL_KEY[view.level] && <Badge variant="outline" className="whitespace-nowrap">{t(LEVEL_KEY[view.level])}</Badge>}
+              </p>
+              {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
             {view.bio ? <p className="prose-body mt-4 text-[length:calc(0.9375rem*var(--fs-scale))]">{view.bio}</p> : isMe ? <p className="t-meta mt-4">{t("dev.noBio")}</p> : null}
             {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-text-2">{s}</span>)}</div>}
-            <div className="mt-5 grid grid-cols-4 gap-3">
+            <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-3">
               {!isMe && <Stat label={t("dev.reputation")} value={view.reputation} />}
               {!isMe && <Stat label={t("dev.followers")} value={view.followers} />}
               <Stat label={t("dev.following")} value={view.followingCount} />
               <Stat label={t("dev.tab.posts")} value={view.posts} />
               {!isMe && <Stat label={t("dev.contributions")} value={view.posts + view.comments} />}
+            </div>
             </div>
           </header>
 

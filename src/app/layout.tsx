@@ -27,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="uz"
       suppressHydrationWarning
+      data-style="expressive"
       className={`${inter.variable} ${jetbrains.variable} dark h-full antialiased`}
     >
       <head>

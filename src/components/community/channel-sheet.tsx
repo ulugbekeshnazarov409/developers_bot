@@ -12,7 +12,7 @@ import { haptic } from "@/lib/haptics";
 import { channelLink, shareChannel } from "@/lib/share";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
-import { ChannelIcon } from "./channel-icon";
+import { ChannelTile } from "./channel-icon";
 
 /** Quick channel view (from search / deep links): join, open the channel page, share, owner tools. */
 export function ChannelSheet() {
@@ -41,7 +41,7 @@ export function ChannelSheet() {
         {channel && (
           <div className="space-y-4 px-4 pb-4 pt-1">
             <div className="flex items-start gap-3">
-              <span className="grid size-12 shrink-0 place-items-center rounded-md border border-border bg-secondary text-text-2"><ChannelIcon id={channel.id} className="size-6" /></span>
+              <ChannelTile id={channel.id} className="size-12" iconClass="size-6" />
               <div className="min-w-0">
                 <DrawerTitle className="t-display">{chText.name(channel.id, channel.name)}</DrawerTitle>
                 <p className="mt-1 text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{chText.desc(channel.id, channel.description) || "—"}</p>

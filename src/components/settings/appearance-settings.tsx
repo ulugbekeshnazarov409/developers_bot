@@ -17,7 +17,7 @@ import { usePrefs } from "@/store/prefs-store";
 import { Group, Row } from "./field";
 
 const ACCENTS = [
-  { id: "neutral", css: "var(--foreground)" }, { id: "blue", css: "#3b82f6" }, { id: "violet", css: "#8b5cf6" },
+  { id: "telegram", css: "linear-gradient(135deg,#3390ec,#8774e1)" }, { id: "neutral", css: "var(--foreground)" }, { id: "blue", css: "#3b82f6" }, { id: "violet", css: "#8b5cf6" },
   { id: "emerald", css: "#10b981" }, { id: "amber", css: "#f59e0b" }, { id: "rose", css: "#f43f5e" },
 ] as const;
 
@@ -50,6 +50,12 @@ export function AppearanceSettings() {
             <Group title={t("ap.theme")} hint={inTelegram ? undefined : t("ap.theme.telegramHint")}>
               <Row label="" stack>
                 <TabsBar layoutId="ap-theme" value={p.theme} onChange={(v) => transitionTheme(() => set({ theme: v as Prefs["theme"] }))} items={[{ id: "dark", label: t("ap.theme.dark") }, { id: "light", label: t("ap.theme.light") }, { id: "system", label: t("ap.theme.system") }, { id: "telegram", label: t("ap.theme.telegram") }]} />
+              </Row>
+            </Group>
+
+            <Group title={t("ap.style")} hint={t("ap.style.hint")}>
+              <Row label="" stack>
+                <TabsBar layoutId="ap-style" value={p.ui} onChange={(v) => set({ ui: v as Prefs["ui"] })} items={[{ id: "expressive", label: t("ap.style.expressive") }, { id: "minimal", label: t("ap.style.minimal") }]} />
               </Row>
             </Group>
 

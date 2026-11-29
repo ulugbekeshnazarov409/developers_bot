@@ -12,8 +12,8 @@ function Avatar({ name, id, src, className }: { name: string; id: string; src?: 
     <A.Root className={cn("avatar-slot relative inline-grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-border align-middle text-[length:calc(0.8125rem*var(--fs-scale))] font-semibold", className)}>
       {src && <A.Image src={src} alt={name} className="size-full object-cover" />}
       <A.Fallback
-        className="grid size-full place-items-center"
-        style={{ background: `color-mix(in oklab, hsl(${h} 65% 52%) 20%, var(--surface))`, color: `color-mix(in oklab, hsl(${h} 70% 55%) 85%, var(--foreground))` }}
+        className="avatar-fb grid size-full place-items-center"
+        style={{ "--h": h, background: `color-mix(in oklab, hsl(${h} 65% 52%) 20%, var(--surface))`, color: `color-mix(in oklab, hsl(${h} 70% 55%) 85%, var(--foreground))` } as React.CSSProperties}
       >
         {name.trim()[0]?.toUpperCase()}
       </A.Fallback>

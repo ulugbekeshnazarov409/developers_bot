@@ -7,7 +7,7 @@ import { useChannelText, useT } from "@/i18n";
 import { shareChannel } from "@/lib/share";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
-import { ChannelIcon } from "./channel-icon";
+import { ChannelTile } from "./channel-icon";
 import { PostList } from "./post-list";
 
 /** A channel's own page: header, join, and its posts. */
@@ -34,7 +34,7 @@ export function ChannelPage({ id }: { id: string }) {
       />
       <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">
         <div className="hairline-b flex items-start gap-3 px-4 py-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-md border border-border bg-secondary text-text-2"><ChannelIcon id={channel.id} className="size-5" /></span>
+          <ChannelTile id={channel.id} className="size-12" iconClass="size-6" />
           <div className="min-w-0 flex-1">
             <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{chText.desc(channel.id, channel.description) || "—"}</p>
             <p className="t-meta mt-1.5 flex flex-wrap items-center gap-x-3"><span className="inline-flex items-center gap-1"><Users className="size-3.5" />{t("ch.members", { n: channel.members })}</span><span>{t("chx.posts", { n: channel.posts })}</span><span>{channel.owner ? t("chx.owner", { name: channel.owner.name }) : t("chx.official")}</span></p>

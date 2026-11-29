@@ -10,7 +10,7 @@ export function Chip({ label, selected, onClick, compact }: { label: string; sel
       type="button"
       whileTap={{ scale: 0.93 }}
       onClick={() => { haptic.selection(); onClick(); }}
-      aria-pressed={selected}
+      aria-pressed={selected} data-chip
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", compact ? "h-8 px-3 text-[length:calc(0.84375rem*var(--fs-scale))]" : "h-10 px-4 text-[length:calc(0.9375rem*var(--fs-scale))]",
         selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-2 hover:bg-secondary hover:text-foreground",

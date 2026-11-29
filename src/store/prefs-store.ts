@@ -17,7 +17,7 @@ type State = Prefs & {
 };
 
 const pick = (s: State): Prefs => ({
-  v: 1, updatedAt: s.updatedAt, theme: s.theme, accent: s.accent, customAccent: s.customAccent, density: s.density, radius: s.radius,
+  v: 1, updatedAt: s.updatedAt, theme: s.theme, ui: s.ui, accent: s.accent, customAccent: s.customAccent, density: s.density, radius: s.radius,
   motion: s.motion, layout: s.layout, background: s.background, showMeta: s.showMeta, showAvatars: s.showAvatars, code: s.code, type: s.type,
 });
 

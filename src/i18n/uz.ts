@@ -341,6 +341,15 @@ export const uz = {
   "ep.bioHint": "Qisqa va aniq yozing",
   "ep.cityPh": "Shahar yoki mamlakat",
   "ep.saved": "Profil yangilandi",
+  "nav.s.home": "Bosh",
+  "nav.s.explore": "Kashf",
+  "nav.s.notifications": "Xabarlar",
+  "nav.s.more": "Yana",
+  "ap.style": "Interfeys uslubi",
+  "ap.style.expressive": "Jonli",
+  "ap.style.minimal": "Minimal",
+  "ap.style.hint": "Jonli — rangli, yumaloq, Telegram uslubida. Minimal — monoxrom va cheklangan.",
+  "ap.accent.telegram": "Telegram",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

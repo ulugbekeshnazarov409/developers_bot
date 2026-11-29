@@ -44,7 +44,7 @@ export function Cell({ icon, title, subtitle, trailing, value, chevron, selected
         className,
       )}
     >
-      {icon && <span className={cn("grid size-5 shrink-0 place-items-center transition-colors", selected ? "text-foreground" : "text-text-2", destructive && "text-destructive")}>{icon}</span>}
+      {icon && <span className={cn("cell-icon grid size-5 shrink-0 place-items-center transition-colors", selected ? "text-foreground" : "text-text-2", destructive && "text-destructive")}>{icon}</span>}
       <span className="min-w-0 flex-1">
         <span className={cn("block truncate text-[length:calc(1.0rem*var(--fs-scale))] leading-tight", destructive && "text-destructive")}>{title}</span>
         {subtitle && <span className="t-meta mt-0.5 block leading-snug">{subtitle}</span>}

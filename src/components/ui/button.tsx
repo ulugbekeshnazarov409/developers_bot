@@ -35,6 +35,7 @@ function Button({ className, variant, size, noHaptic, onClick, ...props }: Props
   return (
     <BaseButton
       data-slot="button"
+      data-variant={variant ?? "default"}
       className={cn(buttonVariants({ variant, size }), className as string)}
       onClick={(e) => { if (!noHaptic) haptic.impact("light"); onClick?.(e); }}
       {...props}

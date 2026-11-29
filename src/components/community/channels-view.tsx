@@ -10,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 import type { Channel } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
-import { ChannelIcon } from "./channel-icon";
+import { ChannelTile } from "./channel-icon";
 
 export function ChannelRow({ c }: { c: Channel }) {
   const { t } = useT();
@@ -20,7 +20,7 @@ export function ChannelRow({ c }: { c: Channel }) {
   return (
     <div className="hairline-b flex items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/50">
       <button onClick={() => router.push(`/channels/${c.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <span className="grid size-9 shrink-0 place-items-center rounded-md border border-border bg-secondary text-text-2"><ChannelIcon id={c.id} className="size-[18px]" /></span>
+        <ChannelTile id={c.id} className="size-10" iconClass="size-[19px]" />
         <span className="min-w-0">
           <span className="block truncate font-medium leading-tight">{chText.name(c.id, c.name)}</span>
           <span className="t-meta block truncate">{chText.desc(c.id, c.description) || "—"}</span>

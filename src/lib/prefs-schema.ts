@@ -20,7 +20,9 @@ export const prefsSchema = z.object({
   v: z.literal(1),
   updatedAt: z.number(),
   theme: z.enum(["dark", "light", "system", "telegram"]),
-  accent: z.enum(["neutral", "blue", "violet", "emerald", "amber", "rose", "custom"]),
+  /** expressive = colourful Telegram-style look; minimal = restrained monochrome */
+  ui: z.enum(["expressive", "minimal"]).default("expressive"),
+  accent: z.enum(["telegram", "neutral", "blue", "violet", "emerald", "amber", "rose", "custom"]),
   customAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   density: z.enum(["compact", "comfortable", "spacious"]),
   radius: z.enum(["sharp", "subtle", "rounded"]),
@@ -42,8 +44,8 @@ export const TYPE_DEFAULTS: TypePrefs = {
 };
 
 export const PREF_DEFAULTS: Prefs = {
-  v: 1, updatedAt: 0, theme: "dark", accent: "neutral", customAccent: "#6366f1",
-  density: "comfortable", radius: "subtle", motion: "full", layout: "standard", background: "contrast",
+  v: 1, updatedAt: 0, theme: "system", ui: "expressive", accent: "telegram", customAccent: "#6366f1",
+  density: "comfortable", radius: "rounded", motion: "full", layout: "standard", background: "contrast",
   showMeta: true, showAvatars: true, code: { theme: "auto", lineNumbers: false, wrap: false }, type: TYPE_DEFAULTS,
 };
 
