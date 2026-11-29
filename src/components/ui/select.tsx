@@ -16,7 +16,7 @@ export function Select({ items, value, onValueChange, placeholder, className, "a
   const current = items.find((i) => i.value === value);
   return (
     <S.Root value={value} onValueChange={(v) => { if (v != null) { haptic.selection(); onValueChange(String(v)); } }} open={open} onOpenChange={setOpen} items={items.map((i) => ({ value: i.value, label: i.label }))}>
-      <S.Trigger aria-label={ariaLabel} className={cn("flex h-12 w-full items-center gap-2.5 rounded-xl bg-card px-4 text-left text-[16px] outline-none ring-1 ring-border transition-shadow focus-visible:ring-2 focus-visible:ring-primary data-[popup-open]:ring-2 data-[popup-open]:ring-primary", className)}>
+      <S.Trigger aria-label={ariaLabel} className={cn("flex h-12 w-full items-center gap-2.5 rounded-xl bg-card px-4 text-left text-[length:calc(1.0rem*var(--fs-scale))] outline-none ring-1 ring-border transition-shadow focus-visible:ring-2 focus-visible:ring-primary data-[popup-open]:ring-2 data-[popup-open]:ring-primary", className)}>
         {current?.icon}
         <S.Value className="flex-1 truncate">{current?.label ?? <span className="text-muted-foreground">{placeholder}</span>}</S.Value>
         <S.Icon><ChevronsUpDown className="size-4 text-muted-foreground" /></S.Icon>

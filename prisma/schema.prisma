@@ -25,6 +25,8 @@ model User {
   photoUrl   String?
   isPremium  Boolean  @default(false)
   notifyBot  Boolean  @default(true)
+  /// Synced appearance + typography preferences (validated JSON, see src/lib/prefs-schema.ts)
+  preferences Json?
   isSeed     Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -73,6 +75,8 @@ model Post {
   body      String
   tags      String[]
   solvedCommentId String?
+  /// question | article | discussion
+  kind      String    @default("discussion")
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -84,6 +88,7 @@ model Post {
 
   @@index([channelId, createdAt(sort: Desc)])
   @@index([authorId])
+  @@index([kind, createdAt(sort: Desc)])
 }
 
 model Comment {
@@ -130,11 +135,14 @@ model Follow {
 }
 
 model Event {
-  id     String   @id @default(cuid())
-  title  String
-  place  String
-  date   DateTime
-  rsvps  Rsvp[]
+  id          String   @id @default(cuid())
+  title       String
+  place       String
+  date        DateTime
+  /// meetup | workshop | hackathon | online | community
+  kind        String   @default("meetup")
+  description String   @default("")
+  rsvps       Rsvp[]
 }
 
 model Rsvp {

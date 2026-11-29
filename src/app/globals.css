@@ -3,165 +3,252 @@
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  /* Telegram theme params (overridden at runtime by TelegramProvider). Defaults mimic Telegram iOS. */
-  --tg-bg: #ffffff;
-  --tg-text: #000000;
-  --tg-hint: #8a8a8e;
-  --tg-link: #2481cc;
-  --tg-button: #3390ec;
-  --tg-button-text: #ffffff;
-  --tg-secondary-bg: #efeff4;
-  --tg-section-bg: #ffffff;
-  --tg-section-separator: #d8d8dc;
-  --tg-destructive: #e53935;
-  --tg-vh: 100dvh;
+/* ════════════════════════════════════════════════════════════════════
+   DEVBOT DESIGN SYSTEM
+   Tokens → colour · typography · spacing · radius · elevation · motion
+   Every user preference (Settings → Appearance / Typography Studio) is a
+   CSS custom property set on <html> by <AppearanceApplier/>.
+   ═══════════════════════════════════════════════════════════════════ */
 
-  --radius: 0.875rem;
-  --background: var(--tg-secondary-bg);
-  --foreground: var(--tg-text);
-  --card: var(--tg-section-bg);
-  --card-foreground: var(--tg-text);
-  --popover: var(--tg-section-bg);
-  --popover-foreground: var(--tg-text);
-  --primary: var(--tg-button);
-  --primary-foreground: var(--tg-button-text);
-  --secondary: color-mix(in oklab, var(--tg-text) 6%, var(--tg-section-bg));
-  --secondary-foreground: var(--tg-text);
-  --muted: color-mix(in oklab, var(--tg-text) 6%, var(--tg-section-bg));
-  --muted-foreground: var(--tg-hint);
-  --accent: color-mix(in oklab, var(--tg-button) 12%, var(--tg-section-bg));
-  --accent-foreground: var(--tg-button);
-  --destructive: var(--tg-destructive);
-  --border: var(--tg-section-separator);
-  --input: var(--tg-section-separator);
-  --ring: var(--tg-button);
+:root {
+  /* ── colour (light) ── */
+  --background: #fafafa;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --foreground: #09090b;
+  --text-2: #52525b;
+  --text-3: #62626b;
+  --fill: #f4f4f5;            /* subtle control fill */
+  --fill-hover: #ececee;
+  --primary: #09090b;         /* neutral accent (overridden by accent pref) */
+  --primary-foreground: #fafafa;
+  --destructive: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+  --ring: color-mix(in oklab, var(--foreground) 40%, transparent);
+
+  /* ── typography (set by AppearanceApplier) ── */
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-ui);
+  --font-body: var(--font-ui);
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
+  --fw-base: 400;
+  --fs-scale: 1;              /* base size / 16 */
+  --hs: 1;                    /* heading scale */
+  --lh: 1.55;
+  --ls: 0em;
+  --pgap: 0.75em;
+  --code-fs: 13px;
+  --read-w: 680px;
+
+  /* ── density / radius / layout ── */
+  --density: 1;
+  --spacing: calc(0.25rem * var(--density));
+  --radius: 0.5rem;
+  --feed-w: 720px;
+
+  /* ── elevation ── */
+  --shadow-1: 0 1px 0 rgb(0 0 0 / 0.03);
+  --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.28), 0 0 0 1px var(--border);
+
+  /* ── code (auto follows theme) ── */
+  --code-bg: #f4f4f5;
+  --code-fg: #18181b;
+  --code-border: #e4e4e7;
+  --tok-comment: #6b6b75; --tok-keyword: #7c3aed; --tok-string: #15803d; --tok-number: #c2410c;
+  --tok-title: #1d4ed8; --tok-type: #a16207; --tok-attr: #0e7490; --tok-del: #dc2626;
+
+  --tg-vh: 100dvh;
 }
 
 .dark {
-  --tg-bg: #212121;
-  --tg-text: #ffffff;
-  --tg-hint: #8d8e93;
-  --tg-link: #6ab3f3;
-  --tg-button: #8774e1;
-  --tg-button-text: #ffffff;
-  --tg-secondary-bg: #0f0f0f;
-  --tg-section-bg: #1c1c1d;
-  --tg-section-separator: #2c2c2e;
-  --tg-destructive: #ec3942;
+  --background: #09090b;
+  --surface: #111113;
+  --elevated: #18181b;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --foreground: #fafafa;
+  --text-2: #a1a1aa;
+  --text-3: #8a8a94;
+  --fill: #18181b;
+  --fill-hover: #202024;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --destructive: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --shadow-1: none;
+  --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--border);
+  --code-bg: #0c0c0e; --code-fg: #e4e4e7; --code-border: #27272a;
+  --tok-comment: #8a8a94; --tok-keyword: #c4b5fd; --tok-string: #86efac; --tok-number: #fdba74;
+  --tok-title: #93c5fd; --tok-type: #fcd34d; --tok-attr: #67e8f9; --tok-del: #fca5a5;
 }
+
+/* code block theme override (Appearance → Code) */
+[data-code-theme="dark"] { --code-bg: #0c0c0e; --code-fg: #e4e4e7; --code-border: #27272a; --tok-comment: #8a8a94; --tok-keyword: #c4b5fd; --tok-string: #86efac; --tok-number: #fdba74; --tok-title: #93c5fd; --tok-type: #fcd34d; --tok-attr: #67e8f9; --tok-del: #fca5a5; }
+[data-code-theme="light"] { --code-bg: #f4f4f5; --code-fg: #18181b; --code-border: #e4e4e7; --tok-comment: #6b6b75; --tok-keyword: #7c3aed; --tok-string: #15803d; --tok-number: #c2410c; --tok-title: #1d4ed8; --tok-type: #a16207; --tok-attr: #0e7490; --tok-del: #dc2626; }
+
+/* "solid" background = page uses the surface colour */
+[data-bg="solid"] { --background: var(--surface); }
+
+/* density */
+[data-density="compact"] { --density: 0.88; }
+[data-density="spacious"] { --density: 1.14; }
+/* radius */
+[data-radius="sharp"] { --radius: 0.1875rem; }
+[data-radius="rounded"] { --radius: 0.875rem; }
+/* layout */
+[data-layout="wide"] { --feed-w: 880px; }
+[data-layout="compact"] { --feed-w: 640px; }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--elevated);
+  --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary: var(--fill);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--fill);
+  --color-muted-foreground: var(--text-2);
+  --color-subtle: var(--text-3);
+  --color-accent: var(--fill-hover);
+  --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
-  --color-input: var(--input);
+  --color-input: var(--border);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-code: var(--code-bg);
+
+  --radius-xs: calc(var(--radius) * 0.5);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.75);
+
+  /* text scale follows the user's base font size */
+  --text-xs: calc(0.75rem * var(--fs-scale));
+  --text-sm: calc(0.875rem * var(--fs-scale));
+  --text-base: calc(1rem * var(--fs-scale));
+  --text-lg: calc(1.125rem * var(--fs-scale));
+  --text-xl: calc(1.25rem * var(--fs-scale));
+  --text-2xl: calc(1.5rem * var(--fs-scale));
+  --text-3xl: calc(1.875rem * var(--fs-scale));
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground; font-feature-settings: 'cv11', 'ss01'; }
-  button, [role="button"] { cursor: pointer; }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    color-scheme: light;
+  }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+    font-weight: var(--fw-base);
+    line-height: var(--lh);
+    letter-spacing: var(--ls);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  html[data-rendering="antialiased"] body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html[data-rendering="legibility"] body { text-rendering: optimizeLegibility; font-kerning: normal; font-feature-settings: "kern", "liga", "calt"; }
+  button, [role="button"] { cursor: pointer; font-family: var(--font-ui); }
+  input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
+  input, textarea, select { font-family: var(--font-body); }
+  /* UI chrome uses the interface font; reading content uses the body font */
+  nav, header, label, button { font-family: var(--font-ui); }
+  h1, h2, h3, .heading { font-family: var(--font-heading); letter-spacing: calc(var(--ls) - 0.01em); }
 }
 
+/* ── app shell ── */
 .app-frame {
   position: relative;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 480px;
-  height: var(--tg-vh);
-  overflow: hidden;
-  background:
-    radial-gradient(60% 40% at 85% -5%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 70%),
-    radial-gradient(50% 35% at -5% 30%, color-mix(in oklab, #ec4899 11%, transparent), transparent 70%),
-    var(--background);
+  display: flex; flex-direction: row;
+  width: 100%; height: var(--tg-vh); overflow: hidden;
+  background: var(--background);
   padding-top: calc(var(--tg-safe-top, 0px) + env(safe-area-inset-top, 0px));
 }
 
-/* Elevated card surface: hairline ring + soft layered shadow (light) / inner highlight (dark). */
-.card-surface {
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent),
-    0 1px 2px rgb(0 0 0 / 0.04),
-    0 10px 28px -14px rgb(0 0 0 / 0.18);
-}
-.dark .card-surface {
-  background: linear-gradient(180deg, color-mix(in oklab, #fff 5%, var(--card)), var(--card));
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.07),
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 14px 30px -16px rgb(0 0 0 / 0.7);
-}
-/* Frosted glass (floating bars, overlays). */
+/* ── surfaces: hierarchy via border + tone, not shadows ── */
+.surface { background: var(--surface); border: 1px solid var(--border); }
+.card-surface { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-1); }
 .glass {
-  background: color-mix(in oklab, var(--card) 72%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 12px 32px -10px rgb(0 0 0 / 0.35);
+  background: color-mix(in oklab, var(--elevated) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--border); box-shadow: var(--shadow-pop);
 }
-/* Desktop browser preview (outside Telegram): show a phone-sized frame. */
-@media (min-width: 640px) {
-  html:not([data-tg]) body { background: radial-gradient(ellipse at top, color-mix(in oklab, var(--primary) 18%, var(--background)), var(--background) 70%); }
-  html:not([data-tg]) .app-frame {
-    height: min(860px, calc(100dvh - 3rem));
-    margin-block: 1.5rem;
-    border-radius: 2.5rem;
-    border: 1px solid var(--border);
-    box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.45);
-  }
-}
+.hairline-b { border-bottom: 1px solid var(--border); }
+.hairline-t { border-top: 1px solid var(--border); }
+.hairline-r { border-right: 1px solid var(--border); }
+.hairline-l { border-left: 1px solid var(--border); }
 
-html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
-body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
+/* ── typography primitives (token driven) ── */
+.t-display { font-family: var(--font-heading); font-weight: 650; font-size: calc(1.5rem * var(--fs-scale) * var(--hs)); line-height: 1.2; letter-spacing: -0.02em; }
+.t-title { font-family: var(--font-heading); font-weight: 600; font-size: calc(1.0625rem * var(--fs-scale) * var(--hs)); line-height: 1.3; letter-spacing: -0.012em; }
+.t-section { font-family: var(--font-heading); font-weight: 600; font-size: calc(0.9375rem * var(--fs-scale) * var(--hs)); letter-spacing: -0.006em; }
+.t-meta { font-size: calc(0.78125rem * var(--fs-scale)); color: var(--text-3); }
+.t-overline { font-size: calc(0.6875rem * var(--fs-scale)); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.prose-body { font-family: var(--font-body); line-height: var(--lh); max-width: var(--read-w); }
+.prose-body > * + * { margin-top: var(--pgap); }
 
-.typing-caret::after {
-  content: "";
-  display: inline-block;
-  width: 7px; height: 1.1em;
-  margin-left: 2px;
-  vertical-align: text-bottom;
-  background: var(--primary);
-  border-radius: 2px;
-  animation: blink 1s steps(2) infinite;
+/* metadata / avatar visibility preferences */
+[data-meta="off"] .meta { display: none !important; }
+[data-avatars="off"] .avatar-slot { display: none !important; }
+
+/* ── motion preference ── */
+[data-motion="minimal"] *, [data-motion="minimal"] *::before, [data-motion="minimal"] *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+
+/* skip rendering work for off-screen rows */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+
+/* ── code blocks ── */
+.code-block { background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); }
+.code-block pre, .code-block code { font-family: var(--font-code); font-size: var(--code-fs); line-height: 1.6; letter-spacing: 0; }
+[data-code-wrap="on"] .code-block pre { white-space: pre-wrap; word-break: break-word; }
+[data-code-lines="on"] .code-block code { counter-reset: ln; }
+[data-code-lines="on"] .code-block code > .line::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2.2em; margin-right: 1em; text-align: right; color: var(--tok-comment); }
+.hljs-comment, .hljs-quote { color: var(--tok-comment); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag { color: var(--tok-keyword); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: var(--tok-string); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--tok-number); }
+.hljs-title, .hljs-section, .hljs-title.function_, .hljs-title.class_ { color: var(--tok-title); }
+.hljs-built_in, .hljs-type { color: var(--tok-type); }
+.hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: var(--tok-attr); }
+.hljs-deletion { color: var(--tok-del); }
+.hljs-emphasis { font-style: italic; } .hljs-strong { font-weight: 700; }
+
+.typing-caret::after { content: ""; display: inline-block; width: 7px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--foreground); border-radius: 1px; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-:root { color-scheme: light; }
-.dark { color-scheme: dark; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
-
 /* ───── Rich markdown editor (TipTap/ProseMirror) ───── */
-.rich .ProseMirror { outline: none; min-height: 9rem; padding: 0.875rem 1rem; font-size: 16px; line-height: 1.55; -webkit-user-select: text; user-select: text; }
+
+.rich .ProseMirror { outline: none; min-height: 9rem; padding: 0.875rem 1rem; font-family: var(--font-body); font-size: calc(1rem * var(--fs-scale)); line-height: var(--lh); -webkit-user-select: text; user-select: text; }
 .rich .ProseMirror > * + * { margin-top: 0.6rem; }
-.rich .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--muted-foreground); }
+.rich .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--text-2); }
 .rich .ProseMirror h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
 .rich .ProseMirror h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .rich .ProseMirror h3 { font-size: 1.05rem; font-weight: 600; }
@@ -174,18 +261,16 @@ input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
 .rich .ProseMirror ul[data-type="taskList"] li > label { margin-top: 0.3rem; }
 .rich .ProseMirror ul[data-type="taskList"] li > label input { width: 1rem; height: 1rem; accent-color: var(--primary); }
 .rich .ProseMirror ul[data-type="taskList"] li > div { flex: 1; }
-.rich .ProseMirror blockquote { border-left: 3px solid color-mix(in oklab, var(--primary) 60%, transparent); background: color-mix(in oklab, var(--primary) 6%, transparent); padding: 0.25rem 0.75rem; border-radius: 0 0.5rem 0.5rem 0; color: var(--muted-foreground); }
-.rich .ProseMirror code { background: var(--secondary); color: var(--primary); border-radius: 0.375rem; padding: 0.1rem 0.35rem; font-family: var(--font-mono); font-size: 0.86em; }
-.rich .ProseMirror pre { background: oklch(0.16 0.02 275); color: oklch(0.93 0.01 275); border-radius: 0.75rem; padding: 0.75rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; }
+.rich .ProseMirror blockquote { border-left: 3px solid var(--border-strong); background: var(--fill); padding: 0.25rem 0.75rem; border-radius: 0 0.5rem 0.5rem 0; color: var(--text-2); }
+.rich .ProseMirror code { background: var(--fill); color: var(--foreground); border-radius: 0.375rem; padding: 0.1rem 0.35rem; font-family: var(--font-code); font-size: 0.88em; }
+.rich .ProseMirror pre { background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-border); border-radius: var(--radius-lg); padding: 0.75rem 1rem; overflow-x: auto; font-family: var(--font-code); font-size: var(--code-fs); }
 .rich .ProseMirror pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
-.rich .ProseMirror a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.rich .ProseMirror a { color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }
 .rich .ProseMirror hr { border: 0; border-top: 1px solid var(--border); margin: 1rem 0; }
 .rich .ProseMirror img { max-width: 100%; border-radius: 0.75rem; }
 .rich .ProseMirror table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
 .rich .ProseMirror th, .rich .ProseMirror td { border: 1px solid var(--border); padding: 0.4rem 0.6rem; vertical-align: top; }
-.rich .ProseMirror th { background: var(--secondary); font-weight: 600; text-align: left; }
+.rich .ProseMirror th { background: var(--fill); font-weight: 600; text-align: left; }
 .rich .ProseMirror .selectedCell { background: color-mix(in oklab, var(--primary) 15%, transparent); }
 .rich .ProseMirror ::selection { background: color-mix(in oklab, var(--primary) 30%, transparent); }
 
-/* Skip rendering work for off-screen feed cards. */
-.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 260px; }

@@ -6,7 +6,10 @@ import { eventInclude, toEvent } from "@/lib/server/serialize";
 
 export const GET = route(async (req) => {
   const me = await requireUser(req);
-  return (await db.event.findMany({ orderBy: { date: "asc" }, include: eventInclude(me.id) })).map(toEvent);
+  const scope = new URL(req.url).searchParams.get("scope");
+  const now = new Date();
+  const where = scope === "past" ? { date: { lt: now } } : scope === "upcoming" ? { date: { gte: now } } : undefined;
+  return (await db.event.findMany({ where, orderBy: { date: scope === "past" ? "desc" : "asc" }, include: eventInclude(me.id), take: 100 })).map(toEvent);
 });
 
 /** Admin only (ADMIN_TELEGRAM_IDS). */

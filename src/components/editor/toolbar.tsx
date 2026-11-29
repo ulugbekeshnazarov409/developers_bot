@@ -46,7 +46,7 @@ export function UrlPopover({ editor, mode, trigger }: { editor: Editor; mode: "l
     >
       {(close) => (
         <form onSubmit={(e) => { e.preventDefault(); apply(close); }} className="flex w-[min(300px,calc(100vw-2rem))] items-center gap-2 p-2.5">
-          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} className="h-10 min-w-0 flex-1 rounded-xl bg-secondary px-3 text-[15px] outline-none placeholder:text-muted-foreground" />
+          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} className="h-10 min-w-0 flex-1 rounded-xl bg-secondary px-3 text-[length:calc(0.9375rem*var(--fs-scale))] outline-none placeholder:text-muted-foreground" />
           <Button type="submit" size="sm" noHaptic>{t("ed.apply")}</Button>
         </form>
       )}
@@ -73,7 +73,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       <DropdownMenu
         side="top" align="start"
         trigger={
-          <button type="button" onMouseDown={(e) => e.preventDefault()} aria-label={t("ed.heading")} className={cn("flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-[14px] font-semibold active:bg-secondary", heading && "bg-primary/12 text-primary")}>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} aria-label={t("ed.heading")} className={cn("flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-[length:calc(0.875rem*var(--fs-scale))] font-semibold active:bg-secondary", heading && "bg-primary/12 text-primary")}>
             <Heading className="size-[18px]" /> {heading ?? ""} <ChevronDown className="size-3.5 opacity-60" />
           </button>
         }

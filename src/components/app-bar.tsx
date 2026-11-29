@@ -1,28 +1,31 @@
 "use client";
-import { motion } from "motion/react";
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 
-/** Compact (48px) sticky top bar — replaces the old tall page headers. */
-export function AppBar({ title, leading, actions, className }: { title: React.ReactNode; leading?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
+/** Compact 44px sticky top bar. `back` shows a back button (router.back) for detail pages. */
+export function AppBar({ title, leading, actions, back, className }: { title: React.ReactNode; leading?: React.ReactNode; actions?: React.ReactNode; back?: boolean; className?: string }) {
+  const router = useRouter();
+  const { t } = useT();
   return (
-    <header className={cn("relative z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border/50 bg-background/70 px-3 backdrop-blur-xl", className)}>
+    <header className={cn("hairline-b relative z-20 flex h-11 shrink-0 items-center gap-1.5 bg-background/80 px-3 backdrop-blur-xl", className)}>
+      {back && <BarButton label={t("common.back")} onClick={() => router.back()}><ArrowLeft className="size-[18px]" /></BarButton>}
       {leading}
-      <motion.h1 key={typeof title === "string" ? title : undefined} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="min-w-0 flex-1 truncate text-[17px] font-semibold tracking-tight">
-        {title}
-      </motion.h1>
-      <div className="flex shrink-0 items-center gap-1">{actions}</div>
+      <h1 className="heading min-w-0 flex-1 truncate text-[length:calc(0.9375rem*var(--fs-scale)*var(--hs))] font-semibold tracking-tight">{title}</h1>
+      <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
     </header>
   );
 }
 
-/** Round icon button used in the app bar. */
-export function BarButton({ children, label, onClick, className }: { children: React.ReactNode; label: string; onClick?: () => void; className?: string }) {
+/** Square-ish icon button used in app bars. */
+export function BarButton({ children, label, onClick, className, pressed }: { children: React.ReactNode; label: string; onClick?: () => void; className?: string; pressed?: boolean }) {
   return (
-    <motion.button
-      type="button" aria-label={label} whileTap={{ scale: 0.86 }} onClick={onClick}
-      className={cn("relative grid size-9 place-items-center rounded-full text-foreground outline-none transition-colors active:bg-secondary", className)}
+    <button
+      type="button" aria-label={label} aria-pressed={pressed} onClick={onClick}
+      className={cn("relative grid size-9 place-items-center rounded-md text-text-2 outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-95", pressed && "bg-secondary text-foreground", className)}
     >
       {children}
-    </motion.button>
+    </button>
   );
 }

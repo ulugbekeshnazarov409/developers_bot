@@ -3,9 +3,10 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { tNow } from "@/i18n";
-import type { AppNotification, Bootstrap, Channel, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
+import type { AppNotification, Bootstrap, Channel, Comment, CommunityEvent, Explore, FeedKey, Me, Member, Post, PostKind } from "@/lib/types";
 
-export type PostInput = { channelId: string; title: string; body: string; tags: string[] };
+export type PostInput = { channelId: string; title: string; body: string; tags: string[]; kind: PostKind };
+export type FeedState = { ids: string[]; next: string | null; status: "loading" | "ready" | "error"; loadingMore: boolean };
 
 type State = {
   status: "idle" | "loading" | "ready" | "error";
@@ -16,21 +17,24 @@ type State = {
   comments: Record<string, Comment[]>;
   members: Member[];
   events: CommunityEvent[];
-  nextCursor: string | null;
-  loadingMore: boolean;
+  feeds: Record<string, FeedState | undefined>;
+  explore: Explore | null;
+  loadExplore: (force?: boolean) => Promise<void>;
   commentsStatus: Record<string, "loading" | "ready">;
   notifications: AppNotification[];
   notificationsLoaded: boolean;
   unread: number;
 
-  loadMore: () => Promise<void>;
+  loadFeed: (key: FeedKey | string, force?: boolean) => Promise<void>;
+  loadMoreFeed: (key: FeedKey | string) => Promise<void>;
+  upsertPosts: (items: Post[]) => void;
   loadComments: (postId: string) => Promise<void>;
   loadNotifications: () => Promise<void>;
   refreshUnread: () => Promise<void>;
   markAllRead: () => void;
   solve: (postId: string, commentId: string | null) => void;
   load: () => Promise<void>;
-  updateMe: (patch: Partial<Pick<Me, "name" | "bio" | "city" | "stack" | "role" | "notifyBot">>) => Promise<void>;
+  updateMe: (patch: Partial<Pick<Me, "name" | "bio" | "city" | "stack" | "role" | "notifyBot" | "preferences">>) => Promise<void>;
   deleteAccount: () => Promise<void>;
   createChannel: (input: { name: string; description: string; emoji?: string }) => Promise<Channel>;
   updateChannel: (id: string, input: { name?: string; description?: string; emoji?: string }) => Promise<void>;
@@ -48,6 +52,17 @@ type State = {
   toggleRsvp: (id: string) => void;
 };
 
+/** A new post goes to the top of "latest" and its kind feed; personalised feeds are refetched on next view. */
+const invalidate = (feeds: State["feeds"], post: Post): State["feeds"] => {
+  const next = { ...feeds };
+  for (const k of ["latest", post.kind, `channel:${post.channelId}`, `author:${post.author.id}`]) { const f = next[k]; if (f) next[k] = { ...f, ids: [post.id, ...f.ids] }; }
+  delete next.foryou; delete next.following; delete next.trending; delete next.saved;
+  return next;
+};
+
+/** Feed keys: a FeedKey, or `channel:<id>` / `author:<id>` / `saved` for scoped lists. */
+const feedQuery = (key: string) => (key.startsWith("channel:") ? `channel=${key.slice(8)}` : key.startsWith("author:") ? `author=${key.slice(7)}` : key === "saved" ? "saved=true" : `feed=${key}`);
+
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : tNow("err.network"));
 
 export const useCommunity = create<State>()((set, get) => {
@@ -60,27 +75,57 @@ export const useCommunity = create<State>()((set, get) => {
 
   return {
     status: "idle", error: null, me: null, channels: [], posts: [], comments: {}, members: [], events: [],
-    nextCursor: null, loadingMore: false, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0,
+    feeds: {}, explore: null, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0,
 
     load: async () => {
       if (get().status === "loading") return;
       set({ status: "loading", error: null });
       try {
         const d = await api<Bootstrap>("/bootstrap");
-        set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, nextCursor: d.nextCursor, members: d.members, events: d.events, unread: d.unread, comments: {}, commentsStatus: {} });
+        set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, feeds: { latest: { ids: d.posts.map((p) => p.id), next: d.nextCursor, status: "ready", loadingMore: false } }, members: d.members, events: d.events, unread: d.unread, comments: {}, commentsStatus: {} });
       } catch (e) {
         set({ status: "error", error: e instanceof ApiError && e.status === 401 ? "err.telegram" : msg(e) });
       }
     },
 
-    loadMore: async () => {
-      const { nextCursor, loadingMore } = get();
-      if (!nextCursor || loadingMore) return;
-      set({ loadingMore: true });
+    loadExplore: async (force) => {
+      if (get().explore && !force) return;
+      try { set({ explore: await api<Explore>("/explore") }); } catch { /* optional data */ }
+    },
+
+    upsertPosts: (items) => set((s) => {
+      const byId = new Map(s.posts.map((p) => [p.id, p]));
+      items.forEach((p) => byId.set(p.id, p));
+      return { posts: [...byId.values()] };
+    }),
+
+    /** Loads (or refreshes) one feed. Results are normalised into `posts` and the feed keeps its id order. */
+    loadFeed: async (key, force) => {
+      const cur = get().feeds[key];
+      if (cur && !force && cur.status !== "error") return;
+      set((s) => ({ feeds: { ...s.feeds, [key]: { ids: cur?.ids ?? [], next: null, status: "loading", loadingMore: false } } }));
       try {
-        const r = await api<{ items: Post[]; nextCursor: string | null }>(`/posts?take=20&cursor=${nextCursor}`);
-        set((s) => ({ posts: [...s.posts, ...r.items.filter((p) => !s.posts.some((x) => x.id === p.id))], nextCursor: r.nextCursor, loadingMore: false }));
-      } catch (e) { set({ loadingMore: false }); toast.error(msg(e)); }
+        const r = await api<{ items: Post[]; nextCursor: string | null }>(`/posts?${feedQuery(key)}&take=20`);
+        get().upsertPosts(r.items);
+        set((s) => ({ feeds: { ...s.feeds, [key]: { ids: r.items.map((p) => p.id), next: r.nextCursor, status: "ready", loadingMore: false } } }));
+      } catch (e) {
+        set((s) => ({ feeds: { ...s.feeds, [key]: { ids: cur?.ids ?? [], next: null, status: "error", loadingMore: false } } }));
+        toast.error(msg(e));
+      }
+    },
+
+    loadMoreFeed: async (key) => {
+      const cur = get().feeds[key];
+      if (!cur?.next || cur.loadingMore) return;
+      set((s) => ({ feeds: { ...s.feeds, [key]: { ...cur, loadingMore: true } } }));
+      try {
+        const r = await api<{ items: Post[]; nextCursor: string | null }>(`/posts?${feedQuery(key)}&take=20&cursor=${cur.next}`);
+        get().upsertPosts(r.items);
+        set((s) => {
+          const f = s.feeds[key]!;
+          return { feeds: { ...s.feeds, [key]: { ids: [...f.ids, ...r.items.map((p) => p.id).filter((id) => !f.ids.includes(id))], next: r.nextCursor, status: "ready", loadingMore: false } } };
+        });
+      } catch (e) { set((s) => ({ feeds: { ...s.feeds, [key]: { ...s.feeds[key]!, loadingMore: false } } })); toast.error(msg(e)); }
     },
 
     /**
@@ -145,7 +190,7 @@ export const useCommunity = create<State>()((set, get) => {
 
     addPost: async (input) => {
       const post = await api<Post>("/posts", { method: "POST", json: input });
-      set((s) => ({ posts: [post, ...s.posts], channels: s.channels.map((c) => (c.id === post.channelId && !c.joined ? { ...c, joined: true, members: c.members + 1 } : c)) }));
+      set((s) => ({ posts: [post, ...s.posts], feeds: invalidate(s.feeds, post), channels: s.channels.map((c) => (c.id === post.channelId && !c.joined ? { ...c, joined: true, members: c.members + 1 } : c)) }));
       return post;
     },
     editPost: async (id, input) => {
@@ -154,7 +199,7 @@ export const useCommunity = create<State>()((set, get) => {
     },
     removePost: async (id) => {
       await api(`/posts/${id}`, { method: "DELETE" });
-      set((s) => ({ posts: s.posts.filter((p) => p.id !== id) }));
+      set((s) => ({ posts: s.posts.filter((p) => p.id !== id), feeds: Object.fromEntries(Object.entries(s.feeds).map(([k, f]) => [k, f && { ...f, ids: f.ids.filter((x) => x !== id) }])) }));
     },
 
     addComment: async (postId, body) => {

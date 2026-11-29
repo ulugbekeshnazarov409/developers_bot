@@ -1,0 +1,75 @@
+"use client";
+import { useEffect, useMemo, useRef } from "react";
+import { motion } from "motion/react";
+import { AlertCircle, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PullToRefresh } from "@/components/pull-to-refresh";
+import { useT } from "@/i18n";
+import type { FeedKey, Post } from "@/lib/types";
+import { useCommunity } from "@/store/community-store";
+import { useUi } from "@/store/ui-store";
+import { PostRow } from "./post-card";
+import { useRouter } from "next/navigation";
+
+export function PostSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div aria-hidden>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="hairline-b space-y-2.5 px-4 py-4">
+          <div className="flex items-center gap-2"><Skeleton className="size-6 rounded-full" /><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-16" /></div>
+          <Skeleton className="h-4 w-4/5" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Feed list bound to a server feed (cursor-paginated, pull-to-refresh, infinite scroll). */
+export function PostList({ feed, filter, empty, onTag, className }: { feed: FeedKey | string; filter?: (p: Post) => boolean; empty: React.ReactNode; onTag?: (t: string) => void; className?: string }) {
+  const { t } = useT();
+  const router = useRouter();
+  const state = useCommunity((s) => s.feeds[feed]);
+  const posts = useCommunity((s) => s.posts);
+  const { loadFeed, loadMoreFeed } = useCommunity.getState();
+  const openPost = useUi((s) => s.openPost);
+  const sentinel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { loadFeed(feed); }, [feed, loadFeed]);
+
+  const list = useMemo(() => {
+    const byId = new Map(posts.map((p) => [p.id, p]));
+    const rows = (state?.ids ?? []).map((id) => byId.get(id)).filter((p): p is Post => !!p);
+    return filter ? rows.filter(filter) : rows;
+  }, [state?.ids, posts, filter]);
+
+  const hasMore = !!state?.next;
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore) return;
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) loadMoreFeed(feed); }, { rootMargin: "500px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, feed, loadMoreFeed, list.length]);
+
+  const loading = !state || (state.status === "loading" && state.ids.length === 0);
+
+  return (
+    <PullToRefresh onRefresh={() => loadFeed(feed, true)} className={className ?? "min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
+      {loading && <PostSkeleton />}
+      {state?.status === "error" && state.ids.length === 0 && (
+        <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+          <AlertCircle className="size-8 text-subtle" /><p className="text-text-2">{t("err.load")}</p>
+          <Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>
+        </div>
+      )}
+      <motion.div initial={false}>
+        {list.map((p) => <div key={p.id} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></div>)}
+      </motion.div>
+      <div ref={sentinel} className="py-6 text-center">
+        {state?.loadingMore ? <PostSkeleton rows={1} /> : !hasMore && list.length > 0 ? <span className="t-meta inline-flex items-center gap-1"><Check className="size-3.5" /> {t("feed.end")}</span> : null}
+      </div>
+      {!loading && state?.status !== "error" && list.length === 0 && <div className="px-6 py-16 text-center text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{empty}</div>}
+    </PullToRefresh>
+  );
+}

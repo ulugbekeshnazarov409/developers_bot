@@ -53,7 +53,7 @@ function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: ()
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
       <DrawerContent>
         <div className="space-y-3 px-4 pb-2 pt-2">
-          <DrawerTitle className="text-[22px] font-bold tracking-tight">{t("prof.edit")}</DrawerTitle>
+          <DrawerTitle className="text-[length:calc(1.375rem*var(--fs-scale))] font-bold tracking-tight">{t("prof.edit")}</DrawerTitle>
           <Input aria-label={t("prof.name")} placeholder={t("prof.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
           <Select aria-label={t("ob.role")} value={role} onValueChange={setRole} placeholder={t("ob.role")} items={ROLES.map((r) => ({ value: r.id, label: t(`role.${r.id}.l` as Key), icon: r.icon && <r.icon className="size-4" /> }))} />
           <Input aria-label={t("prof.city")} placeholder={t("prof.city")} value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} />
@@ -109,13 +109,13 @@ export function ProfileView() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4 px-1">
           <motion.div whileTap={{ scale: 0.92, rotate: -5 }}><Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className="size-[72px] text-3xl shadow-lg" /></motion.div>
           <div className="min-w-0">
-            <h2 className="flex items-center gap-1.5 text-[21px] font-bold leading-tight tracking-tight">
+            <h2 className="flex items-center gap-1.5 text-[length:calc(1.3125rem*var(--fs-scale))] font-bold leading-tight tracking-tight">
               <span className="truncate">{me.name}</span>
               {me.isPremium && <Star className="size-4 shrink-0 fill-amber-400 text-amber-400" aria-label={t("prof.premium")} />}
               {verified && <BadgeCheck className="size-[18px] shrink-0 text-primary" aria-label={t("prof.verified")} />}
             </h2>
-            <p className="truncate text-[14px] text-muted-foreground">{role || t("prof.notSet")}{me.username ? ` · @${me.username}` : ""}</p>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">{t("prof.stats", { likes, comments: mine.reduce((n, p) => n + p.commentCount, 0) })}</p>
+            <p className="truncate text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{role || t("prof.notSet")}{me.username ? ` · @${me.username}` : ""}</p>
+            <p className="mt-0.5 text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">{t("prof.stats", { likes, comments: mine.reduce((n, p) => n + p.commentCount, 0) })}</p>
           </div>
         </motion.div>
 
@@ -164,7 +164,7 @@ export function ProfileView() {
           <Cell icon={<RotateCcw className="size-[18px]" />} title={t("prof.redo")} onClick={() => { resetAll(); router.replace("/onboarding"); }} />
           <Cell icon={<Trash2 className="size-[18px]" />} destructive title={t("prof.deleteAcc")} onClick={wipe} />
         </Section>
-        <p className="flex items-center justify-center gap-1 pb-2 text-[12px] text-muted-foreground"><Globe className="size-3" /> Developer Community</p>
+        <p className="flex items-center justify-center gap-1 pb-2 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground"><Globe className="size-3" /> Developer Community</p>
       </div>
 
       <PostListSheet title={list === "saved" ? t("prof.saved") : t("prof.myPosts")} posts={list === "saved" ? saved : mine} open={!!list} onClose={() => setList(null)} onOpenPost={openPost} empty={list === "saved" ? t("prof.noSaved") : t("prof.noPosts")} />

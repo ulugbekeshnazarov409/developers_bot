@@ -10,5 +10,5 @@ export const popupMotion = {
   style: { transformOrigin: "var(--transform-origin)" },
 } as const;
 
-export const popupSurface = "glass z-50 overflow-hidden rounded-2xl p-1.5 text-popover-foreground outline-none";
-export const itemBase = "flex w-full cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] outline-none transition-colors data-[highlighted]:bg-primary/12 data-[highlighted]:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-40";
+export const popupSurface = "glass z-50 overflow-hidden rounded-lg p-1 text-popover-foreground outline-none";
+export const itemBase = "flex w-full cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 py-2 text-[length:calc(0.875rem*var(--fs-scale))] outline-none transition-colors data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-40";

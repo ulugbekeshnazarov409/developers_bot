@@ -1,5 +1,5 @@
-import { ProfileView } from "@/components/community/profile-view";
+import { DeveloperProfile } from "@/components/community/developer-profile";
 
 export default function Page() {
-  return <ProfileView />;
+  return <DeveloperProfile />;
 }

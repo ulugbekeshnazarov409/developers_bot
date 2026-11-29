@@ -19,6 +19,8 @@ import { ApiError } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { tNow, useChannelText, useT } from "@/i18n";
 import type { Post } from "@/lib/types";
+import { TabsBar } from "@/components/ui/tabs";
+import type { PostKind } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
 import { useClosingConfirmation } from "@/hooks/use-telegram-extras";
@@ -37,6 +39,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   const [title, setTitle] = useState(editing?.title ?? "");
   const [body, setBody] = useState(editing?.body ?? "");
   const [tags, setTags] = useState<string[]>(editing?.tags ?? []);
+  const [kind, setKind] = useState<PostKind>(editing?.kind ?? "discussion");
   const [busy, setBusy] = useState(false);
   useBackButton(open ? onClose : null);
 
@@ -68,7 +71,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   const submit = async () => {
     if (!valid || busy) return;
     setBusy(true);
-    const input = { channelId, title: title.trim(), body: body.trim(), tags };
+    const input = { channelId, title: title.trim(), body: body.trim(), tags, kind };
     try {
       if (editing) await editPost(editing.id, input);
       else {
@@ -88,10 +91,11 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
       <DrawerContent>
         <div className="space-y-4 px-4 pb-3 pt-2">
-          <DrawerTitle className="text-[22px] font-bold tracking-tight">{editing ? t("composer.edit") : t("composer.new")}</DrawerTitle>
+          <DrawerTitle className="text-[length:calc(1.375rem*var(--fs-scale))] font-bold tracking-tight">{editing ? t("composer.edit") : t("composer.new")}</DrawerTitle>
 
+          <TabsBar layoutId="kind-pill" aria-label={t("composer.kindHint")} items={[{ id: "discussion", label: t("kind.discussion") }, { id: "question", label: t("kind.question") }, { id: "article", label: t("kind.article") }]} value={kind} onChange={(v) => setKind(v as PostKind)} />
           <Combobox aria-label={t("composer.channel")} placeholder={t("composer.channelSearch")} items={channelItems} value={channelId} onValueChange={setChannelId} />
-          <Input aria-label={t("composer.title")} placeholder={t("composer.title")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="text-[17px] font-semibold" />
+          <Input aria-label={t("composer.title")} placeholder={t("composer.title")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="text-[length:calc(1.0625rem*var(--fs-scale))] font-semibold" />
           <RichEditor value={body} onChange={setBody} />
           <TagsCombobox aria-label="Tags" placeholder={t("composer.tags")} empty={t("composer.tagsEmpty")} suggestions={suggestions} value={tags} onValueChange={setTags} />
         </div>

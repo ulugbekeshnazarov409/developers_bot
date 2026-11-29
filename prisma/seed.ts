@@ -23,8 +23,9 @@ async function main() {
 
   for (const p of POSTS) {
     const id = `seed-${p.id}`;
-    const data = { authorId: `seed-${p.authorId}`, channelId: p.channelId, title: p.title, body: p.body, tags: p.tags, createdAt: new Date(p.createdAt) };
-    await db.post.upsert({ where: { id }, update: {}, create: { id, ...data } });
+    const kind = p.channelId === "qa" ? "question" : ["showcase", "resources"].includes(p.channelId) ? "article" : "discussion";
+    const data = { authorId: `seed-${p.authorId}`, channelId: p.channelId, title: p.title, body: p.body, tags: p.tags, kind, createdAt: new Date(p.createdAt) };
+    await db.post.upsert({ where: { id }, update: { kind }, create: { id, ...data } });
     // Likes from a deterministic subset of seed members (proportional to the demo like count).
     const n = Math.min(MEMBERS.length, Math.max(1, Math.round(p.likes / 10)));
     for (const m of MEMBERS.slice(0, n)) {
@@ -36,7 +37,7 @@ async function main() {
   }
 
   for (const e of EVENTS) {
-    await db.event.upsert({ where: { id: `seed-${e.id}` }, update: {}, create: { id: `seed-${e.id}`, title: e.title, place: e.place, date: new Date(e.date) } });
+    await db.event.upsert({ where: { id: `seed-${e.id}` }, update: {}, create: { id: `seed-${e.id}`, title: e.title, place: e.place, date: new Date(e.date), kind: e.kind, description: e.description } });
     for (const m of MEMBERS.slice(0, 3)) {
       await db.rsvp.upsert({ where: { userId_eventId: { userId: `seed-${m.id}`, eventId: `seed-${e.id}` } }, update: {}, create: { userId: `seed-${m.id}`, eventId: `seed-${e.id}` } });
     }

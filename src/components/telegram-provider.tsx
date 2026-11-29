@@ -1,7 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { applyTelegramViewport, getTg, isInTelegram, type TgUser, type TgWebApp } from "@/lib/telegram";
-import { applyTheme } from "@/lib/theme";
 import { isLang } from "@/i18n";
 import { useApp } from "@/store/app-store";
 
@@ -11,7 +10,6 @@ export const useTelegram = () => useContext(TelegramContext);
 
 export function TelegramProvider({ children }: { children: React.ReactNode }) {
   const [ctx, setCtx] = useState<Ctx>({ inTelegram: false, verified: null });
-  const theme = useApp((s) => s.theme);
   const language = useApp((s) => s.profile.language);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
 
@@ -48,17 +46,6 @@ export function TelegramProvider({ children }: { children: React.ReactNode }) {
     }
     return () => events.forEach(([e, cb]) => tg.offEvent(e, cb));
   }, []);
-
-  // Theme: re-apply when the preference changes, Telegram's theme changes, or the OS scheme changes.
-  useEffect(() => {
-    const tg = getTg();
-    const paint = () => applyTheme(theme, tg);
-    paint();
-    tg?.onEvent("themeChanged", paint);
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", paint);
-    return () => { tg?.offEvent("themeChanged", paint); mq.removeEventListener("change", paint); };
-  }, [theme]);
 
   const value = useMemo(() => ctx, [ctx]);
   return <TelegramContext.Provider value={value}>{children}</TelegramContext.Provider>;

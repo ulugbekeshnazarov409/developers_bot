@@ -43,7 +43,7 @@ export function PullToRefresh({ onRefresh, children, className }: { onRefresh: (
 
   return (
     <div ref={ref} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} className={className}>
-      <motion.div style={{ height: y, opacity }} className="flex items-end justify-center overflow-hidden text-[13px] text-muted-foreground">
+      <motion.div style={{ height: y, opacity }} className="flex items-end justify-center overflow-hidden text-[length:calc(0.8125rem*var(--fs-scale))] text-subtle">
         <span className="flex items-center gap-2 pb-2">
           {state === "loading" ? <Loader2 className="size-4 animate-spin" /> : <motion.span style={{ rotate }}><ArrowDown className="size-4" /></motion.span>}
           {state === "loading" ? t("feed.refreshing") : state === "ready" ? t("feed.release") : t("feed.pull")}

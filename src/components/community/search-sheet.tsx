@@ -20,7 +20,7 @@ const readRecent = (): string[] => { try { return JSON.parse(localStorage.getIte
 
 /** Global search: debounced server query across posts, members and channels. */
 export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMember, onPickTag }: {
-  open: boolean; onClose: () => void; onOpenPost: (id: string) => void; onPickChannel: (id: string) => void; onPickMember: (name: string) => void; onPickTag: (tag: string) => void;
+  open: boolean; onClose: () => void; onOpenPost: (id: string) => void; onPickChannel: (id: string) => void; onPickMember: (id: string) => void; onPickTag: (tag: string) => void;
 }) {
   const { t } = useT();
   const chText = useChannelText();
@@ -66,7 +66,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
           <DrawerTitle className="sr-only">{t("search.title")}</DrawerTitle>
           <label className="card-surface flex h-12 items-center gap-2.5 rounded-2xl px-3.5 text-muted-foreground">
             <Search className="size-[18px]" />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.ph")} className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground" />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.ph")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(1.0rem*var(--fs-scale))] text-foreground outline-none placeholder:text-muted-foreground" />
             {q && <button type="button" aria-label={t("search.clear")} onClick={() => setQ("")} className="grid size-5 place-items-center rounded-full bg-muted-foreground/30 text-background"><X className="size-3" /></button>}
           </label>
 
@@ -76,12 +76,12 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
                 <Section title={t("search.recent")}>
                   {recent.map((r) => <Cell key={r} icon={<Clock className="size-[18px]" />} title={r} onClick={() => setQ(r)} />)}
                 </Section>
-              ) : <p className="px-1 text-[14px] text-muted-foreground">{t("search.hint")}</p>}
+              ) : <p className="px-1 text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("search.hint")}</p>}
               {trending.length > 0 && (
                 <div className="mt-4">
-                  <h3 className="px-1 pb-2 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{t("feed.trending")}</h3>
+                  <h3 className="px-1 pb-2 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("ex.trendingTags")}</h3>
                   <div className="flex flex-wrap gap-2">
-                    {trending.map((x) => <button key={x} onClick={() => pick(() => onPickTag(x))} className="rounded-full bg-primary/12 px-3 py-1.5 text-[14px] font-medium text-primary active:opacity-60">#{x}</button>)}
+                    {trending.map((x) => <button key={x} onClick={() => pick(() => onPickTag(x))} className="rounded-full bg-primary/12 px-3 py-1.5 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-primary active:opacity-60">#{x}</button>)}
                   </div>
                 </div>
               )}
@@ -89,7 +89,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
           )}
 
           {loading && !data && <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-2xl" />)}</div>}
-          {empty && <p className="py-10 text-center text-[15px] text-muted-foreground">{t("search.empty")}</p>}
+          {empty && <p className="py-10 text-center text-[length:calc(0.9375rem*var(--fs-scale))] text-muted-foreground">{t("search.empty")}</p>}
 
           <AnimatePresence initial={false}>
             {active && data && (
@@ -102,9 +102,9 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
                 {data.members.length > 0 && (
                   <Section title={t("search.members")}>
                     {data.members.map((m) => (
-                      <button key={m.id} onClick={() => pick(() => onPickMember(m.name))} className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-secondary">
+                      <button key={m.id} onClick={() => pick(() => onPickMember(m.id))} className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-secondary">
                         <Avatar name={m.name} id={m.id} src={m.photoUrl ?? undefined} className="size-9" />
-                        <span className="min-w-0 flex-1"><span className="block truncate text-[15.5px]">{m.name}</span><span className="block truncate text-[12.5px] text-muted-foreground">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""}</span></span>
+                        <span className="min-w-0 flex-1"><span className="block truncate text-[length:calc(0.96875rem*var(--fs-scale))]">{m.name}</span><span className="block truncate text-[length:calc(0.78125rem*var(--fs-scale))] text-muted-foreground">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""}</span></span>
                         <Users className="size-4 text-muted-foreground" />
                       </button>
                     ))}

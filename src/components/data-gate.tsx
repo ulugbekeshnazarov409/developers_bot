@@ -29,8 +29,8 @@ export function DataGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
         <WifiOff className="size-10 text-muted-foreground" />
-        <p className="text-[17px] font-semibold">{t("err.load")}</p>
-        <p className="text-[14px] text-muted-foreground">{error?.startsWith("err.") ? t(error as Key) : error}</p>
+        <p className="text-[length:calc(1.0625rem*var(--fs-scale))] font-semibold">{t("err.load")}</p>
+        <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{error?.startsWith("err.") ? t(error as Key) : error}</p>
         <Button onClick={() => load()}>{t("err.retry")}</Button>
       </div>
     );

@@ -14,7 +14,7 @@ export function PostListSheet({ title, posts, open, onClose, onOpenPost, empty }
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
       <DrawerContent>
         <div className="space-y-3 px-4 pb-4 pt-2">
-          <DrawerTitle className="text-[22px] font-bold tracking-tight">{title}</DrawerTitle>
+          <DrawerTitle className="text-[length:calc(1.375rem*var(--fs-scale))] font-bold tracking-tight">{title}</DrawerTitle>
           <Section>
             {posts.length === 0 && <Cell title={empty} />}
             {posts.map((p) => <Cell key={p.id} title={p.title} subtitle={`${t("prof.stats", { likes: p.likes, comments: p.commentCount })} · ${timeAgo(p.createdAt)}`} chevron onClick={() => { onClose(); onOpenPost(p.id); }} />)}

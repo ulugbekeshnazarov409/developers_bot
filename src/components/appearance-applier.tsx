@@ -1,0 +1,68 @@
+"use client";
+import { useEffect } from "react";
+import { MotionConfig } from "motion/react";
+import { loadFont } from "@/lib/font-loader";
+import { getTg } from "@/lib/telegram";
+import { ACCENTS, applyTheme, onColor } from "@/lib/theme";
+import { usePrefs } from "@/store/prefs-store";
+
+/**
+ * The single place where preferences become CSS: colour scheme, accent, density, radius, layout, motion,
+ * and the whole typography token set. Fonts are loaded on demand (only the families currently selected).
+ */
+export function AppearanceApplier({ children }: { children: React.ReactNode }) {
+  const p = usePrefs();
+  const { theme, accent, customAccent, density, radius, motion, layout, background, showMeta, showAvatars, code, type } = p;
+
+  // colour scheme (+ live OS / Telegram theme changes)
+  useEffect(() => {
+    const tg = getTg();
+    const paint = () => applyTheme(theme, tg);
+    paint();
+    tg?.onEvent("themeChanged", paint);
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", paint);
+    return () => { tg?.offEvent("themeChanged", paint); mq.removeEventListener("change", paint); };
+  }, [theme]);
+
+  // accent colour
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const hex = accent === "custom" ? customAccent : ACCENTS[accent];
+    if (!hex) { root.removeProperty("--primary"); root.removeProperty("--primary-foreground"); return; }
+    root.setProperty("--primary", hex);
+    root.setProperty("--primary-foreground", onColor(hex));
+  }, [accent, customAccent]);
+
+  // discrete preferences → data attributes consumed by CSS
+  useEffect(() => {
+    const d = document.documentElement.dataset;
+    d.density = density; d.radius = radius; d.layout = layout; d.bg = background; d.motion = motion;
+    d.meta = showMeta ? "on" : "off"; d.avatars = showAvatars ? "on" : "off";
+    d.codeTheme = code.theme; d.codeWrap = code.wrap ? "on" : "off"; d.codeLines = code.lineNumbers ? "on" : "off";
+    d.rendering = type.rendering;
+  }, [density, radius, layout, background, motion, showMeta, showAvatars, code, type.rendering]);
+
+  // typography metrics (instant)
+  useEffect(() => {
+    const s = document.documentElement.style;
+    s.setProperty("--fw-base", String(type.weight));
+    s.setProperty("--fs-scale", String(type.baseSize / 16));
+    s.setProperty("--hs", String(type.headingScale));
+    s.setProperty("--lh", String(type.lineHeight));
+    s.setProperty("--ls", `${type.letterSpacing}em`);
+    s.setProperty("--pgap", `${type.paragraphGap}em`);
+    s.setProperty("--code-fs", `${type.codeSize}px`);
+    s.setProperty("--read-w", `${type.readWidth}px`);
+  }, [type.weight, type.baseSize, type.headingScale, type.lineHeight, type.letterSpacing, type.paragraphGap, type.codeSize, type.readWidth]);
+
+  // font families (on demand)
+  useEffect(() => {
+    let live = true;
+    const apply = (varName: string, id: string) => loadFont(id).then((fam) => { if (live) document.documentElement.style.setProperty(varName, fam); });
+    apply("--font-ui", type.ui); apply("--font-heading", type.heading); apply("--font-body", type.body); apply("--font-code", type.code);
+    return () => { live = false; };
+  }, [type.ui, type.heading, type.body, type.code]);
+
+  return <MotionConfig reducedMotion={motion === "full" ? "user" : "always"}>{children}</MotionConfig>;
+}

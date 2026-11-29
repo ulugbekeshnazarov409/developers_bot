@@ -2,7 +2,7 @@ export type Channel = { id: string; name: string; description: string; members: 
 export type Member = { id: string; name: string; role: string; bio: string; stack: string[]; reputation: number; city: string };
 export type Comment = { id: string; authorId: string; body: string; createdAt: number };
 export type Post = { id: string; authorId: string; channelId: string; title: string; body: string; tags: string[]; createdAt: number; likes: number };
-export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number };
+export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number; kind: string; description: string };
 
 const min = 60_000, hour = 60 * min, day = 24 * hour;
 const ago = (ms: number) => Date.now() - ms;
@@ -93,7 +93,7 @@ export const COMMENTS: Record<string, Comment[]> = {
 };
 
 export const EVENTS: CommunityEvent[] = [
-  { id: "e1", title: "Next.js 16 meetup", place: "IT Park, Toshkent", date: Date.now() + 3 * day, going: 86 },
-  { id: "e2", title: "AI agentlar workshop", place: "Online (Zoom)", date: Date.now() + 8 * day, going: 142 },
-  { id: "e3", title: "React Native hackathon", place: "Samarqand", date: Date.now() + 15 * day, going: 58 },
+  { id: "e1", title: "Next.js 16 meetup", place: "IT Park, Toshkent", date: Date.now() + 3 * day, going: 86, kind: "meetup", description: "Cache Components, Turbopack va App Router amaliyotlari. Qisqa nutqlar va savol-javob." },
+  { id: "e2", title: "AI agentlar workshop", place: "Online (Zoom)", date: Date.now() + 8 * day, going: 142, kind: "workshop", description: "Tool-use, RAG va baholash: noldan ishlaydigan agent yig'amiz." },
+  { id: "e3", title: "React Native hackathon", place: "Samarqand", date: Date.now() + 15 * day, going: 58, kind: "hackathon", description: "24 soatlik hackathon: Expo bilan mobil ilovalar." },
 ];

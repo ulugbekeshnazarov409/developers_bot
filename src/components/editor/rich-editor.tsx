@@ -172,12 +172,12 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
                 style={{ top: slash.top, left: Math.min(slash.left, 120) }}
                 className="glass absolute z-30 max-h-60 w-60 overflow-y-auto rounded-2xl p-1.5"
               >
-                <p className="px-2.5 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("ed.blocks")}</p>
-                {slashItems.length === 0 && <p className="px-3 py-2 text-[14px] text-muted-foreground">{t("ed.slashEmpty")}</p>}
+                <p className="px-2.5 pb-1 pt-1 text-[length:calc(0.6875rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("ed.blocks")}</p>
+                {slashItems.length === 0 && <p className="px-3 py-2 text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("ed.slashEmpty")}</p>}
                 {slashItems.map((c, i) => (
                   <button
                     key={c.id} role="option" aria-selected={i === slashIndex} onMouseDown={(e) => e.preventDefault()} onClick={() => pickSlash(i)} onMouseEnter={() => setSlashIndex(i)}
-                    className={cn("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[15px]", i === slashIndex && "bg-primary/12 text-primary")}
+                    className={cn("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[length:calc(0.9375rem*var(--fs-scale))]", i === slashIndex && "bg-primary/12 text-primary")}
                   >
                     <span className="grid size-8 place-items-center rounded-lg bg-secondary text-foreground">{c.icon}</span>{t(c.key)}
                   </button>
@@ -198,17 +198,17 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
 
         {mode === "markdown" && (
           <div>
-            <p className="px-4 pt-2.5 text-[12px] text-muted-foreground">{t("ed.mdHint")}</p>
+            <p className="px-4 pt-2.5 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">{t("ed.mdHint")}</p>
             <textarea
               value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} maxLength={MAX} aria-label={t("ed.markdown")}
-              className="min-h-52 w-full resize-y bg-transparent px-4 py-3 font-mono text-[13.5px] leading-relaxed outline-none"
+              className="min-h-52 w-full resize-y bg-transparent px-4 py-3 font-mono text-[length:calc(0.84375rem*var(--fs-scale))] leading-relaxed outline-none"
             />
           </div>
         )}
 
         {mode === "preview" && (
           <div className="selectable min-h-40 px-4 py-3">
-            {value.trim() ? <Markdown content={value} /> : <p className="text-[14px] text-muted-foreground">{t("ed.previewEmpty")}</p>}
+            {value.trim() ? <Markdown content={value} /> : <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("ed.previewEmpty")}</p>}
           </div>
         )}
       </div>
@@ -216,7 +216,7 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
       {mode === "write" && editor && (
         <div className="border-t border-border/70"><EditorToolbar editor={editor} /></div>
       )}
-      <div className="flex items-center justify-between border-t border-border/70 px-4 py-1.5 text-[12px] text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border/70 px-4 py-1.5 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">
         <span className="font-mono">MD</span>
         <span>{t("ed.chars", { n: mode === "write" ? (chars ?? 0) : value.length })} / {MAX}</span>
       </div>

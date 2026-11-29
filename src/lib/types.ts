@@ -1,22 +1,28 @@
 /** API contract shared by route handlers and the client store. Dates are epoch milliseconds. */
-export type Author = { id: string; name: string; username: string | null; role: string; photoUrl: string | null };
+export type Author = { id: string; name: string; username: string | null; role: string; photoUrl: string | null; level: string };
 
 export type Me = {
   id: string; name: string; username: string | null; role: string; level: string; tone: string; language: string;
   stack: string[]; goals: string[]; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean;
+  preferences: import("@/lib/prefs-schema").Prefs | null; createdAt: number;
 };
 
 export type Channel = {
   id: string; name: string; description: string; emoji: string | null; members: number; joined: boolean;
   owner: { id: string; name: string } | null; mine: boolean; posts: number;
 };
-export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean };
+export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean; level: string; followers: number; followingCount: number; posts: number; comments: number; goals: string[]; createdAt: number };
 export type Comment = { id: string; postId: string; author: Author; body: string; createdAt: number };
 export type Post = {
   id: string; author: Author; channelId: string; title: string; body: string; tags: string[]; createdAt: number;
-  likes: number; liked: boolean; saved: boolean; commentCount: number; solvedCommentId: string | null;
+  likes: number; liked: boolean; saved: boolean; commentCount: number; solvedCommentId: string | null; kind: PostKind;
 };
-export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number; rsvp: boolean };
+export type PostKind = "question" | "article" | "discussion";
+export type FeedKey = "foryou" | "following" | "latest" | "trending" | "question" | "article" | "discussion";
+export type EventKind = "meetup" | "workshop" | "hackathon" | "online" | "community";
+export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number; rsvp: boolean; kind: EventKind; description: string };
+export type Explore = { tags: { tag: string; count: number }[]; contributors: Member[]; active: Member[] };
+export type ActivityItem = { id: string; type: "post" | "comment"; at: number; post: { id: string; title: string }; excerpt: string };
 
 export type NotificationType = "like" | "comment" | "follow" | "solved";
 export type AppNotification = { id: string; type: NotificationType; actor: Author; post: { id: string; title: string } | null; read: boolean; createdAt: number };

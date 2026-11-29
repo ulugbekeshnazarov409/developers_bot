@@ -18,7 +18,7 @@ export type MenuEntry =
 function Entries({ items }: { items: MenuEntry[] }) {
   return items.map((e, i) => {
     if (e.type === "separator") return <Menu.Separator key={i} className="mx-2 my-1 h-px bg-border" />;
-    if (e.type === "label") return <div key={i} className="px-3 pb-1 pt-2 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{e.label}</div>;
+    if (e.type === "label") return <div key={i} className="px-3 pb-1 pt-2 text-[length:calc(0.75rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{e.label}</div>;
     if (e.type === "submenu") {
       return (
         <Menu.SubmenuRoot key={i}>
@@ -46,7 +46,7 @@ function Entries({ items }: { items: MenuEntry[] }) {
         {e.icon && <span className={cn("shrink-0", e.destructive ? "" : "text-muted-foreground")}>{e.icon}</span>}
         <span className="flex-1 text-left">{e.label}</span>
         {e.checked && <Check className="size-4 text-primary" strokeWidth={3} />}
-        {e.hint && <span className="text-[12px] text-muted-foreground">{e.hint}</span>}
+        {e.hint && <span className="text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">{e.hint}</span>}
       </Menu.Item>
     );
   });

@@ -11,7 +11,6 @@ import { EmojiPicker } from "@/components/editor/emoji-picker";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { tNow, useT } from "@/i18n";
 import { ApiError } from "@/lib/api";
-import { gradientCss } from "@/lib/channel-theme";
 import { haptic } from "@/lib/haptics";
 import type { Channel } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
@@ -44,13 +43,13 @@ function Form({ editing, onClose }: { editing?: Channel; onClose: () => void }) 
   return (
     <>
       <div className="space-y-4 px-4 pb-3 pt-2">
-        <DrawerTitle className="text-[22px] font-bold tracking-tight">{editing ? t("chx.edit") : t("chx.new")}</DrawerTitle>
-        {!editing && <p className="text-[14px] leading-snug text-muted-foreground">{t("chx.hint")}</p>}
+        <DrawerTitle className="t-display">{editing ? t("chx.edit") : t("chx.new")}</DrawerTitle>
+        {!editing && <p className="t-meta">{t("chx.hint")}</p>}
         <div className="flex items-center gap-3">
           <Popover
             side="bottom" align="start"
             trigger={
-              <button type="button" aria-label={t("chx.emoji")} className="grid size-14 shrink-0 place-items-center rounded-2xl text-[28px] text-white shadow-md" style={{ background: gradientCss(editing?.id ?? (name || "new")) }}>
+              <button type="button" aria-label={t("chx.emoji")} className="grid size-12 shrink-0 place-items-center rounded-md border border-border bg-secondary text-[length:calc(1.5rem*var(--fs-scale))] outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
                 {emoji || <Hash className="size-6" />}
               </button>
             }

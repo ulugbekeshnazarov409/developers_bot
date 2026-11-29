@@ -1,4 +1,4 @@
-# DevBot — Telegram Mini App
+# DevBot — developer community (Telegram Mini App + web)
 
 AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailwind v4 · shadcn/ui (Base UI flavour, hand-installed).
 
@@ -8,6 +8,14 @@ AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailw
 - Haptic feedback (toggle in settings), safe-area + keyboard-aware viewport (`--tg-vh`)
 - Server-side `initData` HMAC validation: `POST /api/telegram/validate`
 - Desktop browser renders a phone-sized preview
+
+## Design system
+Tokens live in `src/app/globals.css` (colour, typography, spacing via `--spacing`, radius, elevation, motion). Every user preference is a CSS variable / data attribute applied by `AppearanceApplier`.
+- **Palette:** premium monochrome (`#09090B / #111113 / #18181B / #27272A`), restrained accent (neutral by default; blue, violet, emerald, amber, rose, custom HEX).
+- **Settings → Appearance:** theme (dark / light / system / Telegram), accent, density, corner radius, motion (full / reduced / minimal), layout, background, metadata & avatars, code-block options, content width — with live preview.
+- **Settings → Typography Studio:** 20 font families, separate UI / heading / body / code fonts, weight, size, heading scale, line height, letter spacing, paragraph spacing, code size, reading width, rendering, 8 presets, live preview. Fonts are loaded **on demand** (one dynamic `next/font/google` module per family; only Inter is preloaded). Preferences persist locally and sync to the user profile (`User.preferences`).
+- **Shell:** adaptive — sidebar ≥ lg, docked bottom bar (Home · Explore · Create · Notifications · More) on phones / narrow Telegram windows.
+- **AI Assistant:** provider-agnostic (`src/lib/ai/provider.ts`); the bundled provider is an explicitly-labelled demo, not a model.
 
 ## Channels & Telegram integration
 - Anyone can create a channel (name, description, emoji; max 5 each) from **Channels → +**. Others find it via search, join, and pick it when posting (posting auto-joins). Owners/admins edit or delete it; deep link `?startapp=channel_<id>`.

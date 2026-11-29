@@ -29,9 +29,9 @@ export function Guard({ mode, children }: { mode: "root" | "onboarding" | "app";
 
   useEffect(() => {
     if (!hydrated) return;
-    if (mode === "root") router.replace(onboarded ? "/feed" : "/onboarding");
+    if (mode === "root") router.replace(onboarded ? "/home" : "/onboarding");
     if (mode === "app" && !onboarded) router.replace("/onboarding");
-    if (mode === "onboarding" && onboarded) router.replace("/feed");
+    if (mode === "onboarding" && onboarded) router.replace("/home");
   }, [hydrated, onboarded, mode, router]);
 
   const ready = hydrated && (mode === "root" ? false : mode === "app" ? onboarded : true);

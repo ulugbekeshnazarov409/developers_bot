@@ -35,12 +35,12 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
     <div className="w-[min(320px,calc(100vw-2rem))] p-2.5">
       <label className="flex h-10 items-center gap-2 rounded-xl bg-secondary px-3 text-muted-foreground">
         <Search className="size-4" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ed.emojiSearch")} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ed.emojiSearch")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.9375rem*var(--fs-scale))] text-foreground outline-none placeholder:text-muted-foreground" />
       </label>
       {!q && (
         <div className="mt-2 flex justify-between">
           {EMOJI_CATEGORIES.map((c) => (
-            <button key={c.id} onClick={() => { haptic.selection(); setCat(c.id); }} className={cn("relative grid size-9 place-items-center rounded-xl text-[19px] transition-opacity", cat === c.id ? "opacity-100" : "opacity-50")}>
+            <button key={c.id} onClick={() => { haptic.selection(); setCat(c.id); }} className={cn("relative grid size-9 place-items-center rounded-xl text-[length:calc(1.1875rem*var(--fs-scale))] transition-opacity", cat === c.id ? "opacity-100" : "opacity-50")}>
               {cat === c.id && <motion.span layoutId="emoji-cat" className="absolute inset-0 rounded-xl bg-primary/15" transition={{ type: "spring", stiffness: 500, damping: 34 }} />}
               <span className="relative">{c.icon}</span>
             </button>
@@ -50,12 +50,12 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
       <div className="mt-2 max-h-52 overflow-y-auto overscroll-contain">
         {!q && recent.length > 0 && (
           <>
-            <p className="px-1 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("ed.recent")}</p>
+            <p className="px-1 pb-1 text-[length:calc(0.6875rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("ed.recent")}</p>
             <div className="mb-2 grid grid-cols-8 gap-0.5">{recent.map((e) => <EmojiBtn key={e} e={e} onPick={pick} />)}</div>
           </>
         )}
         <div className="grid grid-cols-8 gap-0.5">{items.map((e) => <EmojiBtn key={e} e={e} onPick={pick} />)}</div>
-        {items.length === 0 && <p className="py-6 text-center text-[13px] text-muted-foreground">—</p>}
+        {items.length === 0 && <p className="py-6 text-center text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">—</p>}
       </div>
     </div>
   );
@@ -63,7 +63,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
 
 function EmojiBtn({ e, onPick }: { e: string; onPick: (e: string) => void }) {
   return (
-    <motion.button type="button" whileTap={{ scale: 1.5 }} whileHover={{ scale: 1.2 }} onClick={() => onPick(e)} className="grid aspect-square place-items-center rounded-lg text-[22px] active:bg-secondary">
+    <motion.button type="button" whileTap={{ scale: 1.5 }} whileHover={{ scale: 1.2 }} onClick={() => onPick(e)} className="grid aspect-square place-items-center rounded-lg text-[length:calc(1.375rem*var(--fs-scale))] active:bg-secondary">
       {e}
     </motion.button>
   );
