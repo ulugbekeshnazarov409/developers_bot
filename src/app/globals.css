@@ -122,7 +122,7 @@
 }
 [data-style="expressive"] .glass {
   background: color-mix(in oklab, var(--elevated) 74%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); transform: translateZ(0);
   border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 12px 32px -10px rgb(0 0 0 / 0.35);
 }
 [data-style="expressive"] [data-slot="button"][data-variant="default"] {

@@ -10,7 +10,7 @@ import { BOTTOM_LEFT, NAV, type NavItem } from "@/lib/nav";
 import { usePrefs } from "@/store/prefs-store";
 import { useUi } from "@/store/ui-store";
 import { MoreSheet } from "./more-sheet";
-import { UnreadDot, useIsActive } from "./nav-parts";
+import { UnreadDot, markPending, usePendingReset, useIsActive } from "./nav-parts";
 
 /**
  * One tab = one hit area: the icon and its label share a container, so hover, press and the active
@@ -26,7 +26,7 @@ function Tab({ item, floating }: { item: NavItem; floating: boolean }) {
   const active = useIsActive(item);
   const Icon = active ? item.activeIcon : item.icon;
   return (
-    <Link href={item.href} prefetch aria-current={active ? "page" : undefined} onClick={() => !active && haptic.selection()} className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
+    <Link href={item.href} prefetch aria-current={active ? "page" : undefined} onPointerDown={() => { if (!active) { markPending(item.href); haptic.selection(); } }} className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
       <span className={cn(innerCls, active ? (floating ? "text-primary" : "text-foreground") : "text-subtle group-hover:bg-secondary group-hover:text-foreground group-active:scale-95")}>
         {active && <motion.span layoutId="bottom-pill" className={cn("absolute inset-0 rounded-[inherit]", floating ? "bg-primary/14 ring-1 ring-primary/20" : "border border-border bg-secondary")} transition={{ type: "spring", stiffness: 520, damping: 40 }} />}
         <span className="relative">
@@ -44,6 +44,7 @@ export function BottomNav() {
   const floating = usePrefs((s) => s.ui) === "expressive";
   const openComposer = useUi((s) => s.openComposer);
   const [more, setMore] = useState(false);
+  usePendingReset();
   return (
     <>
       <div className={cn("relative z-30 shrink-0 md:hidden", floating ? "px-3 pb-[calc(0.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-1" : "hairline-t bg-background/90 pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] backdrop-blur-xl")}>

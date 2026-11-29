@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,27 @@ import { useT } from "@/i18n";
 import type { NavItem } from "@/lib/nav";
 import { useCommunity } from "@/store/community-store";
 
-export const useIsActive = (item: NavItem) => { const path = usePathname(); return item.match ? item.match(path) : path === item.href; };
+/**
+ * The tab pressed last, applied instantly: the highlight moves on touch-down instead of waiting for the route
+ * to finish rendering. Cleared as soon as the real pathname catches up (or navigation is abandoned).
+ */
+let pending: string | null = null;
+const subs = new Set<() => void>();
+const setPending = (v: string | null) => { if (pending !== v) { pending = v; subs.forEach((f) => f()); } };
+const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const markPending = (href: string) => setPending(href);
+
+export const useIsActive = (item: NavItem) => {
+  const path = usePathname();
+  const target = useSyncExternalStore(subscribe, () => pending, () => null);
+  const at = target ?? path;
+  return item.match ? item.match(at) : at === item.href;
+};
+/** Mount once near the nav: drops the optimistic value when the route has actually changed. */
+export function usePendingReset() {
+  const path = usePathname();
+  useEffect(() => { setPending(null); }, [path]);
+}
 
 /** Unread badge shared by sidebar + bottom bar. */
 export function UnreadDot({ className }: { className?: string }) {
