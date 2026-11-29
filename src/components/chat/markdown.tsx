@@ -14,7 +14,7 @@ function inline(text: string) {
 function CodeBlock({ lang, code }: { lang: string; code: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="my-4 overflow-hidden rounded-xl border bg-[oklch(0.17_0.02_275)] text-[oklch(0.93_0.01_275)]">
+    <div className="my-3 overflow-hidden rounded-xl border bg-[oklch(0.17_0.02_275)] text-[oklch(0.93_0.01_275)]">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-white/50">
         <span className="font-mono">{lang || "code"}</span>
         <button
@@ -32,7 +32,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
 export function Markdown({ content }: { content: string }) {
   const blocks = content.split(/(```[\s\S]*?(?:```|$))/g);
   return (
-    <div className="space-y-3 text-[15px] leading-relaxed">
+    <div className="space-y-3 text-[15px] leading-snug">
       {blocks.map((b, i) => {
         if (b.startsWith("```")) {
           const m = b.match(/^```(\w*)\n?([\s\S]*?)(?:```)?$/);

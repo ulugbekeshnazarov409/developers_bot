@@ -4,48 +4,51 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.002 270);
-  --foreground: oklch(0.18 0.02 275);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 275);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 275);
-  --primary: oklch(0.55 0.24 285);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.008 275);
-  --secondary-foreground: oklch(0.25 0.03 275);
-  --muted: oklch(0.96 0.006 275);
-  --muted-foreground: oklch(0.5 0.02 275);
-  --accent: oklch(0.95 0.02 285);
-  --accent-foreground: oklch(0.3 0.1 285);
-  --destructive: oklch(0.58 0.22 25);
-  --border: oklch(0.92 0.008 275);
-  --input: oklch(0.9 0.01 275);
-  --ring: oklch(0.65 0.18 285);
-  --sidebar: oklch(0.97 0.006 275);
+  /* Telegram theme params (overridden at runtime by TelegramProvider). Defaults mimic Telegram iOS. */
+  --tg-bg: #ffffff;
+  --tg-text: #000000;
+  --tg-hint: #8a8a8e;
+  --tg-link: #2481cc;
+  --tg-button: #3390ec;
+  --tg-button-text: #ffffff;
+  --tg-secondary-bg: #efeff4;
+  --tg-section-bg: #ffffff;
+  --tg-section-separator: #d8d8dc;
+  --tg-destructive: #e53935;
+  --tg-vh: 100dvh;
+
+  --radius: 0.875rem;
+  --background: var(--tg-secondary-bg);
+  --foreground: var(--tg-text);
+  --card: var(--tg-section-bg);
+  --card-foreground: var(--tg-text);
+  --popover: var(--tg-section-bg);
+  --popover-foreground: var(--tg-text);
+  --primary: var(--tg-button);
+  --primary-foreground: var(--tg-button-text);
+  --secondary: color-mix(in oklab, var(--tg-text) 6%, var(--tg-section-bg));
+  --secondary-foreground: var(--tg-text);
+  --muted: color-mix(in oklab, var(--tg-text) 6%, var(--tg-section-bg));
+  --muted-foreground: var(--tg-hint);
+  --accent: color-mix(in oklab, var(--tg-button) 12%, var(--tg-section-bg));
+  --accent-foreground: var(--tg-button);
+  --destructive: var(--tg-destructive);
+  --border: var(--tg-section-separator);
+  --input: var(--tg-section-separator);
+  --ring: var(--tg-button);
 }
 
 .dark {
-  --background: oklch(0.145 0.015 275);
-  --foreground: oklch(0.96 0.005 275);
-  --card: oklch(0.185 0.018 275);
-  --card-foreground: oklch(0.96 0.005 275);
-  --popover: oklch(0.2 0.02 275);
-  --popover-foreground: oklch(0.96 0.005 275);
-  --primary: oklch(0.68 0.2 285);
-  --primary-foreground: oklch(0.14 0.02 275);
-  --secondary: oklch(0.24 0.02 275);
-  --secondary-foreground: oklch(0.96 0.005 275);
-  --muted: oklch(0.22 0.02 275);
-  --muted-foreground: oklch(0.7 0.02 275);
-  --accent: oklch(0.28 0.06 285);
-  --accent-foreground: oklch(0.95 0.02 285);
-  --destructive: oklch(0.7 0.19 22);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.6 0.18 285);
-  --sidebar: oklch(0.165 0.017 275);
+  --tg-bg: #212121;
+  --tg-text: #ffffff;
+  --tg-hint: #8d8e93;
+  --tg-link: #6ab3f3;
+  --tg-button: #8774e1;
+  --tg-button-text: #ffffff;
+  --tg-secondary-bg: #0f0f0f;
+  --tg-section-bg: #1c1c1d;
+  --tg-section-separator: #2c2c2e;
+  --tg-destructive: #ec3942;
 }
 
 @theme inline {
@@ -67,7 +70,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -78,17 +80,37 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground; }
+  body { @apply bg-background text-foreground; font-feature-settings: 'cv11', 'ss01'; }
   button, [role="button"] { cursor: pointer; }
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+.app-frame {
+  position: relative;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  height: var(--tg-vh);
+  overflow: hidden;
+  background: var(--background);
+  padding-top: calc(var(--tg-safe-top, 0px) + env(safe-area-inset-top, 0px));
 }
+/* Desktop browser preview (outside Telegram): show a phone-sized frame. */
+@media (min-width: 640px) {
+  html:not([data-tg]) body { background: radial-gradient(ellipse at top, color-mix(in oklab, var(--primary) 18%, var(--background)), var(--background) 70%); }
+  html:not([data-tg]) .app-frame {
+    height: min(860px, calc(100dvh - 3rem));
+    margin-block: 1.5rem;
+    border-radius: 2.5rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.45);
+  }
+}
+
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
 
 .typing-caret::after {
   content: "";

@@ -21,6 +21,8 @@ export const emptyProfile: Profile = {
 
 type State = {
   onboarded: boolean;
+  haptics: boolean;
+  setHaptics: (v: boolean) => void;
   profile: Profile;
   conversations: Conversation[];
   activeId: string | null;
@@ -39,6 +41,8 @@ export const useApp = create<State>()(
   persist(
     (set) => ({
       onboarded: false,
+      haptics: true,
+      setHaptics: (haptics) => set({ haptics }),
       profile: emptyProfile,
       conversations: [],
       activeId: null,
@@ -80,7 +84,7 @@ export const useApp = create<State>()(
     }),
     {
       name: "devbot-store",
-      partialize: (s) => ({ onboarded: s.onboarded, profile: s.profile, conversations: s.conversations, activeId: s.activeId }),
+      partialize: (s) => ({ onboarded: s.onboarded, haptics: s.haptics, profile: s.profile, conversations: s.conversations, activeId: s.activeId }),
     },
   ),
 );

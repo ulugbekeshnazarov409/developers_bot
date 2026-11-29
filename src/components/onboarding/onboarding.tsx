@@ -2,199 +2,178 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Sparkles, Zap, Code2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Logo } from "@/components/logo";
-import { BrandPanel } from "./brand-panel";
-import { Chip, OptionCard } from "./choice";
+import { Segmented } from "@/components/ui/segmented";
+import { Cell, Section } from "@/components/ui/cell";
+import { AppShell } from "@/components/app-shell";
+import { MainAction } from "@/components/main-action";
+import { useTelegram } from "@/components/telegram-provider";
+import { useBackButton } from "@/hooks/use-telegram-buttons";
+import { Chip } from "./choice";
 import { GOALS, LANGUAGES, LEVELS, ROLES, STACK, TONES } from "@/lib/onboarding-data";
+import { haptic } from "@/lib/haptics";
 import { emptyProfile, useApp, type Profile } from "@/store/app-store";
 
-const TOTAL = 6; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 prefs · 5 setup
-
+const LAST = 5; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 prefs · 5 setup
 const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
 function Heading({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="mb-8 space-y-2">
-      <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="text-[15px] text-muted-foreground">{sub}</p>
+    <div className="mb-6 space-y-1.5 px-1">
+      <h1 className="text-balance text-[28px] font-bold leading-[1.15] tracking-tight">{title}</h1>
+      <p className="text-[15px] leading-snug text-muted-foreground">{sub}</p>
     </div>
   );
 }
 
 export function Onboarding() {
   const router = useRouter();
+  const { user } = useTelegram();
   const complete = useApp((s) => s.completeOnboarding);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
-  const [p, setP] = useState<Profile>(emptyProfile);
-  const set = (patch: Partial<Profile>) => setP((x) => ({ ...x, ...patch }));
+  const [draft, setDraft] = useState<Partial<Profile>>({});
+  const set = (patch: Partial<Profile>) => setDraft((x) => ({ ...x, ...patch }));
+
+  // Defaults come from the Telegram profile; user edits (draft) win.
+  const tgLang = ["uz", "ru", "en"].includes(user?.language_code ?? "") ? user!.language_code! : emptyProfile.language;
+  const p: Profile = { ...emptyProfile, name: user?.first_name ?? "", language: tgLang, ...draft };
 
   const canNext =
     step === 1 ? p.name.trim().length > 1 && !!p.role :
     step === 2 ? p.stack.length > 0 :
     step === 3 ? p.goals.length > 0 : true;
 
-  const go = (d: number) => { setDir(d); setStep((s) => Math.min(TOTAL - 1, Math.max(0, s + d))); };
+  const go = (d: number) => { setDir(d); setStep((s) => Math.min(LAST, Math.max(0, s + d))); };
+  const back = step > 0 && step < LAST ? () => go(-1) : null;
+  const nativeBack = useBackButton(back);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && canNext && step < 5 && !(e.target instanceof HTMLButtonElement)) go(1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const ctaText = step === 0 ? "Boshlash" : step === 4 ? "Yakunlash" : "Davom etish";
 
   return (
-    <div className="flex min-h-dvh">
-      <BrandPanel profile={p} step={step} />
+    <AppShell>
+      <header className="flex h-14 shrink-0 items-center gap-2 px-3">
+        {!nativeBack && (
+          <Button variant="ghost" size="icon" aria-label="Orqaga" onClick={() => go(-1)} className={back ? "" : "pointer-events-none opacity-0"}>
+            <ArrowLeft />
+          </Button>
+        )}
+        {step > 0 && step < LAST ? (
+          <div className="flex flex-1 items-center gap-1.5 px-2">
+            {[1, 2, 3, 4].map((i) => (
+              <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-primary/15">
+                <motion.span className="block h-full rounded-full bg-primary" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />
+              </span>
+            ))}
+          </div>
+        ) : <div className="flex-1" />}
+        {step > 0 && step < LAST && (
+          <button onClick={() => { haptic.impact("light"); setDir(1); setStep(LAST); }} className="px-2 text-[15px] font-medium text-primary">
+            O&apos;tkazish
+          </button>
+        )}
+      </header>
 
-      <main className="relative flex flex-1 flex-col">
-        <header className="flex items-center justify-between px-6 py-5 sm:px-10">
-          <Logo className="lg:invisible" />
-          {step > 0 && step < 5 && (
-            <button onClick={() => go(5 - step)} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-              O&apos;tkazib yuborish
-            </button>
-          )}
-        </header>
+      <div className="relative flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+        <AnimatePresence mode="wait" custom={dir}>
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: dir * 32 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: dir * -32 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {step === 0 && <Welcome />}
 
-        {step > 0 && step < 5 && (
-          <div className="px-6 sm:px-10">
-            <div className="mx-auto max-w-xl">
-              <div className="mb-2 flex justify-between text-xs text-muted-foreground">
-                <span>Qadam {step} / 4</span><span>{Math.round((step / 4) * 100)}%</span>
+            {step === 1 && (
+              <div>
+                <Heading title="O'zingiz haqingizda" sub="Ismingiz va asosiy yo'nalishingiz." />
+                <div className="space-y-5">
+                  <Section title="Ism">
+                    <div className="p-1.5">
+                      <Input autoFocus aria-label="Ism" placeholder="Masalan, Ulugbek" value={p.name} onChange={(e) => set({ name: e.target.value })} className="h-11 ring-0 focus-visible:ring-0" />
+                    </div>
+                  </Section>
+                  <Section title="Yo'nalish">
+                    {ROLES.map((r) => (
+                      <Cell key={r.id} icon={r.icon && <r.icon className="size-5" />} title={r.label} subtitle={r.description} selectable selected={p.role === r.id} onClick={() => set({ role: r.id })} />
+                    ))}
+                  </Section>
+                </div>
               </div>
-              <Progress value={(step / 4) * 100} />
-            </div>
-          </div>
-        )}
+            )}
 
-        <div className="flex flex-1 items-center justify-center px-6 py-8 sm:px-10">
-          <div className="w-full max-w-xl">
-            <AnimatePresence mode="wait" custom={dir}>
-              <motion.div
-                key={step}
-                custom={dir}
-                initial={{ opacity: 0, x: dir * 40, filter: "blur(6px)" }}
-                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, x: dir * -40, filter: "blur(6px)" }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {step === 0 && (
-                  <div className="space-y-8">
-                    <div className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-3.5 py-1.5 text-xs font-medium text-muted-foreground backdrop-blur">
-                      <Sparkles className="size-3.5 text-primary" /> AI developer assistant
-                    </div>
-                    <div className="space-y-4">
-                      <h1 className="text-balance text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-                        Xush kelibsiz!<br />Keling, <span className="bg-gradient-to-r from-primary to-fuchsia-500 bg-clip-text text-transparent">DevBot</span>ni sizga moslaymiz
-                      </h1>
-                      <p className="max-w-md text-base leading-relaxed text-muted-foreground">
-                        4 ta qisqa savol — 1 daqiqadan kam. Shundan so&apos;ng bot sizning stack, daraja va uslubingizga mos javob beradi.
-                      </p>
-                    </div>
-                    <ul className="space-y-3 text-sm">
-                      {["Stack'ingizga mos kod va misollar", "Darajangizga mos tushuntirish", "Debug, review va arxitektura yordamchisi"].map((t) => (
-                        <li key={t} className="flex items-center gap-3">
-                          <span className="grid size-5 place-items-center rounded-full bg-primary/15 text-primary"><Check className="size-3" strokeWidth={3} /></span>
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+            {step === 2 && (
+              <div>
+                <Heading title="Qaysi texnologiyalar?" sub="Bir nechtasini tanlang — javoblar shunga moslashadi." />
+                <div className="flex flex-wrap gap-2">
+                  {STACK.map((s) => <Chip key={s} label={s} selected={p.stack.includes(s)} onClick={() => set({ stack: toggle(p.stack, s) })} />)}
+                </div>
+                <p className="mt-5 px-1 text-[13px] text-muted-foreground">Tanlandi: <span className="font-semibold text-foreground">{p.stack.length}</span></p>
+              </div>
+            )}
 
-                {step === 1 && (
+            {step === 3 && (
+              <div>
+                <Heading title="Daraja va maqsadlar" sub="Bot sizga qanday yordam bersin?" />
+                <div className="space-y-5">
                   <div>
-                    <Heading title="O'zingiz haqingizda" sub="Ismingiz va asosiy yo'nalishingizni tanlang." />
-                    <div className="space-y-6">
-                      <div className="space-y-2">
-                        <label htmlFor="name" className="text-sm font-medium">Ismingiz</label>
-                        <Input id="name" autoFocus placeholder="Masalan, Ulugbek" value={p.name} onChange={(e) => set({ name: e.target.value })} />
-                      </div>
-                      <div className="space-y-2">
-                        <span className="text-sm font-medium">Yo&apos;nalish</span>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {ROLES.map((r) => <OptionCard key={r.id} option={r} selected={p.role === r.id} onClick={() => set({ role: r.id })} />)}
-                        </div>
-                      </div>
-                    </div>
+                    <Segmented items={LEVELS} value={p.level} onChange={(level) => set({ level })} />
+                    <p className="px-4 pt-1.5 text-[13px] text-muted-foreground">{LEVELS.find((l) => l.id === p.level)?.description}</p>
                   </div>
-                )}
+                  <Section title="Maqsadlar">
+                    {GOALS.map((g) => (
+                      <Cell key={g.id} icon={g.icon && <g.icon className="size-5" />} title={g.label} subtitle={g.description} selectable selected={p.goals.includes(g.id)} onClick={() => set({ goals: toggle(p.goals, g.id) })} />
+                    ))}
+                  </Section>
+                </div>
+              </div>
+            )}
 
-                {step === 2 && (
+            {step === 4 && (
+              <div>
+                <Heading title="Javob uslubi" sub="Buni keyinroq sozlamalardan o'zgartirasiz." />
+                <div className="space-y-5">
+                  <Section title="Uslub">
+                    {TONES.map((t) => <Cell key={t.id} title={t.label} subtitle={t.description} selectable selected={p.tone === t.id} onClick={() => set({ tone: t.id })} />)}
+                  </Section>
                   <div>
-                    <Heading title="Qaysi texnologiyalar bilan ishlaysiz?" sub="Bir nechtasini tanlang — javoblar shunga moslashadi." />
-                    <div className="flex flex-wrap gap-2.5">
-                      {STACK.map((s) => <Chip key={s} label={s} selected={p.stack.includes(s)} onClick={() => set({ stack: toggle(p.stack, s) })} />)}
-                    </div>
-                    <p className="mt-5 text-sm text-muted-foreground">Tanlandi: <span className="font-medium text-foreground">{p.stack.length}</span></p>
+                    <h2 className="px-4 pb-1.5 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">Til</h2>
+                    <Segmented items={LANGUAGES} value={p.language} onChange={(language) => set({ language })} />
                   </div>
-                )}
+                </div>
+              </div>
+            )}
 
-                {step === 3 && (
-                  <div>
-                    <Heading title="Daraja va maqsadlar" sub="Bot sizga qanday yordam bersin?" />
-                    <div className="space-y-6">
-                      <div className="grid grid-cols-3 gap-2 rounded-2xl border bg-card/60 p-1.5">
-                        {LEVELS.map((l) => (
-                          <button
-                            key={l.id}
-                            onClick={() => set({ level: l.id })}
-                            className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${p.level === l.id ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:text-foreground"}`}
-                          >
-                            {l.label}
-                          </button>
-                        ))}
-                      </div>
-                      <p className="-mt-3 text-xs text-muted-foreground">{LEVELS.find((l) => l.id === p.level)?.description}</p>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {GOALS.map((g) => <OptionCard key={g.id} option={g} selected={p.goals.includes(g.id)} onClick={() => set({ goals: toggle(p.goals, g.id) })} />)}
-                      </div>
-                    </div>
-                  </div>
-                )}
+            {step === LAST && <Finish profile={p} onDone={() => { complete(p); router.replace("/chat"); }} />}
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
-                {step === 4 && (
-                  <div>
-                    <Heading title="Javob uslubi" sub="Bot qanday gaplashsin? Buni keyinroq o'zgartirishingiz mumkin." />
-                    <div className="space-y-6">
-                      <div className="space-y-3">
-                        {TONES.map((t) => <OptionCard key={t.id} option={t} selected={p.tone === t.id} onClick={() => set({ tone: t.id })} />)}
-                      </div>
-                      <div className="space-y-2">
-                        <span className="text-sm font-medium">Til</span>
-                        <div className="flex gap-2.5">
-                          {LANGUAGES.map((l) => <Chip key={l.id} label={l.label} selected={p.language === l.id} onClick={() => set({ language: l.id })} />)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+      {step < LAST && <MainAction text={ctaText} disabled={!canNext} onClick={() => go(1)} />}
+    </AppShell>
+  );
+}
 
-                {step === 5 && <Finish profile={p} onDone={() => { complete(p); router.replace("/chat"); }} />}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {step < 5 && (
-          <footer className="border-t bg-background/70 px-6 py-4 backdrop-blur sm:px-10">
-            <div className="mx-auto flex max-w-xl items-center justify-between">
-              <Button variant="ghost" onClick={() => go(-1)} className={step === 0 ? "invisible" : ""}>
-                <ArrowLeft /> Orqaga
-              </Button>
-              <Button size="lg" disabled={!canNext} onClick={() => go(1)}>
-                {step === 0 ? "Boshlash" : step === 4 ? "Yakunlash" : "Davom etish"} <ArrowRight />
-              </Button>
-            </div>
-          </footer>
-        )}
-      </main>
+function Welcome() {
+  return (
+    <div className="flex flex-col items-center pt-6 text-center">
+      <div className="relative mb-8">
+        <motion.div aria-hidden animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0.15, 0.5] }} transition={{ duration: 4, repeat: Infinity }} className="absolute inset-0 rounded-[2rem] bg-primary blur-2xl" />
+        <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }} className="relative grid size-24 place-items-center rounded-[2rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-2xl">
+          <Sparkles className="size-11" />
+        </motion.div>
+      </div>
+      <h1 className="text-balance text-[30px] font-bold leading-[1.12] tracking-tight">Senior muhandis kabi o&apos;ylaydigan hamkor</h1>
+      <p className="mt-3 max-w-[320px] text-[15px] leading-snug text-muted-foreground">4 ta qisqa savol — bir daqiqadan kam. Bot sizning stack, daraja va uslubingizga moslashadi.</p>
+      <Section className="mt-8 w-full text-left">
+        <Cell icon={<Code2 className="size-5" />} title="Stack'ingizga mos kod" subtitle="TypeScript, React, Expo va boshqalar" />
+        <Cell icon={<Zap className="size-5" />} title="Debug va review" subtitle="Root-cause'ni topadi, kodni yaxshilaydi" />
+        <Cell icon={<ShieldCheck className="size-5" />} title="Xavfsiz" subtitle="Telegram akkauntingiz orqali kirasiz" />
+      </Section>
     </div>
   );
 }
@@ -203,36 +182,33 @@ const TASKS = ["Profil saqlanmoqda", "Stack kontekstini yuklash", "Javob uslubi 
 
 function Finish({ profile, onDone }: { profile: Profile; onDone: () => void }) {
   const [done, setDone] = useState(0);
+  const ready = done >= TASKS.length;
+
   useEffect(() => {
-    if (done >= TASKS.length) { const t = setTimeout(onDone, 900); return () => clearTimeout(t); }
-    const t = setTimeout(() => setDone((d) => d + 1), 750);
+    if (ready) { haptic.notify("success"); const t = setTimeout(onDone, 900); return () => clearTimeout(t); }
+    const t = setTimeout(() => { haptic.impact("soft"); setDone((d) => d + 1); }, 750);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
-  const ready = done >= TASKS.length;
   return (
-    <div className="space-y-8 text-center sm:text-left">
-      <motion.div
-        animate={ready ? { scale: [1, 1.15, 1] } : {}}
-        className="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-xl shadow-primary/40 sm:mx-0"
-      >
-        {ready ? <Check className="size-8" strokeWidth={3} /> : <Loader2 className="size-7 animate-spin" />}
+    <div className="flex flex-col items-center pt-10 text-center">
+      <motion.div animate={ready ? { scale: [1, 1.18, 1] } : {}} className="mb-6 grid size-20 place-items-center rounded-[1.75rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-xl">
+        {ready ? <Check className="size-10" strokeWidth={3} /> : <Loader2 className="size-9 animate-spin" />}
       </motion.div>
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{ready ? `Tayyor, ${profile.name || "do'stim"}!` : "Sozlanmoqda..."}</h1>
-        <p className="text-muted-foreground">{ready ? "Workspace'ga o'tilmoqda." : "DevBot sizga moslashmoqda."}</p>
-      </div>
-      <ul className="space-y-3">
+      <h1 className="text-[28px] font-bold tracking-tight">{ready ? `Tayyor, ${profile.name || "do'stim"}!` : "Sozlanmoqda..."}</h1>
+      <p className="mt-1.5 text-[15px] text-muted-foreground">{ready ? "Workspace'ga o'tilmoqda." : "DevBot sizga moslashmoqda."}</p>
+      <Progress value={(done / TASKS.length) * 100} className="mt-8 max-w-[260px]" />
+      <Section className="mt-8 w-full text-left">
         {TASKS.map((t, i) => (
-          <li key={t} className={`flex items-center gap-3 text-sm transition-opacity ${i <= done ? "opacity-100" : "opacity-30"}`}>
-            <span className={`grid size-5 place-items-center rounded-full ${i < done ? "bg-emerald-500 text-white" : "border"}`}>
-              {i < done ? <Check className="size-3" strokeWidth={3} /> : i === done ? <Loader2 className="size-3 animate-spin" /> : null}
-            </span>
-            {t}
-          </li>
+          <Cell
+            key={t}
+            title={t}
+            className={i <= done ? "" : "opacity-40"}
+            trailing={i < done ? <Check className="size-[18px] text-emerald-500" strokeWidth={3} /> : i === done ? <Loader2 className="size-[18px] animate-spin text-muted-foreground" /> : null}
+          />
         ))}
-      </ul>
+      </Section>
     </div>
   );
 }

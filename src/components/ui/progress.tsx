@@ -1,14 +1,13 @@
 "use client";
-import { Progress as P } from "radix-ui";
+import { Progress as P } from "@base-ui/react/progress";
 import { cn } from "@/lib/utils";
 
-function Progress({ className, value, ...props }: React.ComponentProps<typeof P.Root>) {
+function Progress({ className, ...props }: React.ComponentProps<typeof P.Root>) {
   return (
-    <P.Root className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-secondary", className)} value={value} {...props}>
-      <P.Indicator
-        className="h-full w-full rounded-full bg-gradient-to-r from-primary to-fuchsia-500 transition-transform duration-500 ease-out"
-        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-      />
+    <P.Root className={cn("w-full", className as string)} {...props}>
+      <P.Track className="h-1.5 w-full overflow-hidden rounded-full bg-primary/15">
+        <P.Indicator className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out" />
+      </P.Track>
     </P.Root>
   );
 }

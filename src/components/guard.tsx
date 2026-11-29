@@ -2,6 +2,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { AppShell } from "@/components/app-shell";
 import { useApp } from "@/store/app-store";
 
 /** Client-side routing guard: waits for persisted state, then redirects. */
@@ -24,9 +25,9 @@ export function Guard({ mode, children }: { mode: "root" | "onboarding" | "app";
   const ready = hydrated && (mode === "root" ? false : mode === "app" ? onboarded : true);
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center">
+      <AppShell className="items-center justify-center">
         <Loader2 className="size-6 animate-spin text-muted-foreground" />
-      </div>
+      </AppShell>
     );
   }
   return <>{children}</>;

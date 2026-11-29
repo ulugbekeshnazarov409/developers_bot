@@ -1,14 +1,15 @@
+"use client";
 import * as React from "react";
+import { Input as BaseInput } from "@base-ui/react/input";
 import { cn } from "@/lib/utils";
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, ...props }: React.ComponentProps<typeof BaseInput>) {
   return (
-    <input
-      type={type}
+    <BaseInput
       data-slot="input"
       className={cn(
-        "h-11 w-full min-w-0 rounded-xl border border-input bg-card/60 px-4 text-[15px] shadow-xs outline-none transition-[color,box-shadow,border-color] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:opacity-50",
-        className,
+        "h-12 w-full min-w-0 rounded-xl bg-card px-4 text-[16px] outline-none ring-1 ring-border transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50",
+        className as string,
       )}
       {...props}
     />
