@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Combobox as C } from "@base-ui/react/combobox";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, X } from "lucide-react";
+import { Check, ChevronDown, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
@@ -52,7 +52,7 @@ export function Combobox({ items, value, onValueChange, placeholder, empty = "â€
             <C.Item key={o.value} value={o} className={itemBase}>
               {it.icon && <span className="text-muted-foreground">{it.icon}</span>}
               <span className="flex-1">{o.label}</span>
-              <C.ItemIndicator><Check className="size-4 text-primary" strokeWidth={3} /></C.ItemIndicator>
+              <C.ItemIndicator><Check className="size-4 text-primary" /></C.ItemIndicator>
             </C.Item>
           );
         }}
@@ -84,7 +84,7 @@ export function TagsCombobox({ suggestions, value, onValueChange, placeholder, m
                   <motion.span key={tag} layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ type: "spring", stiffness: 520, damping: 26 }}>
                     <C.Chip className="flex items-center gap-1 rounded-full bg-primary/12 py-1 pl-2.5 pr-1 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-primary outline-none data-[highlighted]:bg-primary data-[highlighted]:text-primary-foreground">
                       #{tag}
-                      <C.ChipRemove aria-label={`Remove ${tag}`} className="grid size-5 place-items-center rounded-full hover:bg-primary/20"><X className="size-3" strokeWidth={3} /></C.ChipRemove>
+                      <C.ChipRemove aria-label={`Remove ${tag}`} className="grid size-5 place-items-center rounded-full hover:bg-primary/20"><X className="size-3" /></C.ChipRemove>
                     </C.Chip>
                   </motion.span>
                 ))}
@@ -99,7 +99,7 @@ export function TagsCombobox({ suggestions, value, onValueChange, placeholder, m
           <C.Item key={tag} value={tag} className={itemBase}>
             <span className="flex-1">#{tag}</span>
             {tag === typed && !suggestions.includes(tag) && !value.includes(tag) && <span className="text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">+</span>}
-            <C.ItemIndicator><Check className="size-4 text-primary" strokeWidth={3} /></C.ItemIndicator>
+            <C.ItemIndicator><Check className="size-4 text-primary" /></C.ItemIndicator>
           </C.Item>
         )}
       </ListPopup>

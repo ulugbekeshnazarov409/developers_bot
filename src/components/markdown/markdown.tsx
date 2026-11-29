@@ -4,7 +4,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import rehypeHighlight from "rehype-highlight";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { getTg } from "@/lib/telegram";
 import { useT } from "@/i18n";
@@ -62,7 +62,7 @@ const components: Components = {
   ol: (p) => <ol className="list-decimal space-y-1 pl-5 marker:text-subtle" {...p} />,
   li: ({ className, ...p }) => <li className={cn("pl-0.5", className?.includes("task-list-item") && "flex items-start gap-2")} {...p} />,
   input: ({ type, checked }) => type === "checkbox"
-    ? <span aria-hidden className={cn("mt-[3px] grid size-4 shrink-0 place-items-center rounded-md border", checked ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50")}>{checked && <Check className="size-3" strokeWidth={3.5} />}</span>
+    ? <span aria-hidden className={cn("mt-[3px] grid size-4 shrink-0 place-items-center rounded-md border", checked ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50")}>{checked && <Check className="size-3" />}</span>
     : null,
   blockquote: (p) => <blockquote className="border-l-2 border-border-strong py-0.5 pl-3.5 text-text-2" {...p} />,
   hr: () => <hr className="border-border" />,

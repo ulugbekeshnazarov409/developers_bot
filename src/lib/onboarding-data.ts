@@ -1,7 +1,7 @@
 import {
   Bug, Rocket, GraduationCap, Layers, Wand2, SearchCode, type LucideIcon,
   Smartphone, Globe, Server, Brain, Database, Cpu,
-} from "lucide-react";
+} from "@/components/icons";
 
 /** Option ids + icons only; labels live in the i18n dictionaries (`role.<id>.l`, `goal.<id>.d`, ...). */
 export type Option = { id: string; icon?: LucideIcon };

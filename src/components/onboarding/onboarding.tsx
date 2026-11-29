@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, Loader2, Zap, Code2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Loader2, Zap, Code2, ShieldCheck } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -191,7 +191,7 @@ function Finish({ profile, onDone }: { profile: Profile; onDone: () => void }) {
     <div className="flex flex-col items-center pt-12 text-center">
       <div className="relative mb-6">
         <motion.div animate={ready ? { scale: [1, 1.12, 1] } : {}} transition={{ duration: 0.45 }} className="grid size-14 place-items-center rounded-lg bg-primary text-primary-foreground">
-          {ready ? <Check className="size-7" strokeWidth={2.6} /> : <Loader2 className="size-6 animate-spin" />}
+          {ready ? <Check className="size-7" /> : <Loader2 className="size-6 animate-spin" />}
         </motion.div>
       </div>
       <h1 className="t-display">{ready ? t("ob.ready", { name: profile.name || "—" }) : t("ob.setting")}</h1>
@@ -203,7 +203,7 @@ function Finish({ profile, onDone }: { profile: Profile; onDone: () => void }) {
             key={label}
             title={label}
             className={i <= done ? "" : "opacity-40"}
-            trailing={i < done ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}><Check className="size-[18px] text-success" strokeWidth={3} /></motion.span> : i === done ? <Loader2 className="size-[18px] animate-spin text-muted-foreground" /> : null}
+            trailing={i < done ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}><Check className="size-[18px] text-success" /></motion.span> : i === done ? <Loader2 className="size-[18px] animate-spin text-muted-foreground" /> : null}
           />
         ))}
       </Section>

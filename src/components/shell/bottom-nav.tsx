@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Ellipsis, Plus } from "lucide-react";
+import { Ellipsis, Plus } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
@@ -11,21 +11,31 @@ import { useUi } from "@/store/ui-store";
 import { MoreSheet } from "./more-sheet";
 import { UnreadDot, useIsActive } from "./nav-parts";
 
+/**
+ * One tab = one hit area. The icon and its label share a single container, so hover, press and the
+ * active state affect both together: a pill morphs behind the pair, the icon switches to its filled
+ * glyph and the label gets heavier.
+ */
+const tabCls = "group relative flex min-h-[52px] flex-1 items-center justify-center outline-none";
+const innerCls = "relative flex min-w-[64px] flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 transition-colors duration-150";
+
 function Tab({ item }: { item: NavItem }) {
   const { t } = useT();
   const active = useIsActive(item);
-  const Icon = item.icon;
+  const Icon = active ? item.activeIcon : item.icon;
   return (
     <Link
       href={item.href} prefetch aria-current={active ? "page" : undefined} onClick={() => !active && haptic.selection()}
-      className={cn("relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 outline-none", active ? "text-foreground" : "text-subtle")}
+      className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}
     >
-      <span className="relative">
-        <Icon className="size-[22px]" strokeWidth={active ? 2.3 : 1.7} />
-        {item.id === "notifications" && <UnreadDot className="absolute -right-2 -top-1.5" />}
+      <span className={cn(innerCls, active ? "text-foreground" : "text-subtle group-hover:bg-secondary group-hover:text-foreground group-active:scale-95")}>
+        {active && <motion.span layoutId="bottom-pill" className="absolute inset-0 rounded-lg border border-border bg-secondary" transition={{ type: "spring", stiffness: 520, damping: 40 }} />}
+        <span className="relative">
+          <Icon className="size-[22px]" />
+          {item.id === "notifications" && <UnreadDot className="absolute -right-2 -top-1.5" />}
+        </span>
+        <span className={cn("relative text-[length:calc(0.65625rem*var(--fs-scale))] leading-none", active ? "font-semibold" : "font-medium")}>{t(item.key)}</span>
       </span>
-      <span className={cn("text-[length:calc(0.625rem*var(--fs-scale))] leading-none", active ? "font-semibold" : "font-medium")}>{t(item.key)}</span>
-      {active && <motion.span layoutId="bottom-active" className="absolute inset-x-5 top-0 h-0.5 rounded-b-full bg-foreground" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
     </Link>
   );
 }
@@ -42,15 +52,17 @@ export function BottomNav() {
         <div className="flex flex-1 items-center justify-center">
           <motion.button
             type="button" aria-label={t("nav.create")} whileTap={{ scale: 0.92 }} onClick={() => { haptic.impact("medium"); openComposer(); }}
-            className="grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Plus className="size-5" strokeWidth={2.6} />
+            <Plus className="size-5" />
           </motion.button>
         </div>
         <Tab item={NAV.notifications} />
-        <button type="button" onClick={() => { haptic.selection(); setMore(true); }} aria-label={t("nav.more")} className="relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-subtle outline-none">
-          <Ellipsis className="size-[22px]" strokeWidth={1.8} />
-          <span className="text-[length:calc(0.625rem*var(--fs-scale))] font-medium leading-none">{t("nav.more")}</span>
+        <button type="button" onClick={() => { haptic.selection(); setMore(true); }} aria-label={t("nav.more")} aria-haspopup="dialog" className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
+          <span className={cn(innerCls, "text-subtle group-hover:bg-secondary group-hover:text-foreground group-active:scale-95", more && "bg-secondary text-foreground")}>
+            <Ellipsis className="size-[22px]" />
+            <span className="text-[length:calc(0.65625rem*var(--fs-scale))] font-medium leading-none">{t("nav.more")}</span>
+          </span>
         </button>
       </nav>
       <MoreSheet open={more} onClose={() => setMore(false)} />

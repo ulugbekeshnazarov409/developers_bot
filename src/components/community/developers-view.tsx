@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { TabsBar } from "@/components/ui/tabs";
 import { useT } from "@/i18n";

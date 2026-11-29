@@ -4,7 +4,7 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { motion } from "motion/react";
 import {
   Bold, ChevronDown, Code, Code2, Heading, Image as ImageIcon, Italic, Link2, Link2Off, List, ListChecks, ListOrdered, Minus, Quote, Redo2, Smile, Strikethrough, Table as TableIcon, Undo2,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/menu";

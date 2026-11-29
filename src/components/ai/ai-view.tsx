@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Check, Copy, History, Info, MessageSquarePlus, RefreshCw, Square, Trash2 } from "lucide-react";
+import { ArrowUp, Check, Copy, History, Info, MessageSquarePlus, RefreshCw, Square, Trash2 } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
 import { Cell, Section } from "@/components/ui/cell";

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";

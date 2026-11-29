@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash2 } from "lucide-react";
+import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash2 } from "@/components/icons";
 import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";

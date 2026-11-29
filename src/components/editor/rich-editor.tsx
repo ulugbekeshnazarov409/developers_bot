@@ -11,7 +11,7 @@ import Image from "@tiptap/extension-image";
 import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
 import { common, createLowlight } from "lowlight";
 import { AnimatePresence, motion } from "motion/react";
-import { Bold, ClipboardCopy, Code, Eraser, Italic, Quote, Strikethrough, TextSelect, Type, Link2 } from "lucide-react";
+import { Bold, ClipboardCopy, Code, Eraser, Italic, Quote, Strikethrough, TextSelect, Type, Link2 } from "@/components/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Combobox } from "@/components/ui/combobox";

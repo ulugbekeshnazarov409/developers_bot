@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react";
-import { Code2, Heading1, Heading2, Heading3, ListChecks, ListOrdered, List, Minus, Quote, Table as TableIcon, Type, Image as ImageIcon } from "lucide-react";
+import { Code2, Heading1, Heading2, Heading3, ListChecks, ListOrdered, List, Minus, Quote, Table as TableIcon, Type, Image as ImageIcon } from "@/components/icons";
 import type { Key } from "@/i18n";
 
 export type BlockCommand = { id: string; key: Key; keywords: string; icon: React.ReactNode; run: (e: Editor) => void };

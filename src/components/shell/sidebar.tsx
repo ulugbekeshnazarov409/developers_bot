@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus } from "@/components/icons";
 import { Logo } from "@/components/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { useT } from "@/i18n";
@@ -19,7 +19,7 @@ export function Sidebar() {
       <div className="flex h-12 items-center px-4"><Logo /></div>
       <div className="px-3 pb-2">
         <button onClick={() => openComposer()} className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-primary text-[length:calc(0.84375rem*var(--fs-scale))] font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring">
-          <Plus className="size-4" strokeWidth={2.4} /> {t("nav.create")}
+          <Plus className="size-4" /> {t("nav.create")}
         </button>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-1">

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { Search } from "lucide-react";
+import { Search } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { ALL_EMOJI, EMOJI_CATEGORIES } from "@/lib/emoji-data";
 import { haptic } from "@/lib/haptics";

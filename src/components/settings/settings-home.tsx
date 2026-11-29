@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { Bell, Home, Languages, Palette, RotateCcw, Send, Trash2, UserPen, UserPlus, Vibrate, Type } from "lucide-react";
+import { Bell, Home, Languages, Palette, RotateCcw, Send, Trash2, UserPen, UserPlus, Vibrate, Type } from "@/components/icons";
 import { toast } from "sonner";
 import { AppBar } from "@/components/app-bar";
 import { Cell, Section } from "@/components/ui/cell";

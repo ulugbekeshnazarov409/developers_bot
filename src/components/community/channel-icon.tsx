@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, Brain, Briefcase, Hash, HelpCircle, MessageCircle, Rocket, Smartphone, type LucideIcon } from "lucide-react";
+import { BookOpen, Brain, Briefcase, Hash, HelpCircle, MessageCircle, Rocket, Smartphone, type LucideIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useCommunity } from "@/store/community-store";
 

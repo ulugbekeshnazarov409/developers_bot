@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 
@@ -54,7 +54,7 @@ export function Cell({ icon, title, subtitle, trailing, value, chevron, selected
       {chevron && <ChevronRight className="-mr-1 size-[18px] shrink-0 text-muted-foreground/60" />}
       {selectable && (
         <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border transition-all", selected ? "border-primary bg-primary text-primary-foreground" : "border-border-strong")}>
-          {selected && <Check className="size-3.5" strokeWidth={3.2} />}
+          {selected && <Check className="size-3.5" />}
         </span>
       )}
     </Comp>

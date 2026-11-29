@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   AtSign, Bell, BadgeCheck, Bookmark, Briefcase, FileText, Globe, Hash, Home, Languages, MapPin, Moon, Pencil, RotateCcw, Send, Star, Trash2, UserPlus, Users, Vibrate,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/ui/avatar";

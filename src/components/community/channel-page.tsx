@@ -1,5 +1,5 @@
 "use client";
-import { MoreHorizontal, Pencil, Share2, Users } from "lucide-react";
+import { MoreHorizontal, Pencil, Share2, Users } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/menu";

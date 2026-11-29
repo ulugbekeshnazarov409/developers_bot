@@ -1,7 +1,7 @@
 "use client";
 import { memo } from "react";
 import { motion } from "motion/react";
-import { Bookmark, CheckCircle2, Copy, ExternalLink, Heart, MessageSquare, Share2 } from "lucide-react";
+import { Bookmark, BookmarkFill, CheckCircle2, Copy, ExternalLink, Heart, HeartFill, MessageSquare, Share2 } from "@/components/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
@@ -36,11 +36,11 @@ export function ActionBar({ post, className }: { post: Post; className?: string 
   return (
     <div className={cn("flex items-center gap-0.5", className)}>
       <Action label={post.liked ? t("post.unlike") : t("post.like")} active={post.liked} tone="like" count={post.likes} onClick={() => { haptic.impact(post.liked ? "light" : "medium"); toggleLike(post.id); }}>
-        <Heart className={cn("size-4", post.liked && "fill-current")} />
+        {post.liked ? <HeartFill className="size-4" /> : <Heart className="size-4" />}
       </Action>
       <Action label={t("comments")} count={post.commentCount}><MessageSquare className="size-4" /></Action>
       <Action label={post.saved ? t("post.unsave") : t("post.save")} active={post.saved} tone="accent" onClick={() => { haptic.selection(); toggleSave(post.id); }}>
-        <Bookmark className={cn("size-4", post.saved && "fill-current")} />
+        {post.saved ? <BookmarkFill className="size-4" /> : <Bookmark className="size-4" />}
       </Action>
       <Action label={t("post.share")} onClick={() => sharePost(post.id, post.title)}><Share2 className="size-4" /></Action>
     </div>
@@ -52,8 +52,8 @@ export function usePostMenu(post: Post, onOpen?: (id: string) => void): MenuEntr
   const { toggleLike, toggleSave } = useCommunity();
   return [
     ...(onOpen ? [{ label: t("post.open"), icon: <ExternalLink className="size-4" />, onSelect: () => onOpen(post.id) } as MenuEntry] : []),
-    { label: post.liked ? t("post.unlike") : t("post.like"), icon: <Heart className={cn("size-4", post.liked && "fill-current")} />, onSelect: () => toggleLike(post.id) },
-    { label: post.saved ? t("post.unsave") : t("post.save"), icon: <Bookmark className={cn("size-4", post.saved && "fill-current")} />, onSelect: () => toggleSave(post.id) },
+    { label: post.liked ? t("post.unlike") : t("post.like"), icon: post.liked ? <HeartFill className="size-4" /> : <Heart className="size-4" />, onSelect: () => toggleLike(post.id) },
+    { label: post.saved ? t("post.unsave") : t("post.save"), icon: post.saved ? <BookmarkFill className="size-4" /> : <Bookmark className="size-4" />, onSelect: () => toggleSave(post.id) },
     { type: "separator" },
     { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
     { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },

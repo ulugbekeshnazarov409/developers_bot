@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Clock, Hash, Search, Users, X } from "lucide-react";
+import { Clock, Hash, Search, Users, X } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Cell, Section } from "@/components/ui/cell";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";

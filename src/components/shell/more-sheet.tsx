@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
@@ -36,7 +36,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
                 const Icon = item.icon;
                 return (
                   <button key={item.id} onClick={() => go(item.href)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left hover:bg-secondary active:bg-secondary">
-                    <Icon className="size-[18px] text-text-2" strokeWidth={1.8} />
+                    <Icon className="size-[18px] text-text-2" />
                     <span className="flex-1 text-[length:calc(0.9375rem*var(--fs-scale))]">{t(item.key)}</span>
                     {item.id === "notifications" && <UnreadDot />}
                     <ChevronRight className="size-4 text-subtle" />

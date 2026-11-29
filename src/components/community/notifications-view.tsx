@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Bell, CheckCheck, Heart, MessageSquare, UserPlus } from "lucide-react";
+import { BadgeCheckFill, Bell, CheckCheck, HeartFill, MessageSquareFill, UserPlus } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,10 +14,10 @@ import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
 
 const META: Record<NotificationType, { icon: React.ReactNode; key: Key }> = {
-  like: { icon: <Heart className="size-3 fill-current" />, key: "notif.like" },
-  comment: { icon: <MessageSquare className="size-3 fill-current" />, key: "notif.comment" },
+  like: { icon: <HeartFill className="size-3" />, key: "notif.like" },
+  comment: { icon: <MessageSquareFill className="size-3" />, key: "notif.comment" },
   follow: { icon: <UserPlus className="size-3" />, key: "notif.follow" },
-  solved: { icon: <BadgeCheck className="size-3" />, key: "notif.solved" },
+  solved: { icon: <BadgeCheckFill className="size-3" />, key: "notif.solved" },
 };
 
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "motion/react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 
@@ -16,7 +16,7 @@ export function Chip({ label, selected, onClick, compact }: { label: string; sel
         selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-2 hover:bg-secondary hover:text-foreground",
       )}
     >
-      {selected && !compact && <Check className="size-3.5" strokeWidth={3} />}
+      {selected && !compact && <Check className="size-3.5" />}
       {label}
     </motion.button>
   );

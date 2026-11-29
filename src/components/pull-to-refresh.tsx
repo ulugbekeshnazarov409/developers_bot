@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Loader2, ArrowDown } from "lucide-react";
+import { Loader2, ArrowDown } from "@/components/icons";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
 

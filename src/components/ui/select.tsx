@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Select as S } from "@base-ui/react/select";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { itemBase, popupSurface } from "./motion-popup";
@@ -29,7 +29,7 @@ export function Select({ items, value, onValueChange, placeholder, className, "a
                 <S.Item key={it.value} value={it.value} className={itemBase}>
                   {it.icon && <span className="text-muted-foreground">{it.icon}</span>}
                   <S.ItemText className="flex-1">{it.label}</S.ItemText>
-                  <S.ItemIndicator><Check className="size-4 text-primary" strokeWidth={3} /></S.ItemIndicator>
+                  <S.ItemIndicator><Check className="size-4 text-primary" /></S.ItemIndicator>
                 </S.Item>
               ))}
             </S.List>

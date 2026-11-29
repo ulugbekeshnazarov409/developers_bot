@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Clock, MapPin, Users } from "lucide-react";
+import { Check, Clock, MapPin, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 import type { Me } from "@/lib/types";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { AppShell } from "@/components/app-shell";
 import { useApp } from "@/store/app-store";
 

@@ -3,7 +3,7 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
 import { ContextMenu } from "@base-ui/react/context-menu";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { itemBase, popupMotion, popupSurface } from "./motion-popup";
@@ -45,7 +45,7 @@ function Entries({ items }: { items: MenuEntry[] }) {
       >
         {e.icon && <span className={cn("shrink-0", e.destructive ? "" : "text-muted-foreground")}>{e.icon}</span>}
         <span className="flex-1 text-left">{e.label}</span>
-        {e.checked && <Check className="size-4 text-primary" strokeWidth={3} />}
+        {e.checked && <Check className="size-4 text-primary" />}
         {e.hint && <span className="text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">{e.hint}</span>}
       </Menu.Item>
     );

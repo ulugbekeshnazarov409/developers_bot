@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { WifiOff } from "lucide-react";
+import { WifiOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT, type Key } from "@/i18n";

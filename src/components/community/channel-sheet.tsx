@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { Crown, Link2, LogOut, MessageSquare, Pencil, Share2, Trash2, Users } from "lucide-react";
+import { Crown, Link2, LogOut, MessageSquare, Pencil, Share2, Trash2, Users } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
