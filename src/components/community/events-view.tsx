@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Check, Clock, MapPin, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Badge } from "@/components/ui/badge";
+import { gradientCss } from "@/lib/channel-theme";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,18 +12,19 @@ import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT, type Key } from "@/i18n";
 import { api } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
-import { shortDate } from "@/lib/time";
 import type { CommunityEvent } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
 
 type Tab = "upcoming" | "past" | "mine";
 
-function DateBlock({ ts, lang }: { ts: number; lang: "uz" | "en" | "ru" }) {
+function DateBlock({ ts, lang, id }: { ts: number; lang: "uz" | "en" | "ru"; id: string }) {
   const d = new Date(ts);
   return (
-    <div className="w-12 shrink-0 text-center">
-      <p className="font-mono text-[length:calc(0.6875rem*var(--fs-scale))] uppercase text-subtle">{shortDate(ts, lang).split(" ").slice(-1)[0] ?? ""}</p>
-      <p className="t-display leading-none tabular-nums">{d.getDate()}</p>
+    <div className="chan-tile grid size-14 shrink-0 place-items-center rounded-lg border border-border bg-secondary text-center leading-none" style={{ "--g": gradientCss(id) } as React.CSSProperties}>
+      <div>
+        <p className="font-mono text-[length:calc(0.625rem*var(--fs-scale))] uppercase opacity-80">{d.toLocaleDateString(lang === "uz" ? "uz-UZ" : lang, { month: "short" }).replace(".", "")}</p>
+        <p className="t-display mt-0.5 leading-none tabular-nums">{d.getDate()}</p>
+      </div>
     </div>
   );
 }
@@ -51,16 +53,18 @@ export function EventsView() {
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!rows && <div className="space-y-3 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full" />)}</div>}
         {rows?.map((e) => (
-          <div key={e.id} className="hairline-b flex items-start gap-4 px-4 py-4 transition-colors hover:bg-secondary/50">
-            <DateBlock ts={e.date} lang={lang} />
+          <div key={e.id} className="post-row hairline-b px-4 py-4 transition-colors hover:bg-secondary/50">
+           <div className="flex items-start gap-3.5">
+            <DateBlock ts={e.date} lang={lang} id={e.id} />
             <button onClick={() => setSelected(e.id)} className="min-w-0 flex-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <span className="flex items-center gap-2"><span className="t-title truncate">{e.title}</span><Badge variant="outline">{t(`ev.kind.${e.kind}` as Key)}</Badge></span>
-              <span className="t-meta mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <span className="t-title line-clamp-2">{e.title}</span>
+              <span className="t-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1"><Badge variant="outline">{t(`ev.kind.${e.kind}` as Key)}</Badge>
                 <span className="inline-flex items-center gap-1"><MapPin className="size-3" />{e.place}</span>
                 <span className="inline-flex items-center gap-1"><Users className="size-3" />{t("ev.attending", { n: e.going })}</span>
               </span>
             </button>
-            {tab !== "past" && <Button size="sm" variant={e.rsvp ? "secondary" : "default"} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? <><Check className="size-4" />{t("ch.goingYes")}</> : t("ch.going")}</Button>}
+            </div>
+            {tab !== "past" && <Button size="sm" className="mt-3 w-full" variant={e.rsvp ? "secondary" : "default"} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? <><Check className="size-4" />{t("ch.goingYes")}</> : t("ch.going")}</Button>}
           </div>
         ))}
         {rows && rows.length === 0 && <p className="px-6 py-16 text-center text-text-2">{t("ev.none")}</p>}
