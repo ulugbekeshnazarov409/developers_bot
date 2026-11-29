@@ -80,5 +80,12 @@ export const en: Dict = {
   "reply": "Hi, {name}! I looked into your question — answering in the context of **{stack}** based on your profile.\n\n## Approach\n\n1. First we find the **root cause**\n2. Fix it with a minimal change instead of rewriting existing code\n3. Verify the result\n\n```tsx\n// Memoization for stable references\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> This is a demo reply. Once a real LLM is connected, \"{q}\" will get a concrete answer.\n\nShall we continue?",
 
   "view.list": "List", "view.grid": "Grid", "mem.top": "Top members", "ch.joinedBadge": "Joined",
+  "ed.write": "Write", "ed.markdown": "Markdown", "ed.preview": "Preview", "ed.placeholder": "Write... «/» for commands",
+  "ed.bold": "Bold", "ed.italic": "Italic", "ed.strike": "Strikethrough", "ed.code": "Code", "ed.link": "Link", "ed.linkUrl": "https://...", "ed.apply": "Apply", "ed.unlink": "Remove link",
+  "ed.image": "Image", "ed.imageUrl": "Image URL", "ed.quote": "Quote", "ed.bullet": "Bullet list", "ed.ordered": "Numbered list", "ed.task": "Task list", "ed.codeblock": "Code block",
+  "ed.table": "Table", "ed.divider": "Divider", "ed.emoji": "Emoji", "ed.undo": "Undo", "ed.redo": "Redo", "ed.heading": "Heading", "ed.paragraph": "Paragraph", "ed.h1": "Heading 1", "ed.h2": "Heading 2", "ed.h3": "Heading 3",
+  "ed.emojiSearch": "Search emoji", "ed.recent": "Recent", "ed.clear": "Clear formatting", "ed.selectAll": "Select all", "ed.copyMd": "Copy Markdown", "ed.copied": "Copied", "ed.insert": "Insert", "ed.format": "Format", "ed.lists": "Lists",
+  "ed.chars": "{n} chars", "ed.slashEmpty": "No command found", "ed.lang": "Language", "ed.mdHint": "Pure Markdown — edits sync with «Write».", "ed.previewEmpty": "Nothing yet", "ed.blocks": "Blocks",
+  "composer.tagsEmpty": "No tags — type and press Enter", "composer.channelSearch": "Search channel", "post.menu": "Actions", "post.copyLink": "Copy link", "post.open": "Open", "post.unsave": "Remove from saved", "post.like": "Like", "post.unlike": "Unlike",
   "err.network": "Network error", "err.telegram": "Open inside Telegram", "err.load": "Couldn't load", "err.retry": "Try again",
 };

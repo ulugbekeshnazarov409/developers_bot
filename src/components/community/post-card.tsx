@@ -10,6 +10,10 @@ import type { Post } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import { gradientCss } from "@/lib/channel-theme";
+import { ContextMenuArea, type MenuEntry } from "@/components/ui/menu";
+import { postLink, sharePost } from "@/lib/share";
+import { toast } from "sonner";
+import { Copy, ExternalLink, Share2 } from "lucide-react";
 import { useCommunity } from "@/store/community-store";
 
 const BURST = [0, 60, 120, 180, 240, 300];
@@ -79,12 +83,27 @@ function CodePreview({ lang, code }: { lang: string; code: string }) {
   );
 }
 
+export function usePostMenu(post: Post, onOpen?: (id: string) => void): MenuEntry[] {
+  const { t } = useT();
+  const { toggleLike, toggleSave } = useCommunity();
+  return [
+    ...(onOpen ? [{ label: t("post.open"), icon: <ExternalLink className="size-4" />, onSelect: () => onOpen(post.id) } as MenuEntry] : []),
+    { label: post.liked ? t("post.unlike") : t("post.like"), icon: <Heart className={cn("size-4", post.liked && "fill-current text-rose-500")} />, onSelect: () => toggleLike(post.id) },
+    { label: post.saved ? t("post.unsave") : t("post.save"), icon: <Bookmark className={cn("size-4", post.saved && "fill-current text-primary")} />, onSelect: () => toggleSave(post.id) },
+    { type: "separator" },
+    { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
+    { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
+  ];
+}
+
 export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void }) {
   const author = post.author;
+  const menu = usePostMenu(post, onOpen);
   const channelName = useChannelLabel(post.channelId);
   const code = codeOf(post.body);
 
   return (
+    <ContextMenuArea items={menu}>
     <motion.article
       role="button" tabIndex={0} whileTap={{ scale: 0.985 }}
       onClick={() => { haptic.impact("light"); onOpen(post.id); }}
@@ -118,6 +137,7 @@ export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: str
       )}
       <ActionBar post={post} className="-mb-1.5 -ml-2.5 mt-2" />
     </motion.article>
+    </ContextMenuArea>
   );
 }
 

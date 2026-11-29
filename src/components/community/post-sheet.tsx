@@ -1,16 +1,17 @@
 "use client";
 import { useState } from "react";
-import { Pencil, Send, Share2, Trash2 } from "lucide-react";
+import { Copy, MoreHorizontal, Pencil, Send, Share2, Trash2, Bookmark } from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/chat/markdown";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { ApiError } from "@/lib/api";
+import { DropdownMenu, type MenuEntry } from "@/components/ui/menu";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { tNow, useChannelText, useT } from "@/i18n";
-import { sharePost } from "@/lib/share";
+import { postLink, sharePost } from "@/lib/share";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import type { Comment } from "@/lib/types";
@@ -64,7 +65,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
   const comments = useCommunity((s) => (postId ? s.comments[postId] : undefined)) ?? [];
   const meId = useCommunity((s) => s.me?.id);
   const isAdmin = useCommunity((s) => s.me?.isAdmin);
-  const { addComment, removePost } = useCommunity();
+  const { addComment, removePost, toggleSave } = useCommunity();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -98,19 +99,22 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
                 <p className="truncate text-[16px] font-semibold leading-tight">{post.author.name}</p>
                 <p className="truncate text-[13px] text-muted-foreground">{channel ? chText.name(channel.id, channel.name) : ""} · {timeAgo(post.createdAt)}</p>
               </div>
-              <Button variant="secondary" size="icon" aria-label={t("post.share")} onClick={() => sharePost(post.id, post.title)}><Share2 className="size-[18px]" /></Button>
+              <DropdownMenu
+                trigger={<Button variant="secondary" size="icon" aria-label={t("post.menu")}><MoreHorizontal className="size-[18px]" /></Button>}
+                items={[
+                  { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
+                  { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
+                  { label: post.saved ? t("post.unsave") : t("post.save"), icon: <Bookmark className="size-4" />, onSelect: () => toggleSave(post.id) },
+                  ...(mine || isAdmin ? ([{ type: "separator" }] as MenuEntry[]) : []),
+                  ...(mine ? ([{ label: t("post.edit"), icon: <Pencil className="size-4" />, onSelect: () => setEditing(true) }] as MenuEntry[]) : []),
+                  ...(mine || isAdmin ? ([{ label: t("post.delete"), icon: <Trash2 className="size-4" />, destructive: true, onSelect: () => setConfirmDelete(true) }] as MenuEntry[]) : []),
+                ]}
+              />
             </div>
             <DrawerTitle className="text-[22px] font-bold leading-tight tracking-tight">{post.title}</DrawerTitle>
             <Markdown content={post.body} />
             <div className="flex flex-wrap gap-1.5">{post.tags.map((t) => <span key={t} className="text-[13px] font-medium text-primary">#{t}</span>)}</div>
             <ActionBar post={post} className="-ml-2.5 border-b border-border/70 pb-2" />
-
-            {(mine || isAdmin) && (
-              <div className="flex gap-2">
-                {mine && <Button variant="secondary" size="sm" onClick={() => setEditing(true)}><Pencil className="size-4" /> {t("post.edit")}</Button>}
-                <Button variant="destructive" size="sm" onClick={() => setConfirmDelete(true)}><Trash2 className="size-4" /> {t("post.delete")}</Button>
-              </div>
-            )}
 
             <h2 className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{t("comments")} · {comments.length}</h2>
             <div className="space-y-3">

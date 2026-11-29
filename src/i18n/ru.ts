@@ -80,5 +80,12 @@ export const ru: Dict = {
   "reply": "Привет, {name}! Я изучил ваш вопрос — отвечаю в контексте **{stack}** согласно вашему профилю.\n\n## Подход\n\n1. Сначала находим **первопричину**\n2. Исправляем минимальным изменением, не переписывая код\n3. Проверяем результат\n\n```tsx\n// Мемоизация для стабильных ссылок\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> Это демо-ответ. После подключения настоящей LLM по запросу «{q}» будет конкретный ответ.\n\nПродолжим?",
 
   "view.list": "Список", "view.grid": "Сетка", "mem.top": "Топ участников", "ch.joinedBadge": "В канале",
+  "ed.write": "Текст", "ed.markdown": "Markdown", "ed.preview": "Просмотр", "ed.placeholder": "Пишите... «/» — команды",
+  "ed.bold": "Жирный", "ed.italic": "Курсив", "ed.strike": "Зачёркнутый", "ed.code": "Код", "ed.link": "Ссылка", "ed.linkUrl": "https://...", "ed.apply": "Применить", "ed.unlink": "Убрать ссылку",
+  "ed.image": "Изображение", "ed.imageUrl": "Ссылка на изображение", "ed.quote": "Цитата", "ed.bullet": "Маркированный список", "ed.ordered": "Нумерованный список", "ed.task": "Список задач", "ed.codeblock": "Блок кода",
+  "ed.table": "Таблица", "ed.divider": "Разделитель", "ed.emoji": "Эмодзи", "ed.undo": "Отменить", "ed.redo": "Повторить", "ed.heading": "Заголовок", "ed.paragraph": "Обычный текст", "ed.h1": "Заголовок 1", "ed.h2": "Заголовок 2", "ed.h3": "Заголовок 3",
+  "ed.emojiSearch": "Поиск эмодзи", "ed.recent": "Недавние", "ed.clear": "Очистить формат", "ed.selectAll": "Выделить всё", "ed.copyMd": "Копировать Markdown", "ed.copied": "Скопировано", "ed.insert": "Вставить", "ed.format": "Формат", "ed.lists": "Списки",
+  "ed.chars": "{n} симв.", "ed.slashEmpty": "Команда не найдена", "ed.lang": "Язык", "ed.mdHint": "Чистый Markdown — правки синхронизируются с «Текст».", "ed.previewEmpty": "Пока пусто", "ed.blocks": "Блоки",
+  "composer.tagsEmpty": "Нет тегов — введите и нажмите Enter", "composer.channelSearch": "Поиск канала", "post.menu": "Действия", "post.copyLink": "Копировать ссылку", "post.open": "Открыть", "post.unsave": "Убрать из сохранённого", "post.like": "Нравится", "post.unlike": "Убрать лайк",
   "err.network": "Ошибка сети", "err.telegram": "Откройте внутри Telegram", "err.load": "Не удалось загрузить", "err.retry": "Повторить",
 };

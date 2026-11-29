@@ -1,0 +1,10 @@
+/* Compact highlight.js theme tuned for the dark code window. */
+.hljs-comment, .hljs-quote { color: #7f8aa3; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-meta .hljs-keyword { color: #c792ea; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: #a5e075; }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-variable.constant_ { color: #f78c6c; }
+.hljs-title, .hljs-section, .hljs-title.function_, .hljs-title.class_ { color: #82aaff; }
+.hljs-built_in, .hljs-type, .hljs-class .hljs-title { color: #ffcb6b; }
+.hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: #89ddff; }
+.hljs-deletion { color: #ff5370; }
+.hljs-emphasis { font-style: italic; } .hljs-strong { font-weight: 700; }

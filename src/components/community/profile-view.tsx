@@ -13,6 +13,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { TabsBar } from "@/components/ui/tabs";
+import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AnimatedNumber } from "@/components/animated-number";
 import { MainAction } from "@/components/main-action";
@@ -35,11 +36,12 @@ function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: ()
   const [name, setName] = useState(me.name);
   const [bio, setBio] = useState(me.bio);
   const [city, setCity] = useState(me.city);
+  const [role, setRole] = useState(me.role);
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
     setBusy(true);
-    try { await updateMe({ name: name.trim(), bio: bio.trim(), city: city.trim() }); onClose(); }
+    try { await updateMe({ name: name.trim(), bio: bio.trim(), city: city.trim(), role }); onClose(); }
     catch (e) { fail(e); }
     finally { setBusy(false); }
   };
@@ -50,6 +52,7 @@ function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: ()
         <div className="space-y-4 px-4 pb-2 pt-2">
           <DrawerTitle className="text-[22px] font-bold tracking-tight">{t("prof.edit")}</DrawerTitle>
           <Input aria-label={t("prof.name")} placeholder={t("prof.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+          <Select aria-label={t("ob.role")} value={role} onValueChange={setRole} placeholder={t("ob.role")} items={ROLES.map((r) => ({ value: r.id, label: t(`role.${r.id}.l` as Key), icon: r.icon && <r.icon className="size-4" /> }))} />
           <Input aria-label={t("prof.city")} placeholder={t("prof.city")} value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} />
           <Textarea aria-label="Bio" placeholder={t("prof.bio")} value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={300} />
         </div>

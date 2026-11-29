@@ -78,6 +78,13 @@ export const uz = {
   "reply": "Salom, {name}! Savolingizni ko'rib chiqdim — profilingizga ko'ra **{stack}** kontekstida javob beraman.\n\n## Yondashuv\n\n1. Avval muammoning **root-cause**'ini aniqlaymiz\n2. Mavjud kodni qayta yozmasdan, minimal o'zgarish bilan hal qilamiz\n3. Natijani tekshiramiz\n\n```tsx\n// Barqaror referens uchun memoization\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> Bu demo javob. Haqiqiy LLM ulanganda, \"{q}\" bo'yicha aniq kod yoziladi.\n\nDavom ettiramizmi?",
 
   "view.list": "Ro'yxat", "view.grid": "Panjara", "mem.top": "Top a'zolar", "ch.joinedBadge": "A'zo",
+  "ed.write": "Yozish", "ed.markdown": "Markdown", "ed.preview": "Ko'rinish", "ed.placeholder": "Yozing... «/» — buyruqlar",
+  "ed.bold": "Qalin", "ed.italic": "Kursiv", "ed.strike": "Chizilgan", "ed.code": "Kod", "ed.link": "Havola", "ed.linkUrl": "https://...", "ed.apply": "Qo'llash", "ed.unlink": "Havolani olib tashlash",
+  "ed.image": "Rasm", "ed.imageUrl": "Rasm havolasi (URL)", "ed.quote": "Iqtibos", "ed.bullet": "Nuqtali ro'yxat", "ed.ordered": "Raqamli ro'yxat", "ed.task": "Vazifalar", "ed.codeblock": "Kod bloki",
+  "ed.table": "Jadval", "ed.divider": "Ajratgich", "ed.emoji": "Emoji", "ed.undo": "Bekor qilish", "ed.redo": "Qaytarish", "ed.heading": "Sarlavha", "ed.paragraph": "Oddiy matn", "ed.h1": "Sarlavha 1", "ed.h2": "Sarlavha 2", "ed.h3": "Sarlavha 3",
+  "ed.emojiSearch": "Emoji qidirish", "ed.recent": "Oxirgilar", "ed.clear": "Formatni tozalash", "ed.selectAll": "Hammasini belgilash", "ed.copyMd": "Markdown nusxalash", "ed.copied": "Nusxalandi", "ed.insert": "Qo'shish", "ed.format": "Format", "ed.lists": "Ro'yxatlar",
+  "ed.chars": "{n} belgi", "ed.slashEmpty": "Buyruq topilmadi", "ed.lang": "Dasturlash tili", "ed.mdHint": "Sof Markdown — o'zgartirishlar «Yozish» bilan sinxron.", "ed.previewEmpty": "Hozircha bo'sh", "ed.blocks": "Bloklar",
+  "composer.tagsEmpty": "Teg yo'q — yozing va Enter bosing", "composer.channelSearch": "Kanalni qidiring", "post.menu": "Amallar", "post.copyLink": "Havolani nusxalash", "post.open": "Ochish", "post.unsave": "Saqlashdan olish", "post.like": "Yoqdi", "post.unlike": "Yoqmadi",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

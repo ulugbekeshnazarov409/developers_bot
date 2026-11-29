@@ -15,6 +15,12 @@ AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailw
 - **Motion (framer-motion):** page transitions, shared-layout tab indicator, spring list reorder, pull-to-refresh, like burst + rolling counters, confetti, skeletons; honours `prefers-reduced-motion`.
 - **shadcn/ui (Base UI):** Button, Input, Textarea, Tabs, AlertDialog, Drawer, Avatar, Badge, Skeleton, Switch, Progress, Cell/Section.
 
+## Post editor & Markdown
+- **WYSIWYG, pure Markdown underneath** (TipTap + `@tiptap/markdown`): type normal text, format via toolbar, selection bubble, right-click / long-press context menu, or `/` slash commands. The stored `body` is plain GFM Markdown.
+- Write / Markdown / Preview tabs (raw source is editable and two-way synced), emoji picker, code-language Combobox, tables, task lists, images, links.
+- Renderer: `react-markdown` + GFM + syntax highlighting (`components/markdown`).
+- Base UI primitives with framer-motion popups: DropdownMenu, ContextMenu, Popover, Select, Combobox (single + creatable multi-tags).
+
 ## Database (Prisma Postgres / any Postgres)
 Prisma 7 + `@prisma/adapter-pg`. Schema: `prisma/schema.prisma`, migrations: `prisma/migrations`.
 ```bash
