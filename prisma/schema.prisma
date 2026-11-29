@@ -34,6 +34,8 @@ model User {
   following   Follow[]     @relation("follower")
   followers   Follow[]     @relation("following")
   rsvps       Rsvp[]
+  notificationsIn  Notification[] @relation("recipient")
+  notificationsOut Notification[] @relation("actor")
 }
 
 model Channel {
@@ -62,6 +64,7 @@ model Post {
   title     String
   body      String
   tags      String[]
+  solvedCommentId String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -69,6 +72,7 @@ model Post {
   comments  Comment[]
   likes     Like[]
   saves     Save[]
+  notifications Notification[]
 
   @@index([channelId, createdAt(sort: Desc)])
   @@index([authorId])
@@ -132,4 +136,21 @@ model Rsvp {
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@id([userId, eventId])
+}
+
+/// Activity feed entry: `actor` did `type` to something of `user`.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  actorId   String
+  type      String // like | comment | follow | solved
+  postId    String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation("recipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor     User      @relation("actor", fields: [actorId], references: [id], onDelete: Cascade)
+  post      Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
 }

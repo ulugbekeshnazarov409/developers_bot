@@ -1,24 +1,39 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { LayoutGrid, List, Plus, Search, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { AnimatePresence, AnimatePresence as AP, LayoutGroup, motion } from "motion/react";
+import { Bell, LayoutGrid, List, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TabsBar } from "@/components/ui/tabs";
 import { Chip } from "@/components/onboarding/choice";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { useT, type Key } from "@/i18n";
 import { getTg } from "@/lib/telegram";
+import { useRouter } from "next/navigation";
 import { useCommunity } from "@/store/community-store";
 import { PageHeader } from "./page-header";
 import { PostCard, PostTile } from "./post-card";
-import { PostSheet } from "./post-sheet";
-import { ComposerSheet } from "./composer-sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Heavy, interaction-only UI is code-split (editor, markdown renderer, sheets).
+const PostSheet = dynamic(() => import("./post-sheet").then((m) => m.PostSheet), { ssr: false });
+const ComposerSheet = dynamic(() => import("./composer-sheet").then((m) => m.ComposerSheet), { ssr: false });
+const NotificationsSheet = dynamic(() => import("./notifications-sheet").then((m) => m.NotificationsSheet), { ssr: false });
+const SearchSheet = dynamic(() => import("./search-sheet").then((m) => m.SearchSheet), { ssr: false });
 
 export function FeedView() {
   const { t } = useT();
   const posts = useCommunity((s) => s.posts);
   const channels = useCommunity((s) => s.channels);
   const load = useCommunity((s) => s.load);
+  const loadMore = useCommunity((s) => s.loadMore);
+  const hasMore = useCommunity((s) => !!s.nextCursor);
+  const loadingMore = useCommunity((s) => s.loadingMore);
+  const unread = useCommunity((s) => s.unread);
+  const router = useRouter();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
   const [channel, setChannel] = useState("all");
   const [tag, setTag] = useState<string | null>(null);
   const [sort, setSort] = useState<"new" | "top">("new");
@@ -38,6 +53,8 @@ export function FeedView() {
     return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([x]) => x);
   }, [posts]);
 
+  const closePost = useCallback(() => setOpenId(null), []);
+
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return posts
@@ -46,11 +63,40 @@ export function FeedView() {
       .sort((a, b) => (sort === "top" ? b.likes * 3 + b.commentCount * 2 - (a.likes * 3 + a.commentCount * 2) || b.createdAt - a.createdAt : b.createdAt - a.createdAt));
   }, [posts, channel, tag, q, sort]);
 
+  // Infinite scroll: load the next page when the sentinel nears the viewport.
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || !hasMore) return;
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) loadMore(); }, { rootMargin: "400px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, loadMore, list.length]);
+
+  // Warm up the code-split chunks while the browser is idle so the first tap feels instant.
+  useEffect(() => {
+    const warm = () => { import("./post-sheet"); import("./composer-sheet"); import("@/components/editor/rich-editor"); };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm); else setTimeout(warm, 1500);
+  }, []);
+
   const chanName = (id: string, fallback: string) => { const k = `chan.${id}.n` as Key; const v = t(k); return v === k ? fallback : v; };
 
   return (
     <>
-      <PageHeader title={t("feed.title")} subtitle={t("feed.sub")} />
+      <PageHeader
+        title={t("feed.title")} subtitle={t("feed.sub")}
+        action={
+          <div className="flex gap-2">
+            <Button variant="secondary" size="icon" aria-label={t("search.title")} onClick={() => setSearchOpen(true)}><Search className="size-[18px]" /></Button>
+            <Button variant="secondary" size="icon" aria-label={t("notif.title")} onClick={() => setNotifOpen(true)} className="relative">
+              <Bell className="size-[18px]" />
+              <AP>{unread > 0 && (
+                <motion.span key="b" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 600, damping: 16 }} className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-bold leading-[18px] text-white ring-2 ring-background">{unread > 9 ? "9+" : unread}</motion.span>
+              )}</AP>
+            </Button>
+          </div>
+        }
+      />
 
       <div className="shrink-0 space-y-3 px-4 pb-3">
         <label className="flex h-10 items-center gap-2 rounded-xl bg-card px-3 text-muted-foreground">
@@ -91,7 +137,7 @@ export function FeedView() {
                 <motion.div key="list" className="space-y-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   <AnimatePresence mode="popLayout" initial={false}>
                     {list.map((p, i) => (
-                      <motion.div key={p.id} layout initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 5) * 0.04 }}>
+                      <motion.div key={p.id} layout className="cv-auto" initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 5) * 0.04 }}>
                         <PostCard post={p} onOpen={setOpenId} onTag={setTag} />
                       </motion.div>
                     ))}
@@ -108,6 +154,9 @@ export function FeedView() {
               )}
             </AnimatePresence>
           </LayoutGroup>
+          <div ref={sentinel} className="py-4 text-center text-[13px] text-muted-foreground">
+            {loadingMore ? <Skeleton className="mx-auto h-36 w-full rounded-2xl" /> : !hasMore && list.length > 0 ? t("feed.end") : null}
+          </div>
           {list.length === 0 && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-16 text-center text-[15px] text-muted-foreground">{t("feed.empty")}</motion.p>}
         </div>
       </PullToRefresh>
@@ -118,7 +167,12 @@ export function FeedView() {
         </Button>
       </motion.div>
 
-      <PostSheet postId={openId} onClose={() => setOpenId(null)} />
+      <PostSheet postId={openId} onClose={closePost} />
+      <NotificationsSheet open={notifOpen} onClose={() => setNotifOpen(false)} onOpenPost={setOpenId} />
+      <SearchSheet
+        open={searchOpen} onClose={() => setSearchOpen(false)} onOpenPost={setOpenId}
+        onPickChannel={(id) => { setChannel(id); setTag(null); }} onPickMember={(name) => router.push(`/members?q=${encodeURIComponent(name)}`)}
+      />
       <ComposerSheet open={composer} onClose={() => setComposer(false)} onCreated={setOpenId} />
     </>
   );

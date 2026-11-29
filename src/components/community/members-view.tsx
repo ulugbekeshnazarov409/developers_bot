@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { BadgeCheck, Search, Star } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
@@ -16,7 +17,7 @@ const BANNERS = ["general", "ai", "mobile", "showcase", "qa", "jobs", "resources
 export function MembersView() {
   const { t } = useT();
   const { members, toggleFollow } = useCommunity();
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(useSearchParams().get("q") ?? "");
   const needle = q.trim().toLowerCase();
   const ranked = [...members].sort((a, b) => b.reputation - a.reputation);
   const list = ranked.filter((m) => !needle || [m.name, m.role, m.city, ...m.stack].some((x) => x.toLowerCase().includes(needle)));

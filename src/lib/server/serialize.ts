@@ -16,7 +16,7 @@ type PostRow = Prisma.PostGetPayload<{ include: ReturnType<typeof postInclude> }
 
 export const toPost = (p: PostRow): Post => ({
   id: p.id, author: p.author, channelId: p.channelId, title: p.title, body: p.body, tags: p.tags,
-  createdAt: p.createdAt.getTime(), likes: p._count.likes, liked: p.likes.length > 0, saved: p.saves.length > 0, commentCount: p._count.comments,
+  createdAt: p.createdAt.getTime(), likes: p._count.likes, liked: p.likes.length > 0, saved: p.saves.length > 0, commentCount: p._count.comments, solvedCommentId: p.solvedCommentId,
 });
 
 export const commentInclude = { author: { select: authorSelect } } satisfies Prisma.CommentInclude;
@@ -47,3 +47,9 @@ export const eventInclude = (viewerId: string) =>
   ({ _count: { select: { rsvps: true } }, rsvps: { where: { userId: viewerId }, select: { userId: true } } }) satisfies Prisma.EventInclude;
 
 export type { Author };
+
+export const notificationInclude = { actor: { select: authorSelect }, post: { select: { id: true, title: true } } } satisfies Prisma.NotificationInclude;
+type NotificationRow = Prisma.NotificationGetPayload<{ include: typeof notificationInclude }>;
+export const toNotification = (n: NotificationRow): import("@/lib/types").AppNotification => ({
+  id: n.id, type: n.type as import("@/lib/types").NotificationType, actor: n.actor, post: n.post, read: !!n.readAt, createdAt: n.createdAt.getTime(),
+});

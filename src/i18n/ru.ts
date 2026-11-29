@@ -87,5 +87,8 @@ export const ru: Dict = {
   "ed.emojiSearch": "Поиск эмодзи", "ed.recent": "Недавние", "ed.clear": "Очистить формат", "ed.selectAll": "Выделить всё", "ed.copyMd": "Копировать Markdown", "ed.copied": "Скопировано", "ed.insert": "Вставить", "ed.format": "Формат", "ed.lists": "Списки",
   "ed.chars": "{n} симв.", "ed.slashEmpty": "Команда не найдена", "ed.lang": "Язык", "ed.mdHint": "Чистый Markdown — правки синхронизируются с «Текст».", "ed.previewEmpty": "Пока пусто", "ed.blocks": "Блоки",
   "composer.tagsEmpty": "Нет тегов — введите и нажмите Enter", "composer.channelSearch": "Поиск канала", "post.menu": "Действия", "post.copyLink": "Копировать ссылку", "post.open": "Открыть", "post.unsave": "Убрать из сохранённого", "post.like": "Нравится", "post.unlike": "Убрать лайк",
+  "notif.title": "Уведомления", "notif.empty": "Пока ничего нового", "notif.like": "{name} оценил(а) ваш пост", "notif.comment": "{name} прокомментировал(а) ваш пост", "notif.follow": "{name} подписался(ась) на вас", "notif.solved": "{name} отметил(а) ваш ответ как решение", "notif.markRead": "Прочитать все",
+  "search.title": "Поиск", "search.ph": "Пост, участник или канал", "search.posts": "Посты", "search.members": "Участники", "search.channels": "Каналы", "search.empty": "Ничего не найдено", "search.recent": "Недавние запросы", "search.clear": "Очистить", "search.hint": "Введите минимум 2 символа",
+  "solution.badge": "Решение", "solution.mark": "Отметить как решение", "solution.unmark": "Снять отметку", "post.solved": "Решено", "feed.loadingMore": "Загрузка...", "feed.end": "Вы всё посмотрели",
   "err.network": "Ошибка сети", "err.telegram": "Откройте внутри Telegram", "err.load": "Не удалось загрузить", "err.retry": "Повторить",
 };

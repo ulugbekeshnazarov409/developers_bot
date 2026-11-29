@@ -85,6 +85,9 @@ export const uz = {
   "ed.emojiSearch": "Emoji qidirish", "ed.recent": "Oxirgilar", "ed.clear": "Formatni tozalash", "ed.selectAll": "Hammasini belgilash", "ed.copyMd": "Markdown nusxalash", "ed.copied": "Nusxalandi", "ed.insert": "Qo'shish", "ed.format": "Format", "ed.lists": "Ro'yxatlar",
   "ed.chars": "{n} belgi", "ed.slashEmpty": "Buyruq topilmadi", "ed.lang": "Dasturlash tili", "ed.mdHint": "Sof Markdown — o'zgartirishlar «Yozish» bilan sinxron.", "ed.previewEmpty": "Hozircha bo'sh", "ed.blocks": "Bloklar",
   "composer.tagsEmpty": "Teg yo'q — yozing va Enter bosing", "composer.channelSearch": "Kanalni qidiring", "post.menu": "Amallar", "post.copyLink": "Havolani nusxalash", "post.open": "Ochish", "post.unsave": "Saqlashdan olish", "post.like": "Yoqdi", "post.unlike": "Yoqmadi",
+  "notif.title": "Bildirishnomalar", "notif.empty": "Hozircha yangilik yo'q", "notif.like": "{name} postingizni yoqtirdi", "notif.comment": "{name} postingizga izoh yozdi", "notif.follow": "{name} sizni kuzata boshladi", "notif.solved": "{name} javobingizni yechim deb belgiladi", "notif.markRead": "Hammasini o'qilgan qilish",
+  "search.title": "Qidiruv", "search.ph": "Post, a'zo yoki kanal", "search.posts": "Postlar", "search.members": "A'zolar", "search.channels": "Kanallar", "search.empty": "Hech narsa topilmadi", "search.recent": "Oxirgi qidiruvlar", "search.clear": "Tozalash", "search.hint": "Kamida 2 ta belgi yozing",
+  "solution.badge": "Yechim", "solution.mark": "Yechim deb belgilash", "solution.unmark": "Belgini olib tashlash", "post.solved": "Hal qilindi", "feed.loadingMore": "Yuklanmoqda...", "feed.end": "Hammasi shu",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

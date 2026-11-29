@@ -15,6 +15,15 @@ export function DataGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { if (useCommunity.getState().status === "idle") load(); }, [load]);
 
+  // Keep the unread badge fresh while the app is visible.
+  useEffect(() => {
+    if (status !== "ready") return;
+    const tick = () => { if (document.visibilityState === "visible") useCommunity.getState().refreshUnread(); };
+    const id = setInterval(tick, 45_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, [status]);
+
   if (status === "ready") return <>{children}</>;
   if (status === "error") {
     return (

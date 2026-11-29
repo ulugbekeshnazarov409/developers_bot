@@ -186,3 +186,6 @@ input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
 .rich .ProseMirror th { background: var(--secondary); font-weight: 600; text-align: left; }
 .rich .ProseMirror .selectedCell { background: color-mix(in oklab, var(--primary) 15%, transparent); }
 .rich .ProseMirror ::selection { background: color-mix(in oklab, var(--primary) 30%, transparent); }
+
+/* Skip rendering work for off-screen feed cards. */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 260px; }

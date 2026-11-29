@@ -6,7 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Combobox } from "@/components/ui/combobox";
 import { TagsCombobox } from "@/components/ui/combobox";
 import { MainAction } from "@/components/main-action";
-import { RichEditor } from "@/components/editor/rich-editor";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const RichEditor = dynamic(() => import("@/components/editor/rich-editor").then((m) => m.RichEditor), {
+  ssr: false,
+  loading: () => <Skeleton className="h-80 w-full rounded-2xl" />,
+});
 import { ChannelIcon } from "./channel-icon";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { ApiError } from "@/lib/api";

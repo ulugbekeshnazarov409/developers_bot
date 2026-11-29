@@ -87,5 +87,8 @@ export const en: Dict = {
   "ed.emojiSearch": "Search emoji", "ed.recent": "Recent", "ed.clear": "Clear formatting", "ed.selectAll": "Select all", "ed.copyMd": "Copy Markdown", "ed.copied": "Copied", "ed.insert": "Insert", "ed.format": "Format", "ed.lists": "Lists",
   "ed.chars": "{n} chars", "ed.slashEmpty": "No command found", "ed.lang": "Language", "ed.mdHint": "Pure Markdown — edits sync with «Write».", "ed.previewEmpty": "Nothing yet", "ed.blocks": "Blocks",
   "composer.tagsEmpty": "No tags — type and press Enter", "composer.channelSearch": "Search channel", "post.menu": "Actions", "post.copyLink": "Copy link", "post.open": "Open", "post.unsave": "Remove from saved", "post.like": "Like", "post.unlike": "Unlike",
+  "notif.title": "Notifications", "notif.empty": "Nothing new yet", "notif.like": "{name} liked your post", "notif.comment": "{name} commented on your post", "notif.follow": "{name} started following you", "notif.solved": "{name} marked your answer as the solution", "notif.markRead": "Mark all as read",
+  "search.title": "Search", "search.ph": "Post, member or channel", "search.posts": "Posts", "search.members": "Members", "search.channels": "Channels", "search.empty": "Nothing found", "search.recent": "Recent searches", "search.clear": "Clear", "search.hint": "Type at least 2 characters",
+  "solution.badge": "Solution", "solution.mark": "Mark as solution", "solution.unmark": "Unmark solution", "post.solved": "Solved", "feed.loadingMore": "Loading...", "feed.end": "You're all caught up",
   "err.network": "Network error", "err.telegram": "Open inside Telegram", "err.load": "Couldn't load", "err.retry": "Try again",
 };

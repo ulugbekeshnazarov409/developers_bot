@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Bookmark, Heart, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,7 @@ import { gradientCss } from "@/lib/channel-theme";
 import { ContextMenuArea, type MenuEntry } from "@/components/ui/menu";
 import { postLink, sharePost } from "@/lib/share";
 import { toast } from "sonner";
-import { Copy, ExternalLink, Share2 } from "lucide-react";
+import { BadgeCheck, Copy, ExternalLink, Share2 } from "lucide-react";
 import { useCommunity } from "@/store/community-store";
 
 const BURST = [0, 60, 120, 180, 240, 300];
@@ -96,7 +97,8 @@ export function usePostMenu(post: Post, onOpen?: (id: string) => void): MenuEntr
   ];
 }
 
-export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void }) {
+function PostCardImpl({ post, onOpen, onTag }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void }) {
+  const { t } = useT();
   const author = post.author;
   const menu = usePostMenu(post, onOpen);
   const channelName = useChannelLabel(post.channelId);
@@ -125,7 +127,7 @@ export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: str
           </Badge>
         )}
       </div>
-      <h3 className="mt-3 text-[17px] font-semibold leading-snug tracking-tight">{post.title}</h3>
+      <h3 className="mt-3 text-[17px] font-semibold leading-snug tracking-tight">{post.solvedCommentId && <BadgeCheck aria-label={t("post.solved")} className="mr-1 inline size-[18px] -translate-y-px text-emerald-500" />}{post.title}</h3>
       <p className="mt-1 line-clamp-2 text-[14.5px] leading-snug text-muted-foreground">{plain(post.body)}</p>
       {code && <CodePreview lang={code[1]} code={code[2]} />}
       {post.tags.length > 0 && (
@@ -142,7 +144,7 @@ export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: str
 }
 
 /** Pinterest-style tile for the masonry grid: tall gradient cover, title, author + likes. */
-export function PostTile({ post, onOpen }: { post: Post; onOpen: (id: string) => void }) {
+function PostTileImpl({ post, onOpen }: { post: Post; onOpen: (id: string) => void }) {
   const code = codeOf(post.body);
   const channelName = useChannelLabel(post.channelId);
   const toggleLike = useCommunity((s) => s.toggleLike);
@@ -174,3 +176,6 @@ export function PostTile({ post, onOpen }: { post: Post; onOpen: (id: string) =>
     </motion.article>
   );
 }
+
+export const PostCard = memo(PostCardImpl);
+export const PostTile = memo(PostTileImpl);

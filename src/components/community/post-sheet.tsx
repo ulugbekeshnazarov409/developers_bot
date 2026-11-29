@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
-import { Copy, MoreHorizontal, Pencil, Send, Share2, Trash2, Bookmark } from "lucide-react";
+import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash2 } from "lucide-react";
+import { useEffect } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
@@ -22,9 +24,9 @@ import { ComposerSheet } from "./composer-sheet";
 
 const err = (e: unknown) => toast.error(e instanceof ApiError ? e.message : tNow("err.network"));
 
-function CommentRow({ c, mine }: { c: Comment; mine: boolean }) {
+function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine: boolean; solution: boolean; canSolve: boolean; postId: string }) {
   const { t } = useT();
-  const { editComment, removeComment } = useCommunity();
+  const { editComment, removeComment, solve } = useCommunity();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(c.body);
 
@@ -36,8 +38,10 @@ function CommentRow({ c, mine }: { c: Comment; mine: boolean }) {
   return (
     <div className="flex gap-3">
       <Avatar name={c.author.name} id={c.author.id} className="size-8 text-[13px]" />
-      <div className="min-w-0 flex-1 rounded-2xl rounded-tl-md bg-card px-3.5 py-2.5">
-        <p className="text-[13.5px] font-semibold">{c.author.name} <span className="font-normal text-muted-foreground">· {timeAgo(c.createdAt)}</span></p>
+      <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md bg-card px-3.5 py-2.5 ${solution ? "ring-2 ring-emerald-500/60" : ""}`}>
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13.5px] font-semibold">{c.author.name} <span className="font-normal text-muted-foreground">· {timeAgo(c.createdAt)}</span>
+          {solution && <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("solution.badge")}</span>}
+        </p>
         {editing ? (
           <div className="mt-1.5 space-y-2">
             <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="rounded-lg bg-secondary px-3 py-2 text-[15px] ring-0" />
@@ -46,10 +50,13 @@ function CommentRow({ c, mine }: { c: Comment; mine: boolean }) {
         ) : (
           <div className="mt-0.5"><Markdown content={c.body} /></div>
         )}
-        {mine && !editing && (
-          <div className="mt-1 flex gap-3 text-[13px] font-medium text-muted-foreground">
+        {(mine || canSolve) && !editing && (
+          <div className="mt-1 flex flex-wrap gap-x-3 text-[13px] font-medium text-muted-foreground">
+            {canSolve && <button onClick={() => solve(postId, solution ? null : c.id)} className="text-emerald-600 active:opacity-60 dark:text-emerald-400">{solution ? t("solution.unmark") : t("solution.mark")}</button>}
+            {mine && <>
             <button onClick={() => setEditing(true)} className="active:opacity-60">{t("post.edit")}</button>
             <button onClick={() => removeComment(c.id).catch(err)} className="text-destructive active:opacity-60">{t("post.delete")}</button>
+            </>}
           </div>
         )}
       </div>
@@ -63,6 +70,8 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
   const post = useCommunity((s) => s.posts.find((p) => p.id === postId));
   const channel = useCommunity((s) => s.channels.find((c) => c.id === post?.channelId));
   const comments = useCommunity((s) => (postId ? s.comments[postId] : undefined)) ?? [];
+  const cStatus = useCommunity((s) => (postId ? s.commentsStatus[postId] : undefined));
+  const loadComments = useCommunity((s) => s.loadComments);
   const meId = useCommunity((s) => s.me?.id);
   const isAdmin = useCommunity((s) => s.me?.isAdmin);
   const { addComment, removePost, toggleSave } = useCommunity();
@@ -71,6 +80,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   useBackButton(postId && !editing ? onClose : null);
+  useEffect(() => { if (postId) loadComments(postId); }, [postId, loadComments]);
 
   const mine = !!post && post.author.id === meId;
 
@@ -116,10 +126,11 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             <div className="flex flex-wrap gap-1.5">{post.tags.map((t) => <span key={t} className="text-[13px] font-medium text-primary">#{t}</span>)}</div>
             <ActionBar post={post} className="-ml-2.5 border-b border-border/70 pb-2" />
 
-            <h2 className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{t("comments")} · {comments.length}</h2>
+            <h2 className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{t("comments")} · {post.commentCount}</h2>
             <div className="space-y-3">
-              {comments.length === 0 && <p className="text-[14px] text-muted-foreground">{t("comments.empty")}</p>}
-              {comments.map((c) => <CommentRow key={c.id} c={c} mine={c.author.id === meId} />)}
+              {cStatus !== "ready" && <div className="space-y-2"><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-12 w-4/5 rounded-2xl" /></div>}
+              {cStatus === "ready" && comments.length === 0 && <p className="text-[14px] text-muted-foreground">{t("comments.empty")}</p>}
+              {cStatus === "ready" && comments.map((c) => <CommentRow key={c.id} c={c} postId={post.id} mine={c.author.id === meId} solution={post.solvedCommentId === c.id} canSolve={mine} />)}
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 pt-1">

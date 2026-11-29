@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { tNow } from "@/i18n";
-import type { Bootstrap, Channel, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
+import type { AppNotification, Bootstrap, Channel, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
 
 export type PostInput = { channelId: string; title: string; body: string; tags: string[] };
 
@@ -16,7 +16,19 @@ type State = {
   comments: Record<string, Comment[]>;
   members: Member[];
   events: CommunityEvent[];
+  nextCursor: string | null;
+  loadingMore: boolean;
+  commentsStatus: Record<string, "loading" | "ready">;
+  notifications: AppNotification[];
+  notificationsLoaded: boolean;
+  unread: number;
 
+  loadMore: () => Promise<void>;
+  loadComments: (postId: string) => Promise<void>;
+  loadNotifications: () => Promise<void>;
+  refreshUnread: () => Promise<void>;
+  markAllRead: () => void;
+  solve: (postId: string, commentId: string | null) => void;
   load: () => Promise<void>;
   updateMe: (patch: Partial<Pick<Me, "name" | "bio" | "city" | "stack" | "role">>) => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -34,7 +46,6 @@ type State = {
 };
 
 const msg = (e: unknown) => (e instanceof ApiError ? e.message : tNow("err.network"));
-const groupComments = (list: Comment[]) => list.reduce<Record<string, Comment[]>>((acc, c) => ((acc[c.postId] ??= []).push(c), acc), {});
 
 export const useCommunity = create<State>()((set, get) => {
   /** Optimistic update: apply now, send request, roll back (and toast) on failure. */
@@ -46,16 +57,67 @@ export const useCommunity = create<State>()((set, get) => {
 
   return {
     status: "idle", error: null, me: null, channels: [], posts: [], comments: {}, members: [], events: [],
+    nextCursor: null, loadingMore: false, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0,
 
     load: async () => {
       if (get().status === "loading") return;
       set({ status: "loading", error: null });
       try {
         const d = await api<Bootstrap>("/bootstrap");
-        set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, comments: groupComments(d.comments), members: d.members, events: d.events });
+        set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, nextCursor: d.nextCursor, members: d.members, events: d.events, unread: d.unread, comments: {}, commentsStatus: {} });
       } catch (e) {
         set({ status: "error", error: e instanceof ApiError && e.status === 401 ? "err.telegram" : msg(e) });
       }
+    },
+
+    loadMore: async () => {
+      const { nextCursor, loadingMore } = get();
+      if (!nextCursor || loadingMore) return;
+      set({ loadingMore: true });
+      try {
+        const r = await api<{ items: Post[]; nextCursor: string | null }>(`/posts?take=20&cursor=${nextCursor}`);
+        set((s) => ({ posts: [...s.posts, ...r.items.filter((p) => !s.posts.some((x) => x.id === p.id))], nextCursor: r.nextCursor, loadingMore: false }));
+      } catch (e) { set({ loadingMore: false }); toast.error(msg(e)); }
+    },
+
+    /**
+     * Stale-while-revalidate: cached comments render instantly, then the thread and the post's counters
+     * are refreshed from the server every time a post is opened (other people may have interacted).
+     */
+    loadComments: async (postId) => {
+      const cached = get().commentsStatus[postId] === "ready";
+      if (!cached) set((s) => ({ commentsStatus: { ...s.commentsStatus, [postId]: "loading" } }));
+      try {
+        const [list, post] = await Promise.all([api<Comment[]>(`/posts/${postId}/comments`), api<Post>(`/posts/${postId}`)]);
+        set((s) => ({
+          comments: { ...s.comments, [postId]: list },
+          commentsStatus: { ...s.commentsStatus, [postId]: "ready" },
+          posts: s.posts.map((p) => (p.id === postId ? post : p)),
+        }));
+      } catch (e) {
+        if (!cached) set((s) => { const rest = { ...s.commentsStatus }; delete rest[postId]; return { commentsStatus: rest }; });
+        toast.error(msg(e));
+      }
+    },
+
+    loadNotifications: async () => {
+      const r = await api<{ items: AppNotification[]; unread: number }>("/notifications");
+      set({ notifications: r.items, unread: r.unread, notificationsLoaded: true });
+    },
+    refreshUnread: async () => {
+      try { const r = await api<{ unread: number }>("/notifications?count=1"); set({ unread: r.unread }); } catch { /* offline */ }
+    },
+    markAllRead: () => {
+      if (!get().unread) return;
+      const prev = get().notifications;
+      set((s) => ({ unread: 0, notifications: s.notifications.map((n) => ({ ...n, read: true })) }));
+      api("/notifications/read", { method: "POST" }).catch(() => set({ notifications: prev }));
+    },
+
+    solve: (postId, commentId) => {
+      const p = get().posts.find((x) => x.id === postId); if (!p) return;
+      const prev = p.solvedCommentId;
+      optimistic(() => patchPost(postId, (x) => ({ ...x, solvedCommentId: commentId })), () => api(`/posts/${postId}/solve`, { method: "PUT", json: { commentId } }), () => patchPost(postId, (x) => ({ ...x, solvedCommentId: prev })));
     },
 
     updateMe: async (patch) => {

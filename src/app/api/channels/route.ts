@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { isAdmin, requireUser } from "@/lib/server/auth";
+import { ensureBaseChannels } from "@/lib/server/base-data";
 import { body, HttpError, route } from "@/lib/server/http";
 import { channelSchema } from "@/lib/server/schemas";
 
@@ -9,6 +10,7 @@ const out = (c: { id: string; name: string; description: string; _count: { membe
 
 export const GET = route(async (req) => {
   const me = await requireUser(req);
+  await ensureBaseChannels();
   return (await db.channel.findMany({ orderBy: { sortOrder: "asc" }, include: include(me.id) })).map(out);
 });
 
