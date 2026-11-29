@@ -25,6 +25,13 @@ model User {
   photoUrl   String?
   isPremium  Boolean  @default(false)
   notifyBot  Boolean  @default(true)
+  /// Private: only ever returned to the owner. Arrives from Telegram (contact share), never typed in.
+  phone      String?
+  /// Coarse (~1 km) coordinates; `locationShared` controls whether others see a distance.
+  latitude   Float?
+  longitude  Float?
+  locationAt DateTime?
+  locationShared Boolean @default(false)
   /// Synced appearance + typography preferences (validated JSON, see src/lib/prefs-schema.ts)
   preferences Json?
   isSeed     Boolean  @default(false)

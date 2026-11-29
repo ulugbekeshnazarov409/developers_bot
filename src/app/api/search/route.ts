@@ -17,7 +17,7 @@ export const GET = route(async (req): Promise<SearchResults> => {
   ]);
   return {
     posts: posts.map(toPost),
-    members: members.map(toMember),
+    members: members.map((m) => toMember(m)),
     channels: channels.map((c) => toChannel(c, me.id)),
   };
 });

@@ -5,13 +5,15 @@ export type Me = {
   id: string; name: string; username: string | null; role: string; level: string; tone: string; language: string;
   stack: string[]; goals: string[]; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean;
   preferences: import("@/lib/prefs-schema").Prefs | null; createdAt: number;
+  /** Private to the owner. Filled when the user shares their Telegram contact with the bot. */
+  phone: string | null; locationAt: number | null; locationShared: boolean;
 };
 
 export type Channel = {
   id: string; name: string; description: string; emoji: string | null; members: number; joined: boolean;
   owner: { id: string; name: string } | null; mine: boolean; posts: number;
 };
-export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean; level: string; followers: number; followingCount: number; posts: number; comments: number; goals: string[]; createdAt: number };
+export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean; level: string; followers: number; followingCount: number; posts: number; comments: number; goals: string[]; createdAt: number; distanceKm: number | null };
 export type Comment = { id: string; postId: string; author: Author; body: string; createdAt: number };
 export type Post = {
   id: string; author: Author; channelId: string; title: string; body: string; tags: string[]; createdAt: number;

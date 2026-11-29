@@ -86,6 +86,8 @@ export {
   PiGearSix as Settings,
   PiShareNetwork as Share2,
   PiShieldCheck as ShieldCheck,
+  PiPhone as Phone,
+  PiCrosshair as Crosshair,
   PiDeviceMobile as Smartphone,
   PiSmiley as Smile,
   PiStopFill as Square,

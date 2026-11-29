@@ -11,6 +11,7 @@ import { useTelegram } from "@/components/telegram-provider";
 import { LANGS, tNow, useT } from "@/i18n";
 import { ApiError, api } from "@/lib/api";
 import { getTg } from "@/lib/telegram";
+import { TelegramSection } from "./telegram-section";
 import { inviteFriends, openBot } from "@/lib/share";
 import { useApp } from "@/store/app-store";
 import { useCommunity } from "@/store/community-store";
@@ -62,6 +63,8 @@ export function SettingsHome() {
             <Cell icon={<UserPlus className="size-[18px]" />} title={t("prof.invite")} chevron onClick={inviteFriends} />
             {!!getTg()?.addToHomeScreen && !home && <Cell icon={<Home className="size-[18px]" />} title={t("prof.homescreen")} chevron onClick={() => { getTg()?.addToHomeScreen?.(); setHome(true); }} />}
           </Section>
+
+          <TelegramSection />
 
           <Section title={t("set.account")}>
             <Cell icon={<UserPen className="size-[18px]" />} title={t("dev.edit")} chevron onClick={() => router.push("/profile")} />

@@ -24,7 +24,7 @@ export const GET = route(async (req): Promise<Bootstrap> => {
     channels: channels.map((c) => toChannel(c, me.id)),
     posts: posts.slice(0, PAGE).map(toPost),
     nextCursor: posts.length > PAGE ? posts[PAGE - 1].id : null,
-    members: members.map(toMember),
+    members: members.map((m) => toMember(m)),
     events: events.map(toEvent),
     unread,
   };

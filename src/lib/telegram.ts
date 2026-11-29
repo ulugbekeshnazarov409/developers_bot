@@ -24,6 +24,15 @@ export type TgWebApp = {
   showAlert?(message: string, cb?: () => void): void;
   showConfirm?(message: string, cb?: (ok: boolean) => void): void;
   requestWriteAccess?(cb?: (granted: boolean) => void): void;
+  /** Bot API 6.9+: asks the user to share their own contact with the bot (the number arrives via the bot webhook). */
+  requestContact?(cb?: (shared: boolean) => void): void;
+  /** Bot API 8.0+ */
+  LocationManager?: {
+    isInited: boolean; isLocationAvailable: boolean; isAccessRequested: boolean; isAccessGranted: boolean;
+    init(cb?: () => void): void;
+    getLocation(cb: (data: { latitude: number; longitude: number } | null) => void): void;
+    openSettings(): void;
+  };
   addToHomeScreen?(): void;
   checkHomeScreenStatus?(cb?: (status: "unsupported" | "unknown" | "added" | "missed") => void): void;
   CloudStorage?: {

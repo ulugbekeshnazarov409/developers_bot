@@ -56,16 +56,16 @@ export function ChannelsView() {
   return (
     <>
       <AppBar title={t("ch.title")} actions={<BarButton label={t("chx.new")} onClick={() => setChannelEditor("new")}><Plus className="size-[18px]" /></BarButton>} />
-      <div className="hairline-b space-y-2.5 px-4 py-2.5">
+      <div className="hairline-b px-4 py-2.5"><div className="mx-auto w-full max-w-[var(--feed-w)] space-y-2.5">
         <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-subtle focus-within:border-foreground/50">
           <Search className="size-4" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("chx.search")} aria-label={t("chx.search")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.875rem*var(--fs-scale))] text-foreground outline-none placeholder:text-subtle" />
         </label>
         <div className="flex flex-wrap gap-2">
-          <TabsBar layoutId="ch-scope" className="flex-1 basis-56" value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.mine") }, { id: "owned", label: t("prof.myChannels") }]} />
+          <TabsBar layoutId="ch-scope" className="flex-1 basis-56" value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.joinedTab") }, { id: "owned", label: t("chx.created") }]} />
           <TabsBar layoutId="ch-sort" className="basis-40" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "members", label: t("ex.sort.popular") }, { id: "new", label: t("ex.sort.recent") }]} />
         </div>
-      </div>
+      </div></div>
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!channels.some((c) => c.mine) && !q && scope === "all" && (
           <button onClick={() => setChannelEditor("new")} className="hairline-b flex w-full items-center gap-3 bg-secondary/40 px-4 py-3 text-left hover:bg-secondary">

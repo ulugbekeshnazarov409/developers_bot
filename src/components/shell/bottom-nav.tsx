@@ -46,7 +46,7 @@ export function BottomNav() {
   const [more, setMore] = useState(false);
   return (
     <>
-      <div className={cn("relative z-30 shrink-0 lg:hidden", floating ? "px-3 pb-[calc(0.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-1" : "hairline-t bg-background/90 pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] backdrop-blur-xl")}>
+      <div className={cn("relative z-30 shrink-0 md:hidden", floating ? "px-3 pb-[calc(0.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-1" : "hairline-t bg-background/90 pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] backdrop-blur-xl")}>
         <nav className={cn("flex", floating && "glass rounded-[calc(var(--radius)*2.2)] p-1")} aria-label={t("nav.sections")}>
           {BOTTOM_LEFT.map((it) => <Tab key={it.id} item={it} floating={floating} />)}
           <div className="relative flex flex-1 items-center justify-center">

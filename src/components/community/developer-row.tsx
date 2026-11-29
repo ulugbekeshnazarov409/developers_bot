@@ -24,7 +24,7 @@ export function DeveloperRow({ m }: { m: Member }) {
           <span className="truncate font-medium leading-tight">{m.name}</span>
           {LEVEL_KEY[m.level] && <Badge variant="outline">{t(LEVEL_KEY[m.level])}</Badge>}
         </span>
-        <span className="t-meta mt-0.5 block truncate">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""} · {t("dev.reputation").toLowerCase()} {m.reputation}</span>
+        <span className="t-meta mt-0.5 block truncate">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""}{m.distanceKm != null ? ` · ${t("dev.kmAway", { n: m.distanceKm })}` : ""} · {t("dev.reputation").toLowerCase()} {m.reputation}</span>
         {m.stack.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1">{m.stack.slice(0, 4).map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.6875rem*var(--fs-scale))] text-text-2">{s}</span>)}</span>}
       </Link>
       <Button size="sm" variant={m.following ? "secondary" : "default"} onClick={() => { haptic.selection(); toggleFollow(m.id); }}>{m.following ? t("mem.following") : t("mem.follow")}</Button>

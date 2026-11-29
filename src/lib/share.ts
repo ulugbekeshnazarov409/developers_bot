@@ -21,8 +21,8 @@ export function shareChannel(id: string, name: string) {
 }
 
 /** Opens the bot chat itself. */
-export function openBot() {
-  const url = `https://t.me/${process.env.NEXT_PUBLIC_BOT_USERNAME || "devcommunity_bot"}`;
+export function openBot(start?: string) {
+  const url = `https://t.me/${process.env.NEXT_PUBLIC_BOT_USERNAME || "devcommunity_bot"}${start ? `?start=${start}` : ""}`;
   const tg = getTg();
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank", "noopener");
 }

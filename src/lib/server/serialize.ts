@@ -28,16 +28,28 @@ export const toMe = (u: Viewer): Me => ({
   stack: u.stack, goals: u.goals, bio: u.bio, city: u.city, onboarded: u.onboarded, isAdmin: isAdmin(u),
   photoUrl: u.photoUrl, notifyBot: u.notifyBot, isPremium: u.isPremium,
   preferences: (u.preferences as import("@/lib/prefs-schema").Prefs | null) ?? null, createdAt: u.createdAt.getTime(),
+  phone: u.phone, locationAt: u.locationAt?.getTime() ?? null, locationShared: u.locationShared,
 });
 
-type MemberRow = Prisma.UserGetPayload<{ select: typeof authorSelect & { bio: true; city: true; stack: true; reputation: true; level: true; goals: true; createdAt: true; _count: { select: { posts: true; followers: true; following: true; comments: true } }; followers: { select: { followerId: true } } } }>;
+type MemberRow = Prisma.UserGetPayload<{ select: typeof authorSelect & { bio: true; city: true; stack: true; reputation: true; level: true; goals: true; createdAt: true; latitude: true; longitude: true; locationShared: true; _count: { select: { posts: true; followers: true; following: true; comments: true } }; followers: { select: { followerId: true } } } }>;
 export const memberSelect = (viewerId: string) =>
   ({
-    ...authorSelect, bio: true, city: true, stack: true, reputation: true, level: true, goals: true, createdAt: true,
+    ...authorSelect, bio: true, city: true, stack: true, reputation: true, level: true, goals: true, createdAt: true, latitude: true, longitude: true, locationShared: true,
     _count: { select: { posts: true, followers: true, following: true, comments: true } },
     followers: { where: { followerId: viewerId }, select: { followerId: true } },
   }) satisfies Prisma.UserSelect;
-export const toMember = (u: MemberRow): Member => ({
+export type GeoPoint = { latitude: number; longitude: number };
+/** Great-circle distance in km (haversine). */
+export function distanceKm(a: GeoPoint, b: GeoPoint) {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(r(b.latitude - a.latitude) / 2) ** 2 + Math.cos(r(a.latitude)) * Math.cos(r(b.latitude)) * Math.sin(r(b.longitude - a.longitude) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+/** Distance is only exposed when the other person opted in; rounded so it can't be used to triangulate. */
+const memberDistance = (u: MemberRow, origin?: GeoPoint | null) =>
+  origin && u.locationShared && u.latitude != null && u.longitude != null ? Math.max(1, Math.round(distanceKm(origin, { latitude: u.latitude, longitude: u.longitude }))) : null;
+export const toMember = (u: MemberRow, origin?: GeoPoint | null): Member => ({
+  distanceKm: memberDistance(u, origin),
   id: u.id, name: u.name, username: u.username, role: u.role, photoUrl: u.photoUrl, bio: u.bio, city: u.city, stack: u.stack,
   reputation: u.reputation + u._count.posts * 10, following: u.followers.length > 0, level: u.level, followers: u._count.followers, followingCount: u._count.following, posts: u._count.posts, comments: u._count.comments, goals: u.goals, createdAt: u.createdAt.getTime(),
 });

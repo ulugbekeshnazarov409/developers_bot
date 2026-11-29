@@ -25,12 +25,12 @@ export function SidebarLink({ item }: { item: NavItem }) {
   return (
     <Link
       href={item.href} prefetch aria-current={active ? "page" : undefined} onClick={() => !active && haptic.selection()}
-      className={cn("group relative flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[length:calc(0.84375rem*var(--fs-scale))] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", active ? "text-foreground" : "text-text-2 hover:bg-secondary hover:text-foreground")}
+      title={t(item.key)} aria-label={t(item.key)} className={cn("group relative flex h-9 items-center justify-center gap-2.5 rounded-md px-2.5 xl:justify-start text-[length:calc(0.84375rem*var(--fs-scale))] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", active ? "text-foreground" : "text-text-2 hover:bg-secondary hover:text-foreground")}
     >
       {active && <motion.span layoutId="side-active" className="absolute inset-0 rounded-md border border-border bg-secondary" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
       <Icon className="relative size-[18px]" />
-      <span className="relative flex-1 truncate">{t(item.key)}</span>
-      {item.id === "notifications" && <UnreadDot className="relative" />}
+      <span className="relative hidden flex-1 truncate xl:block">{t(item.key)}</span>
+      {item.id === "notifications" && <UnreadDot className="relative max-xl:absolute max-xl:right-1 max-xl:top-0" />}
     </Link>
   );
 }

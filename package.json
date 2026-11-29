@@ -12,7 +12,8 @@
     "db:dev": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
-    "build:local": "prisma generate && next build"
+    "build:local": "prisma generate && next build",
+    "bot:setup": "tsx scripts/telegram-setup.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

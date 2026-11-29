@@ -23,5 +23,5 @@ export const GET = route(async (req): Promise<Explore> => {
   const active = ids.length ? await db.user.findMany({ where: { id: { in: ids } }, select: memberSelect(me.id) }) : [];
   active.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 
-  return { tags: tags.map((t) => ({ tag: t.tag, count: Number(t.count) })), contributors: contributors.map(toMember), active: active.map(toMember) };
+  return { tags: tags.map((t) => ({ tag: t.tag, count: Number(t.count) })), contributors: contributors.map((m) => toMember(m)), active: active.map((m) => toMember(m)) };
 });
