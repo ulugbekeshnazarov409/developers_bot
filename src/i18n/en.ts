@@ -397,5 +397,9 @@ export const en: Dict = {
   "dev.emptyInvite": "No other developers yet. Invite your friends!",
   "chx.created": "Created by me", "chx.joinedTab": "Joined",
   "tg.identity": "Phone & location",
+  "bot.notifHead": "🔔 Unread notifications: {n}",
+  "bot.notifNone": "No new notifications.",
+  "bot.postGone": "That post could not be found.",
+  "bot.postOpen": "📝 {title}",
   "err.network": "Network error", "err.telegram": "Open inside Telegram", "err.load": "Couldn't load", "err.retry": "Try again",
 };

@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { AppearanceApplier } from "@/components/appearance-applier";
 import { TelegramProvider } from "@/components/telegram-provider";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { BOOT_SCRIPT } from "@/lib/boot-script";
 import "./globals.css";
 
 // Only the default UI + code families are preloaded. Everything else is loaded on demand (see lib/font-loader.ts).
@@ -28,10 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="uz"
       suppressHydrationWarning
       data-style="expressive"
-      className={`${inter.variable} ${jetbrains.variable} dark h-full antialiased`}
+      className={`${inter.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <head>
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full"><TelegramProvider><AppearanceApplier>{children}</AppearanceApplier></TelegramProvider>
         <Toaster position="top-center" richColors /></body>

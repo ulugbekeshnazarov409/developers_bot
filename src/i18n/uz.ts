@@ -395,6 +395,10 @@ export const uz = {
   "dev.emptyInvite": "Hozircha boshqa dasturchilar yo'q. Do'stlaringizni taklif qiling!",
   "chx.created": "Men yaratgan", "chx.joinedTab": "A'zo bo'lganlarim",
   "tg.identity": "Telefon va joylashuv",
+  "bot.notifHead": "🔔 O'qilmagan bildirishnomalar: {n}",
+  "bot.notifNone": "Yangi bildirishnoma yo'q.",
+  "bot.postGone": "Bu post topilmadi.",
+  "bot.postOpen": "📝 {title}",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

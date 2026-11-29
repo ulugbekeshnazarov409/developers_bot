@@ -61,5 +61,6 @@ Chat replies are mocked in `src/lib/mock-ai.ts`; swap in a real LLM route.
 - Webhook: `POST /api/telegram/webhook` (verified with `TELEGRAM_WEBHOOK_SECRET`). Commands: `/start /help /app /profile /channels /events /nearby /phone /location /language`, localised uz/en/ru.
 - Register everything once per deployment URL: `APP_URL=https://<deployment> TELEGRAM_WEBHOOK_SECRET=<random> npm run bot:setup`
   (command menu per language, Mini App menu button, webhook). Set the same `TELEGRAM_WEBHOOK_SECRET` and `APP_URL` in Vercel.
+- **Inline mode** (`@bot query` in any chat shares a post card): turn it on once in @BotFather → Bot Settings → Inline Mode. Deep links: `t.me/<bot>?start=post_<id>` / `channel_<id>` reply with an open button; `?startapp=post_<id>` opens the Mini App directly.
 - **Phone**: Settings → Telegram calls `WebApp.requestContact`; Telegram delivers the contact to the bot, the webhook stores it only if `contact.user_id` equals the sender. The number is never returned to other users.
 - **Location**: Telegram `LocationManager` (browser Geolocation fallback). Stored at ~1 km precision; others see an approximate distance only if the user enables "Show my distance". Developers → "Nearby" sorts by distance.

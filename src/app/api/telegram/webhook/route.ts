@@ -9,7 +9,7 @@ type TgMessage = {
   message_id: number; from?: TgFrom; chat: { id: number; type: string }; text?: string;
   contact?: { phone_number: string; user_id?: number }; location?: { latitude: number; longitude: number };
 };
-type Update = { message?: TgMessage; callback_query?: { id: string; from: TgFrom; data?: string; message?: TgMessage } };
+type Update = { inline_query?: { id: string; from: TgFrom; query: string }; message?: TgMessage; callback_query?: { id: string; from: TgFrom; data?: string; message?: TgMessage } };
 
 const LANGS = ["uz", "en", "ru"];
 const pickLang = (stored: string | undefined, code?: string) => stored && LANGS.includes(stored) ? stored : LANGS.includes(code ?? "") ? code! : "en";
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
   try {
     if (update.message) await onMessage(update.message);
     else if (update.callback_query) await onCallback(update.callback_query);
+    else if (update.inline_query) await onInline(update.inline_query);
   } catch (e) { console.error("[webhook]", e); }
   return Response.json({ ok: true }); // always 200 so Telegram doesn't retry-storm
 }
@@ -63,6 +64,13 @@ async function onMessage(m: TgMessage) {
   switch (cmd) {
     case "start": {
       const payload = (m.text ?? "").split(/\s+/)[1];
+      const link = payload?.match(/^(post|channel)_([\w-]+)$/);
+      if (link) {
+        const url = `https://t.me/${botUsername()}?startapp=${payload}`;
+        const title = link[1] === "post" ? (await db.post.findUnique({ where: { id: link[2] }, select: { title: true } }))?.title : (await db.channel.findUnique({ where: { id: link[2] }, select: { name: true } }))?.name;
+        if (!title) return void send(t("bot.postGone"), webAppButton(lang));
+        return void send(t("bot.postOpen", { title }), { inline_keyboard: [[{ text: t("bot.openApp"), url }]] });
+      }
       if (payload === "phone") return void send(t("bot.phoneAsk"), { keyboard: [[{ text: t("bot.shareContact"), request_contact: true }]], resize_keyboard: true, one_time_keyboard: true });
       if (payload === "location") return void send(t("bot.locationAsk"), { keyboard: [[{ text: t("bot.shareLocation"), request_location: true }]], resize_keyboard: true, one_time_keyboard: true });
       return void send(t("bot.welcome", { name: m.from.first_name }), webAppButton(lang));
@@ -85,6 +93,16 @@ async function onMessage(m: TgMessage) {
       const rows = await db.event.findMany({ where: { date: { gte: new Date() } }, orderBy: { date: "asc" }, take: 5 });
       return void send(rows.length ? `${t("bot.eventsHead")}\n${rows.map((e) => `• ${e.date.toISOString().slice(0, 10)} — ${e.title} (${e.place})`).join("\n")}` : t("bot.eventsNone"), webAppButton(lang, "/events"));
     }
+    case "notifications": {
+      if (!user) return void send(t("bot.noProfile"), webAppButton(lang));
+      const [n, rows] = await Promise.all([
+        db.notification.count({ where: { userId: user.id, readAt: null } }),
+        db.notification.findMany({ where: { userId: user.id, readAt: null }, orderBy: { createdAt: "desc" }, take: 5, include: { actor: { select: { name: true } } } }),
+      ]);
+      if (!n) return void send(t("bot.notifNone"), webAppButton(lang, "/notifications"));
+      const line = (x: (typeof rows)[number]) => `• ${translate(lang, ({ like: "notif.like", comment: "notif.comment", follow: "notif.follow", solved: "notif.solved" } as Record<string, Key>)[x.type] ?? "notif.like", { name: x.actor.name })}`;
+      return void send(`${t("bot.notifHead", { n })}\n${rows.map(line).join("\n")}`, webAppButton(lang, "/notifications"));
+    }
     case "nearby": {
       if (!user || user.latitude == null || user.longitude == null) return void send(t("bot.nearbyNone"));
       const origin = { latitude: user.latitude, longitude: user.longitude };
@@ -102,4 +120,21 @@ async function onCallback(q: NonNullable<Update["callback_query"]>) {
   await db.user.updateMany({ where: { telegramId: BigInt(q.from.id) }, data: { language: lang } });
   await tgCall("answerCallbackQuery", { callback_query_id: q.id, text: translate(lang, "bot.langSet") });
   if (q.message) await tgCall("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id, text: translate(lang, "bot.langSet") });
+}
+
+/** Inline mode (`@bot query` in any chat): share posts as a card that deep-links into the Mini App. Enable it in @BotFather → Bot Settings → Inline Mode. */
+async function onInline(q: NonNullable<Update["inline_query"]>) {
+  const user = await db.user.findUnique({ where: { telegramId: BigInt(q.from.id) }, select: { language: true } });
+  const lang = pickLang(user?.language, q.from.language_code);
+  const term = q.query.trim().slice(0, 60);
+  const posts = await db.post.findMany({
+    where: term ? { OR: [{ title: { contains: term, mode: "insensitive" } }, { tags: { has: term.replace(/^#/, "").toLowerCase() } }] } : {},
+    orderBy: { createdAt: "desc" }, take: 10, select: { id: true, title: true, body: true, author: { select: { name: true } } },
+  });
+  const results = posts.map((p) => ({
+    type: "article", id: p.id, title: p.title, description: `${p.author.name} · ${p.body.replace(/[#*`>_~\n]+/g, " ").trim().slice(0, 90)}`,
+    input_message_content: { message_text: `📝 ${p.title}\n${p.author.name}` },
+    reply_markup: { inline_keyboard: [[{ text: translate(lang, "bot.openApp"), url: `https://t.me/${botUsername()}?startapp=post_${p.id}` }]] },
+  }));
+  await tgCall("answerInlineQuery", { inline_query_id: q.id, results, cache_time: 20, is_personal: false });
 }

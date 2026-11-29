@@ -15,4 +15,4 @@ export async function tgCall<T = unknown>(method: string, payload: Record<string
 export const botUsername = () => process.env.NEXT_PUBLIC_BOT_USERNAME || "devcommunity_bot";
 export const appUrl = () => process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
 
-export const COMMANDS = ["app", "profile", "channels", "events", "nearby", "phone", "location", "language", "help"] as const;
+export const COMMANDS = ["app", "profile", "channels", "events", "notifications", "nearby", "phone", "location", "language", "help"] as const;

@@ -397,5 +397,9 @@ export const ru: Dict = {
   "dev.emptyInvite": "Пока нет других разработчиков. Пригласите друзей!",
   "chx.created": "Созданные мной", "chx.joinedTab": "Мои",
   "tg.identity": "Телефон и геолокация",
+  "bot.notifHead": "🔔 Непрочитанных уведомлений: {n}",
+  "bot.notifNone": "Новых уведомлений нет.",
+  "bot.postGone": "Этот пост не найден.",
+  "bot.postOpen": "📝 {title}",
   "err.network": "Ошибка сети", "err.telegram": "Откройте внутри Telegram", "err.load": "Не удалось загрузить", "err.retry": "Повторить",
 };
