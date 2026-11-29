@@ -2,15 +2,15 @@
 import { motion } from "motion/react";
 import { Bookmark, Heart, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CHANNELS, type Post } from "@/lib/community-data";
+import type { Post } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import { useCommunity } from "@/store/community-store";
-import { Avatar, useAuthor } from "./author";
+import { Avatar } from "./author";
 
 export function ActionBar({ post, className }: { post: Post; className?: string }) {
-  const { liked, saved, comments, toggleLike, toggleSave } = useCommunity();
-  const isLiked = liked.includes(post.id), isSaved = saved.includes(post.id);
+  const { toggleLike, toggleSave } = useCommunity();
+  const isLiked = post.liked, isSaved = post.saved;
   return (
     <div className={cn("flex items-center gap-1 text-muted-foreground", className)}>
       <motion.button
@@ -23,10 +23,10 @@ export function ActionBar({ post, className }: { post: Post; className?: string 
         <motion.span key={String(isLiked)} initial={{ scale: isLiked ? 0.5 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 12 }}>
           <Heart className={cn("size-[19px]", isLiked && "fill-current")} />
         </motion.span>
-        {post.likes + (isLiked ? 1 : 0)}
+        {post.likes}
       </motion.button>
       <span className="flex h-9 items-center gap-1.5 px-2.5 text-[14px] font-medium">
-        <MessageCircle className="size-[19px]" /> {comments[post.id]?.length ?? 0}
+        <MessageCircle className="size-[19px]" /> {post.commentCount}
       </span>
       <motion.button
         whileTap={{ scale: 0.85 }}
@@ -42,8 +42,8 @@ export function ActionBar({ post, className }: { post: Post; className?: string 
 }
 
 export function PostCard({ post, onOpen }: { post: Post; onOpen: (id: string) => void }) {
-  const author = useAuthor(post.authorId);
-  const channel = CHANNELS.find((c) => c.id === post.channelId);
+  const author = post.author;
+  const channel = useCommunity((s) => s.channels.find((c) => c.id === post.channelId));
   const preview = post.body.replace(/```[\s\S]*?```/g, " ‹kod› ").replace(/[*`#>]/g, "").replace(/\s+/g, " ").trim();
 
   return (
@@ -58,7 +58,7 @@ export function PostCard({ post, onOpen }: { post: Post; onOpen: (id: string) =>
         <Avatar name={author.name} id={author.id} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{author.name}</p>
-          <p className="truncate text-[12.5px] text-muted-foreground">{author.role} · {timeAgo(post.createdAt)}</p>
+          <p className="truncate text-[12.5px] text-muted-foreground">{author.role || "Developer"} · {timeAgo(post.createdAt)}</p>
         </div>
         {channel && <span className="shrink-0 rounded-full bg-primary/12 px-2.5 py-1 text-[12px] font-medium text-primary">{channel.name}</span>}
       </div>

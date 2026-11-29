@@ -1,0 +1,49 @@
+import type { Prisma } from "@/generated/prisma/client";
+import type { Author, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
+import { isAdmin, type Viewer } from "./auth";
+
+export const authorSelect = { id: true, name: true, username: true, role: true } satisfies Prisma.UserSelect;
+
+export const postInclude = (viewerId: string) =>
+  ({
+    author: { select: authorSelect },
+    _count: { select: { likes: true, comments: true } },
+    likes: { where: { userId: viewerId }, select: { userId: true } },
+    saves: { where: { userId: viewerId }, select: { userId: true } },
+  }) satisfies Prisma.PostInclude;
+
+type PostRow = Prisma.PostGetPayload<{ include: ReturnType<typeof postInclude> }>;
+
+export const toPost = (p: PostRow): Post => ({
+  id: p.id, author: p.author, channelId: p.channelId, title: p.title, body: p.body, tags: p.tags,
+  createdAt: p.createdAt.getTime(), likes: p._count.likes, liked: p.likes.length > 0, saved: p.saves.length > 0, commentCount: p._count.comments,
+});
+
+export const commentInclude = { author: { select: authorSelect } } satisfies Prisma.CommentInclude;
+type CommentRow = Prisma.CommentGetPayload<{ include: typeof commentInclude }>;
+export const toComment = (c: CommentRow): Comment => ({ id: c.id, postId: c.postId, author: c.author, body: c.body, createdAt: c.createdAt.getTime() });
+
+export const toMe = (u: Viewer): Me => ({
+  id: u.id, name: u.name, username: u.username, role: u.role, level: u.level, tone: u.tone, language: u.language,
+  stack: u.stack, goals: u.goals, bio: u.bio, city: u.city, onboarded: u.onboarded, isAdmin: isAdmin(u),
+});
+
+type MemberRow = Prisma.UserGetPayload<{ select: typeof authorSelect & { bio: true; city: true; stack: true; reputation: true; _count: { select: { posts: true } }; followers: { select: { followerId: true } } } }>;
+export const memberSelect = (viewerId: string) =>
+  ({
+    ...authorSelect, bio: true, city: true, stack: true, reputation: true,
+    _count: { select: { posts: true } },
+    followers: { where: { followerId: viewerId }, select: { followerId: true } },
+  }) satisfies Prisma.UserSelect;
+export const toMember = (u: MemberRow): Member => ({
+  id: u.id, name: u.name, username: u.username, role: u.role, bio: u.bio, city: u.city, stack: u.stack,
+  reputation: u.reputation + u._count.posts * 10, following: u.followers.length > 0,
+});
+
+export const toEvent = (e: { id: string; title: string; place: string; date: Date; _count: { rsvps: number }; rsvps: unknown[] }): CommunityEvent => ({
+  id: e.id, title: e.title, place: e.place, date: e.date.getTime(), going: e._count.rsvps, rsvp: e.rsvps.length > 0,
+});
+export const eventInclude = (viewerId: string) =>
+  ({ _count: { select: { rsvps: true } }, rsvps: { where: { userId: viewerId }, select: { userId: true } } }) satisfies Prisma.EventInclude;
+
+export type { Author };

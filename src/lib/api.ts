@@ -1,0 +1,29 @@
+import { getTg } from "@/lib/telegram";
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+/** Stable per-browser identity used only outside Telegram (the server accepts it in dev / when ALLOW_DEV_AUTH=true). */
+function devId(): string {
+  try {
+    let id = localStorage.getItem("devbot-dev-id");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("devbot-dev-id", id); }
+    return id;
+  } catch { return "anonymous"; }
+}
+
+export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  const initData = getTg()?.initData;
+  if (initData) headers.set("x-telegram-init-data", initData);
+  else headers.set("x-dev-user", devId());
+  if (init.json !== undefined) { headers.set("content-type", "application/json"); init.body = JSON.stringify(init.json); }
+
+  const res = await fetch(`/api${path}`, { ...init, headers });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(res.status, err.error ?? res.statusText);
+  }
+  return res.json() as Promise<T>;
+}

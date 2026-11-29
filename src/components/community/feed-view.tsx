@@ -4,7 +4,6 @@ import { Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/onboarding/choice";
-import { CHANNELS } from "@/lib/community-data";
 import { getTg } from "@/lib/telegram";
 import { useCommunity } from "@/store/community-store";
 import { PageHeader } from "./page-header";
@@ -14,6 +13,7 @@ import { ComposerSheet } from "./composer-sheet";
 
 export function FeedView() {
   const posts = useCommunity((s) => s.posts);
+  const channels = useCommunity((s) => s.channels);
   const [channel, setChannel] = useState<string>("all");
   const [composer, setComposer] = useState(false);
   // Deep link: t.me/<bot>?startapp=post_<id>
@@ -29,7 +29,7 @@ export function FeedView() {
       <PageHeader title="Community" subtitle="Developerlar hamjamiyati" />
       <div className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
         <Chip label="Barchasi" selected={channel === "all"} onClick={() => setChannel("all")} />
-        {CHANNELS.map((c) => <Chip key={c.id} label={c.name} selected={channel === c.id} onClick={() => setChannel(c.id)} />)}
+        {channels.map((c) => <Chip key={c.id} label={c.name} selected={channel === c.id} onClick={() => setChannel(c.id)} />)}
       </div>
 
       <div className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-24">

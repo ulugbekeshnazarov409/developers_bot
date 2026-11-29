@@ -9,6 +9,18 @@ AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailw
 - Server-side `initData` HMAC validation: `POST /api/telegram/validate`
 - Desktop browser renders a phone-sized preview
 
+## Database (Prisma Postgres / any Postgres)
+Prisma 7 + `@prisma/adapter-pg`. Schema: `prisma/schema.prisma`, migrations: `prisma/migrations`.
+```bash
+npm run db:migrate   # prisma migrate deploy (also runs automatically in `npm run build`)
+npm run db:seed      # demo channels, members, posts, events (idempotent)
+```
+REST API (all require Telegram `initData` header): `/api/me` (GET/PUT/PATCH/DELETE), `/api/bootstrap`,
+`/api/posts` + `/api/posts/:id` (CRUD), `/api/posts/:id/comments`, `/api/comments/:id` (PATCH/DELETE),
+`/api/posts/:id/like|save`, `/api/channels` (+admin CRUD), `/api/channels/:id/join`, `/api/members`, `/api/members/:id/follow`,
+`/api/events` (+admin CRUD), `/api/events/:id/rsvp`.
+Vercel env: `DATABASE_URL`, `TELEGRAM_BOT_TOKEN`, `NEXT_PUBLIC_BOT_USERNAME`, optional `ADMIN_TELEGRAM_IDS`.
+
 ## Run
 ```bash
 cp .env.example .env.local   # set TELEGRAM_BOT_TOKEN

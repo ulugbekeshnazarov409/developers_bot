@@ -15,6 +15,7 @@ import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { Chip } from "./choice";
 import { GOALS, LANGUAGES, LEVELS, ROLES, STACK, TONES } from "@/lib/onboarding-data";
 import { haptic } from "@/lib/haptics";
+import { api } from "@/lib/api";
 import { emptyProfile, useApp, type Profile } from "@/store/app-store";
 
 const LAST = 5; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 prefs · 5 setup
@@ -148,7 +149,7 @@ export function Onboarding() {
               </div>
             )}
 
-            {step === LAST && <Finish profile={p} onDone={() => { complete(p); router.replace("/feed"); }} />}
+            {step === LAST && <Finish profile={p} onDone={async () => { await api("/me", { method: "PUT", json: p }).catch(() => null); complete(p); router.replace("/feed"); }} />}
           </motion.div>
         </AnimatePresence>
       </div>

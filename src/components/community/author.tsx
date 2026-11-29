@@ -1,17 +1,5 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { MEMBERS, ME } from "@/lib/community-data";
-import { ROLES } from "@/lib/onboarding-data";
-import { useApp } from "@/store/app-store";
-
-export type Author = { id: string; name: string; role: string };
-
-export function useAuthor(id: string): Author {
-  const profile = useApp((s) => s.profile);
-  if (id === ME) return { id, name: profile.name || "Siz", role: ROLES.find((r) => r.id === profile.role)?.label ?? "Developer" };
-  const m = MEMBERS.find((x) => x.id === id);
-  return { id, name: m?.name ?? "Noma'lum", role: m?.role ?? "" };
-}
 
 const hue = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
 

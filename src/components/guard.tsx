@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
+import { api } from "@/lib/api";
+import type { Me } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -14,6 +16,16 @@ export function Guard({ mode, children }: { mode: "root" | "onboarding" | "app";
     () => useApp.persist.hasHydrated(),
     () => false,
   );
+
+  const complete = useApp((s) => s.completeOnboarding);
+
+  // New device / cleared storage: restore the profile saved on the server.
+  useEffect(() => {
+    if (!hydrated || onboarded || mode === "app") return;
+    api<Me>("/me").then((me) => {
+      if (me.onboarded) complete({ name: me.name, role: me.role, stack: me.stack, level: me.level, goals: me.goals, tone: me.tone, language: me.language });
+    }).catch(() => {});
+  }, [hydrated, onboarded, mode, complete]);
 
   useEffect(() => {
     if (!hydrated) return;

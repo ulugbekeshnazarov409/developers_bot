@@ -4,7 +4,6 @@ export type Comment = { id: string; authorId: string; body: string; createdAt: n
 export type Post = { id: string; authorId: string; channelId: string; title: string; body: string; tags: string[]; createdAt: number; likes: number };
 export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number };
 
-export const ME = "me";
 const min = 60_000, hour = 60 * min, day = 24 * hour;
 const ago = (ms: number) => Date.now() - ms;
 
