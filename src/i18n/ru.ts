@@ -1,20 +1,20 @@
 import type { Dict } from "./uz";
 
 export const ru: Dict = {
-  "nav.feed": "Лента", "nav.channels": "Каналы", "nav.members": "Участники", "nav.ai": "ИИ", "nav.profile": "Профиль",
+  "nav.feed": "Лента", "nav.channels": "Каналы", "nav.members": "Участники", "nav.profile": "Профиль",
 
   "ob.start": "Начать", "ob.next": "Продолжить", "ob.finish": "Завершить", "ob.skip": "Пропустить", "ob.back": "Назад",
-  "ob.welcome.title": "Партнёр, который думает как senior-инженер",
-  "ob.welcome.sub": "4 коротких вопроса — меньше минуты. Бот подстроится под ваш стек, уровень и стиль.",
-  "ob.welcome.f1.t": "Код под ваш стек", "ob.welcome.f1.s": "TypeScript, React, Expo и другое",
-  "ob.welcome.f2.t": "Отладка и ревью", "ob.welcome.f2.s": "Находит причину и улучшает код",
+  "ob.welcome.title": "Добро пожаловать в сообщество разработчиков",
+  "ob.welcome.sub": "3 коротких вопроса — настроим профиль и подберём каналы.",
+  "ob.welcome.f1.t": "Спрашивайте и получайте ответы", "ob.welcome.f1.s": "Опытные разработчики помогут",
+  "ob.welcome.f2.t": "Создайте свой канал", "ob.welcome.f2.s": "Соберите команду по теме",
   "ob.welcome.f3.t": "Безопасно", "ob.welcome.f3.s": "Вход через ваш аккаунт Telegram",
   "ob.about.title": "О вас", "ob.about.sub": "Ваше имя и основное направление.",
   "ob.name": "Имя", "ob.name.ph": "Например, Алекс", "ob.role": "Направление",
   "ob.stack.title": "Какие технологии?", "ob.stack.sub": "Выберите несколько — ответы подстроятся.", "ob.selected": "Выбрано:",
   "ob.level.title": "Уровень и цели", "ob.level.sub": "Чем боту помогать вам?", "ob.goals": "Цели",
   "ob.tone.title": "Стиль ответов", "ob.tone.sub": "Это можно изменить позже в настройках.", "ob.tone": "Стиль", "ob.lang": "Язык",
-  "ob.setting": "Настройка...", "ob.adapting": "DevBot подстраивается под вас.", "ob.ready": "Готово, {name}!", "ob.moving": "Открываем рабочее пространство.",
+  "ob.setting": "Настройка...", "ob.adapting": "Готовим ваш профиль.", "ob.ready": "Готово, {name}!", "ob.moving": "Открываем рабочее пространство.",
   "ob.task1": "Сохранение профиля", "ob.task2": "Загрузка контекста стека", "ob.task3": "Настройка стиля ответов", "ob.task4": "Подготовка пространства",
 
   "role.web.l": "Web-разработчик", "role.web.d": "React, Next.js, frontend и fullstack",
@@ -69,15 +69,15 @@ export const ru: Dict = {
   "prof.deleteTitle": "Удалить аккаунт?", "prof.deleteDesc": "Все посты, комментарии и лайки будут удалены. Это нельзя отменить.",
   "prof.edit": "Редактировать профиль", "prof.name": "Имя", "prof.city": "Город", "prof.bio": "Коротко о себе", "prof.verified": "Подтверждён через Telegram",
 
-  "chat.title": "DevBot", "chat.online": "в сети", "chat.typing": "печатает...", "chat.ph": "Сообщение...", "chat.menu": "Меню",
-  "chat.hello": "Привет, {name}!", "chat.hint": "Задайте вопрос или выберите тему.", "chat.stop": "Остановить", "chat.toBottom": "Вниз",
-  "menu.new": "Новый чат", "menu.convs": "Чаты", "menu.none": "Чатов пока нет", "menu.delete": "Удалить",
+  
+  
+  
   "md.copy": "Копировать", "md.copied": "Скопировано",
-  "sug1.t": "Лишние ре-рендеры React", "sug1.p": "Почему мой React-компонент перерисовывается каждый раз? Как найти причину?",
-  "sug2.t": "Схема Prisma", "sug2.p": "Спроектируй Prisma-схему для multi-tenant SaaS",
-  "sug3.t": "Bottom sheet в Expo", "sug3.p": "Как сделать нативный bottom sheet в Expo?",
-  "sug4.t": "Code review", "sug4.p": "Сделай ревью этого useEffect и улучши его",
-  "reply": "Привет, {name}! Я изучил ваш вопрос — отвечаю в контексте **{stack}** согласно вашему профилю.\n\n## Подход\n\n1. Сначала находим **первопричину**\n2. Исправляем минимальным изменением, не переписывая код\n3. Проверяем результат\n\n```tsx\n// Мемоизация для стабильных ссылок\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> Это демо-ответ. После подключения настоящей LLM по запросу «{q}» будет конкретный ответ.\n\nПродолжим?",
+  
+  
+  
+  
+  
 
   "view.list": "Список", "view.grid": "Сетка", "mem.top": "Топ участников", "ch.joinedBadge": "В канале",
   "ed.write": "Текст", "ed.markdown": "Markdown", "ed.preview": "Просмотр", "ed.placeholder": "Пишите... «/» — команды",
@@ -90,5 +90,14 @@ export const ru: Dict = {
   "notif.title": "Уведомления", "notif.empty": "Пока ничего нового", "notif.like": "{name} оценил(а) ваш пост", "notif.comment": "{name} прокомментировал(а) ваш пост", "notif.follow": "{name} подписался(ась) на вас", "notif.solved": "{name} отметил(а) ваш ответ как решение", "notif.markRead": "Прочитать все",
   "search.title": "Поиск", "search.ph": "Пост, участник или канал", "search.posts": "Посты", "search.members": "Участники", "search.channels": "Каналы", "search.empty": "Ничего не найдено", "search.recent": "Недавние запросы", "search.clear": "Очистить", "search.hint": "Введите минимум 2 символа",
   "solution.badge": "Решение", "solution.mark": "Отметить как решение", "solution.unmark": "Снять отметку", "post.solved": "Решено", "feed.loadingMore": "Загрузка...", "feed.end": "Вы всё посмотрели",
+  "nav.create": "Создать",
+  "chx.new": "Новый канал", "chx.name": "Название канала", "chx.desc": "Описание (о чём канал?)", "chx.emoji": "Значок", "chx.create": "Создать канал", "chx.mine": "Мои каналы", "chx.discover": "Обзор",
+  "chx.owner": "Владелец: {name}", "chx.leave": "Выйти", "chx.viewPosts": "Смотреть посты", "chx.edit": "Изменить канал", "chx.delete": "Удалить канал", "chx.deleteTitle": "Удалить канал?", "chx.deleteDesc": "Удалить можно только канал без постов.",
+  "chx.hint": "Создайте канал по интересам — другие найдут его через поиск, вступят и будут публиковать посты.", "chx.search": "Поиск каналов", "chx.share": "Поделиться каналом", "chx.empty": "Каналы не найдены", "chx.limit": "Можно создать не более 5 каналов", "chx.taken": "Канал с таким названием уже есть",
+  "chx.posts": "{n} постов", "chx.official": "Официальный",
+  "prof.account": "Аккаунт", "prof.username": "Имя пользователя", "prof.activity": "Активность", "prof.preferences": "Настройки", "prof.telegram": "Telegram", "prof.about": "О себе", "prof.notSet": "Не указано", "prof.myChannels": "Мои каналы",
+  "prof.openBot": "Открыть бота", "prof.invite": "Пригласить друзей", "prof.homescreen": "Добавить на главный экран", "prof.notifyBot": "Сообщения от бота", "prof.notifyBotHint": "Лайки, комментарии и новости приходят в Telegram", "prof.premium": "Telegram Premium",
+  "prof.followers": "Подписчики", "prof.following": "Подписки", "prof.joined": "Каналы",
+  "feed.options": "Вид и сортировка", "feed.tag": "Тег", "common.ok": "OK", "common.close": "Закрыть", "common.done": "Готово", "bot.open": "Открыть",
   "err.network": "Ошибка сети", "err.telegram": "Откройте внутри Telegram", "err.load": "Не удалось загрузить", "err.retry": "Повторить",
 };

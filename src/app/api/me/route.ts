@@ -15,6 +15,7 @@ const profileSchema = z.object({
   bio: z.string().max(300).optional(),
   city: z.string().max(60).optional(),
   onboarded: z.boolean().optional(),
+  notifyBot: z.boolean().optional(),
 });
 
 export const GET = route(async (req) => toMe(await requireUser(req)));

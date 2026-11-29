@@ -14,7 +14,7 @@ const devTelegramId = (key: string) => -BigInt("0x" + createHash("sha256").updat
 /** Resolves (and lazily creates) the current user from a validated Telegram initData header. */
 export async function requireUser(req: Request) {
   const initData = req.headers.get(INIT_DATA_HEADER);
-  let telegramId: bigint, name: string, username: string | undefined;
+  let telegramId: bigint, name: string, username: string | undefined, photoUrl: string | undefined, isPremium = false;
 
   if (initData) {
     const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -24,6 +24,8 @@ export async function requireUser(req: Request) {
     telegramId = BigInt(u.id);
     name = [u.first_name, u.last_name].filter(Boolean).join(" ");
     username = u.username;
+    photoUrl = u.photo_url;
+    isPremium = !!u.is_premium;
   } else {
     const dev = req.headers.get(DEV_USER_HEADER);
     if (!dev || !devAuthAllowed()) throw new HttpError(401, "unauthorized");
@@ -33,8 +35,8 @@ export async function requireUser(req: Request) {
 
   return db.user.upsert({
     where: { telegramId },
-    create: { telegramId, name, username },
-    update: username ? { username } : {},
+    create: { telegramId, name, username, photoUrl, isPremium },
+    update: { ...(username ? { username } : {}), ...(photoUrl ? { photoUrl } : {}), isPremium },
   });
 }
 

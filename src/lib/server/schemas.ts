@@ -18,3 +18,10 @@ export const eventSchema = z.object({
   place: z.string().trim().min(2).max(120),
   date: z.coerce.date(),
 });
+
+export const channelCreateSchema = z.object({
+  name: z.string().trim().min(2).max(32),
+  description: z.string().trim().max(160).default(""),
+  emoji: z.string().trim().max(8).optional(),
+});
+export const channelUpdateSchema = channelCreateSchema.partial();

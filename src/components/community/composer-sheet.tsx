@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
@@ -20,22 +20,40 @@ import { haptic } from "@/lib/haptics";
 import { tNow, useChannelText, useT } from "@/i18n";
 import type { Post } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
+import { useUi } from "@/store/ui-store";
+import { useClosingConfirmation } from "@/hooks/use-telegram-extras";
+import { loadDraft, saveDraft } from "@/lib/draft";
 
-type Props = { open: boolean; onClose: () => void; onCreated?: (id: string) => void; editing?: Post };
+type Props = { open: boolean; onClose: () => void; onCreated?: (id: string) => void; editing?: Post; presetChannel?: string | null };
 
 /** Create a post, or edit one when `editing` is provided. Body is a WYSIWYG editor that stores pure Markdown. */
-export function ComposerSheet({ open, onClose, onCreated, editing }: Props) {
+export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel }: Props) {
   const { t } = useT();
   const chText = useChannelText();
   const channels = useCommunity((s) => s.channels);
   const posts = useCommunity((s) => s.posts);
   const { addPost, editPost } = useCommunity();
-  const [channelId, setChannelId] = useState(editing?.channelId ?? "qa");
+  const [channelId, setChannelId] = useState(editing?.channelId ?? presetChannel ?? "qa");
   const [title, setTitle] = useState(editing?.title ?? "");
   const [body, setBody] = useState(editing?.body ?? "");
   const [tags, setTags] = useState<string[]>(editing?.tags ?? []);
   const [busy, setBusy] = useState(false);
   useBackButton(open ? onClose : null);
+
+  // Unsaved text → ask Telegram to confirm before closing; drafts sync via Telegram CloudStorage.
+  const dirty = open && (title.trim().length > 0 || body.trim().length > 0);
+  useClosingConfirmation(dirty);
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!open || editing || restored.current) return;
+    restored.current = true;
+    loadDraft().then((d) => { if (d) { setTitle(d.title); setBody(d.body); setTags(d.tags); if (!presetChannel) setChannelId(d.channelId); } });
+  }, [open, editing, presetChannel]);
+  useEffect(() => {
+    if (!open || editing) return;
+    const id = setTimeout(() => saveDraft(title || body ? { channelId, title, body, tags } : null), 600);
+    return () => clearTimeout(id);
+  }, [open, editing, channelId, title, body, tags]);
 
   const suggestions = useMemo(() => {
     const count = new Map<string, number>();
@@ -55,7 +73,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing }: Props) {
       if (editing) await editPost(editing.id, input);
       else {
         const p = await addPost(input);
-        setTitle(""); setBody(""); setTags([]);
+        setTitle(""); setBody(""); setTags([]); saveDraft(null);
         onCreated?.(p.id);
       }
       haptic.notify("success");
@@ -81,4 +99,12 @@ export function ComposerSheet({ open, onClose, onCreated, editing }: Props) {
       </DrawerContent>
     </Drawer>
   );
+}
+
+/** App-wide composer opened from the tab bar's centre button. */
+export function GlobalComposer() {
+  const open = useUi((s) => s.composerOpen);
+  const channel = useUi((s) => s.composerChannel);
+  const { closeComposer, openPost } = useUi.getState();
+  return <ComposerSheet key={channel ?? "any"} open={open} presetChannel={channel} onClose={closeComposer} onCreated={openPost} />;
 }

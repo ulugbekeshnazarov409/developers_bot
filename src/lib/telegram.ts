@@ -17,8 +17,22 @@ export type TgWebApp = {
   expand(): void;
   close(): void;
   openTelegramLink?(url: string): void;
-  disableVerticalSwipes?(): void;
+  openLink?(url: string, opts?: { try_instant_view?: boolean }): void;
   enableClosingConfirmation?(): void;
+  disableClosingConfirmation?(): void;
+  showPopup?(p: { title?: string; message: string; buttons?: { id?: string; type?: "default" | "ok" | "close" | "cancel" | "destructive"; text?: string }[] }, cb?: (buttonId?: string) => void): void;
+  showAlert?(message: string, cb?: () => void): void;
+  showConfirm?(message: string, cb?: (ok: boolean) => void): void;
+  requestWriteAccess?(cb?: (granted: boolean) => void): void;
+  addToHomeScreen?(): void;
+  checkHomeScreenStatus?(cb?: (status: "unsupported" | "unknown" | "added" | "missed") => void): void;
+  CloudStorage?: {
+    getItem(key: string, cb: (err: unknown, value?: string) => void): void;
+    setItem(key: string, value: string, cb?: (err: unknown, ok?: boolean) => void): void;
+    removeItem(key: string, cb?: (err: unknown, ok?: boolean) => void): void;
+  };
+  SettingsButton?: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
+  disableVerticalSwipes?(): void;
   isVersionAtLeast(v: string): boolean;
   setHeaderColor(c: string): void;
   setBackgroundColor(c: string): void;

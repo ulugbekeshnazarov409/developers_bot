@@ -1,0 +1,26 @@
+"use client";
+import { create } from "zustand";
+
+/** Cross-page UI state: global composer, post sheet and channel sheets (opened from anywhere). */
+type UiState = {
+  composerOpen: boolean;
+  composerChannel: string | null;
+  openComposer: (channelId?: string) => void;
+  closeComposer: () => void;
+  postId: string | null;
+  openPost: (id: string | null) => void;
+  channelSheetId: string | null;
+  openChannel: (id: string | null) => void;
+  /** "new" = create form, a channel id = edit form, null = closed */
+  channelEditor: string | null;
+  setChannelEditor: (v: string | null) => void;
+};
+
+export const useUi = create<UiState>()((set) => ({
+  composerOpen: false, composerChannel: null,
+  openComposer: (channelId) => set({ composerOpen: true, composerChannel: channelId ?? null }),
+  closeComposer: () => set({ composerOpen: false }),
+  postId: null, openPost: (id) => set({ postId: id }),
+  channelSheetId: null, openChannel: (id) => set({ channelSheetId: id }),
+  channelEditor: null, setChannelEditor: (v) => set({ channelEditor: v }),
+}));

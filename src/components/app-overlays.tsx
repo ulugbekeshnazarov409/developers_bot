@@ -1,0 +1,51 @@
+"use client";
+import { useCallback, useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { useSettingsButton } from "@/hooks/use-telegram-extras";
+import { useTelegram } from "@/components/telegram-provider";
+import { getTg } from "@/lib/telegram";
+import { useCommunity } from "@/store/community-store";
+import { useUi } from "@/store/ui-store";
+import { ChannelEditorSheet } from "@/components/community/channel-editor-sheet";
+import { ChannelSheet } from "@/components/community/channel-sheet";
+
+const PostSheet = dynamic(() => import("@/components/community/post-sheet").then((m) => m.PostSheet), { ssr: false });
+const GlobalComposer = dynamic(() => import("@/components/community/composer-sheet").then((m) => m.GlobalComposer), { ssr: false });
+
+/** App-wide sheets + Telegram wiring (Settings button, deep links, bot permission). Mounted once in the (app) layout. */
+export function AppOverlays() {
+  const router = useRouter();
+  const { tg, inTelegram } = useTelegram();
+  const postId = useUi((s) => s.postId);
+  const openPost = useUi((s) => s.openPost);
+  const ready = useCommunity((s) => s.status === "ready");
+
+  const toProfile = useCallback(() => router.push("/profile"), [router]);
+  useSettingsButton(toProfile); // Telegram's ⋯ menu → "Settings"
+
+  // Deep links: t.me/<bot>?startapp=post_<id> | channel_<id>
+  useEffect(() => {
+    if (!ready) return;
+    const sp = getTg()?.initDataUnsafe.start_param;
+    if (sp?.startsWith("post_")) openPost(sp.slice(5));
+    else if (sp?.startsWith("channel_")) useUi.getState().openChannel(sp.slice(8));
+  }, [ready, openPost]);
+
+  // Ask once for permission to message the user through the bot (powers push-style notifications).
+  useEffect(() => {
+    if (!ready || !inTelegram || !tg?.requestWriteAccess) return;
+    try { if (localStorage.getItem("devbot-write-access")) return; localStorage.setItem("devbot-write-access", "1"); } catch { return; }
+    const id = setTimeout(() => tg.requestWriteAccess?.(() => {}), 2500);
+    return () => clearTimeout(id);
+  }, [ready, inTelegram, tg]);
+
+  return (
+    <>
+      <PostSheet postId={postId} onClose={() => openPost(null)} />
+      <GlobalComposer />
+      <ChannelSheet />
+      <ChannelEditorSheet />
+    </>
+  );
+}

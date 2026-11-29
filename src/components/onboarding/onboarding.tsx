@@ -12,7 +12,7 @@ import { MainAction } from "@/components/main-action";
 import { useTelegram } from "@/components/telegram-provider";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { Chip } from "./choice";
-import { GOALS, LEVELS, ROLES, STACK, TONES } from "@/lib/onboarding-data";
+import { GOALS, LEVELS, ROLES, STACK } from "@/lib/onboarding-data";
 import { LANGS, useT, type Key } from "@/i18n";
 import { Confetti } from "@/components/confetti";
 import { haptic } from "@/lib/haptics";
@@ -20,7 +20,7 @@ import { api } from "@/lib/api";
 import { emptyProfile, useApp, type Profile } from "@/store/app-store";
 import { TabsBar } from "@/components/ui/tabs";
 
-const LAST = 5; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 prefs · 5 setup
+const LAST = 4; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 setup
 const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
 function Heading({ title, sub }: { title: string; sub: string }) {
@@ -56,7 +56,7 @@ export function Onboarding() {
   const back = step > 0 && step < LAST ? () => go(-1) : null;
   const nativeBack = useBackButton(back);
 
-  const ctaText = step === 0 ? t("ob.start") : step === 4 ? t("ob.finish") : t("ob.next");
+  const ctaText = step === 0 ? t("ob.start") : step === 3 ? t("ob.finish") : t("ob.next");
 
   return (
     <AppShell>
@@ -68,7 +68,7 @@ export function Onboarding() {
         )}
         {step > 0 && step < LAST ? (
           <div className="flex flex-1 items-center gap-1.5 px-2">
-            {[1, 2, 3, 4].map((i) => (
+            {[1, 2, 3].map((i) => (
               <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-primary/15">
                 <motion.span className="block h-full rounded-full bg-primary" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />
               </span>
@@ -133,17 +133,6 @@ export function Onboarding() {
                     {GOALS.map((g) => (
                       <Cell key={g.id} icon={g.icon && <g.icon className="size-5" />} title={opt("goal", g.id, "l")} subtitle={opt("goal", g.id, "d")} selectable selected={p.goals.includes(g.id)} onClick={() => set({ goals: toggle(p.goals, g.id) })} />
                     ))}
-                  </Section>
-                </div>
-              </div>
-            )}
-
-            {step === 4 && (
-              <div>
-                <Heading title={t("ob.tone.title")} sub={t("ob.tone.sub")} />
-                <div className="space-y-5">
-                  <Section title={t("ob.tone")}>
-                    {TONES.map((tn) => <Cell key={tn.id} title={opt("tone", tn.id, "l")} subtitle={opt("tone", tn.id, "d")} selectable selected={p.tone === tn.id} onClick={() => set({ tone: tn.id })} />)}
                   </Section>
                 </div>
               </div>

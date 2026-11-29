@@ -1,12 +1,15 @@
 /** API contract shared by route handlers and the client store. Dates are epoch milliseconds. */
-export type Author = { id: string; name: string; username: string | null; role: string };
+export type Author = { id: string; name: string; username: string | null; role: string; photoUrl: string | null };
 
 export type Me = {
   id: string; name: string; username: string | null; role: string; level: string; tone: string; language: string;
-  stack: string[]; goals: string[]; bio: string; city: string; onboarded: boolean; isAdmin: boolean;
+  stack: string[]; goals: string[]; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean;
 };
 
-export type Channel = { id: string; name: string; description: string; members: number; joined: boolean };
+export type Channel = {
+  id: string; name: string; description: string; emoji: string | null; members: number; joined: boolean;
+  owner: { id: string; name: string } | null; mine: boolean; posts: number;
+};
 export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean };
 export type Comment = { id: string; postId: string; author: Author; body: string; createdAt: number };
 export type Post = {

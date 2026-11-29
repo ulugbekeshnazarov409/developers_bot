@@ -36,6 +36,10 @@ export const POST = route(async (req) => {
   const me = await requireUser(req);
   const data = await body(req, postSchema);
   if (!(await db.channel.findUnique({ where: { id: data.channelId }, select: { id: true } }))) throw new HttpError(404, "channel not found");
-  const post = await db.post.create({ data: { ...data, authorId: me.id }, include: postInclude(me.id) });
+  const [post] = await db.$transaction([
+    db.post.create({ data: { ...data, authorId: me.id }, include: postInclude(me.id) }),
+    // Posting in a channel makes you a member of it.
+    db.membership.upsert({ where: { userId_channelId: { userId: me.id, channelId: data.channelId } }, create: { userId: me.id, channelId: data.channelId }, update: {} }),
+  ]);
   return Response.json(toPost(post), { status: 201 });
 });

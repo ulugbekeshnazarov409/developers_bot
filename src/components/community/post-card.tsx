@@ -115,7 +115,7 @@ function PostCardImpl({ post, onOpen, onTag }: { post: Post; onOpen: (id: string
       <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: gradientCss(post.channelId, 180) }} />
       <div className="flex items-center gap-3">
         <span className="rounded-full p-[2px]" style={{ background: gradientCss(post.channelId) }}>
-          <span className="block rounded-full bg-card p-[2px]"><Avatar name={author.name} id={author.id} className="size-9 text-[14px]" /></span>
+          <span className="block rounded-full bg-card p-[2px]"><Avatar name={author.name} id={author.id} src={author.photoUrl ?? undefined} className="size-9 text-[14px]" /></span>
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{author.name}</p>
@@ -166,7 +166,7 @@ function PostTileImpl({ post, onOpen }: { post: Post; onOpen: (id: string) => vo
       <div className="p-3">
         <h3 className="line-clamp-3 text-[14.5px] font-semibold leading-snug tracking-tight">{post.title}</h3>
         <div className="mt-2.5 flex items-center gap-2">
-          <Avatar name={post.author.name} id={post.author.id} className="size-5 text-[10px]" />
+          <Avatar name={post.author.name} id={post.author.id} src={post.author.photoUrl ?? undefined} className="size-5 text-[10px]" />
           <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">{post.author.name}</span>
           <button aria-label="Like" onClick={(e) => { e.stopPropagation(); haptic.impact("light"); toggleLike(post.id); }} className={cn("flex items-center gap-1 text-[12px] font-medium", post.liked ? "text-rose-500" : "text-muted-foreground")}>
             <Heart className={cn("size-3.5", post.liked && "fill-current")} /> <AnimatedNumber value={post.likes} />

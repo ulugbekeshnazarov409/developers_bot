@@ -12,6 +12,8 @@ export const useTelegram = () => useContext(TelegramContext);
 export function TelegramProvider({ children }: { children: React.ReactNode }) {
   const [ctx, setCtx] = useState<Ctx>({ inTelegram: false, verified: null });
   const theme = useApp((s) => s.theme);
+  const language = useApp((s) => s.profile.language);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
 
   // Boot: SDK handshake, viewport, language detection, server-side initData validation.
   useEffect(() => {

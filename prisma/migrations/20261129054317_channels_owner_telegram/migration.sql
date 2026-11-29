@@ -1,0 +1,12 @@
+-- AlterTable
+ALTER TABLE "Channel" ADD COLUMN     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN     "emoji" TEXT,
+ADD COLUMN     "ownerId" TEXT;
+
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "isPremium" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "notifyBot" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN     "photoUrl" TEXT;
+
+-- AddForeignKey
+ALTER TABLE "Channel" ADD CONSTRAINT "Channel_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -13,13 +13,14 @@ import { haptic } from "@/lib/haptics";
 import type { SearchResults } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
 import { ChannelIcon } from "./channel-icon";
+import { useCommunity } from "@/store/community-store";
 
 const RECENT = "devbot-recent-search";
 const readRecent = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) ?? "[]"); } catch { return []; } };
 
 /** Global search: debounced server query across posts, members and channels. */
-export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMember }: {
-  open: boolean; onClose: () => void; onOpenPost: (id: string) => void; onPickChannel: (id: string) => void; onPickMember: (name: string) => void;
+export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMember, onPickTag }: {
+  open: boolean; onClose: () => void; onOpenPost: (id: string) => void; onPickChannel: (id: string) => void; onPickMember: (name: string) => void; onPickTag: (tag: string) => void;
 }) {
   const { t } = useT();
   const chText = useChannelText();
@@ -28,6 +29,8 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
   const [loading, setLoading] = useState(false);
   const [recent, setRecent] = useState<string[]>(readRecent);
   const seq = useRef(0);
+  const posts = useCommunity((s) => s.posts);
+  const trending = (() => { const c = new Map<string, number>(); posts.forEach((p) => p.tags.forEach((x) => c.set(x, (c.get(x) ?? 0) + 1))); return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([x]) => x); })();
   useBackButton(open ? onClose : null);
 
   useEffect(() => {
@@ -74,6 +77,14 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
                   {recent.map((r) => <Cell key={r} icon={<Clock className="size-[18px]" />} title={r} onClick={() => setQ(r)} />)}
                 </Section>
               ) : <p className="px-1 text-[14px] text-muted-foreground">{t("search.hint")}</p>}
+              {trending.length > 0 && (
+                <div className="mt-4">
+                  <h3 className="px-1 pb-2 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{t("feed.trending")}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {trending.map((x) => <button key={x} onClick={() => pick(() => onPickTag(x))} className="rounded-full bg-primary/12 px-3 py-1.5 text-[14px] font-medium text-primary active:opacity-60">#{x}</button>)}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -92,7 +103,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
                   <Section title={t("search.members")}>
                     {data.members.map((m) => (
                       <button key={m.id} onClick={() => pick(() => onPickMember(m.name))} className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-secondary">
-                        <Avatar name={m.name} id={m.id} className="size-9" />
+                        <Avatar name={m.name} id={m.id} src={m.photoUrl ?? undefined} className="size-9" />
                         <span className="min-w-0 flex-1"><span className="block truncate text-[15.5px]">{m.name}</span><span className="block truncate text-[12.5px] text-muted-foreground">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""}</span></span>
                         <Users className="size-4 text-muted-foreground" />
                       </button>

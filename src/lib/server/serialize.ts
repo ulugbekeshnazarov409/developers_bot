@@ -2,7 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { Author, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
 import { isAdmin, type Viewer } from "./auth";
 
-export const authorSelect = { id: true, name: true, username: true, role: true } satisfies Prisma.UserSelect;
+export const authorSelect = { id: true, name: true, username: true, role: true, photoUrl: true } satisfies Prisma.UserSelect;
 
 export const postInclude = (viewerId: string) =>
   ({
@@ -26,6 +26,7 @@ export const toComment = (c: CommentRow): Comment => ({ id: c.id, postId: c.post
 export const toMe = (u: Viewer): Me => ({
   id: u.id, name: u.name, username: u.username, role: u.role, level: u.level, tone: u.tone, language: u.language,
   stack: u.stack, goals: u.goals, bio: u.bio, city: u.city, onboarded: u.onboarded, isAdmin: isAdmin(u),
+  photoUrl: u.photoUrl, notifyBot: u.notifyBot, isPremium: u.isPremium,
 });
 
 type MemberRow = Prisma.UserGetPayload<{ select: typeof authorSelect & { bio: true; city: true; stack: true; reputation: true; _count: { select: { posts: true } }; followers: { select: { followerId: true } } } }>;
@@ -36,7 +37,7 @@ export const memberSelect = (viewerId: string) =>
     followers: { where: { followerId: viewerId }, select: { followerId: true } },
   }) satisfies Prisma.UserSelect;
 export const toMember = (u: MemberRow): Member => ({
-  id: u.id, name: u.name, username: u.username, role: u.role, bio: u.bio, city: u.city, stack: u.stack,
+  id: u.id, name: u.name, username: u.username, role: u.role, photoUrl: u.photoUrl, bio: u.bio, city: u.city, stack: u.stack,
   reputation: u.reputation + u._count.posts * 10, following: u.followers.length > 0,
 });
 
@@ -52,4 +53,16 @@ export const notificationInclude = { actor: { select: authorSelect }, post: { se
 type NotificationRow = Prisma.NotificationGetPayload<{ include: typeof notificationInclude }>;
 export const toNotification = (n: NotificationRow): import("@/lib/types").AppNotification => ({
   id: n.id, type: n.type as import("@/lib/types").NotificationType, actor: n.actor, post: n.post, read: !!n.readAt, createdAt: n.createdAt.getTime(),
+});
+
+export const channelInclude = (viewerId: string) =>
+  ({
+    _count: { select: { memberships: true, posts: true } },
+    memberships: { where: { userId: viewerId }, select: { userId: true } },
+    owner: { select: { id: true, name: true } },
+  }) satisfies Prisma.ChannelInclude;
+type ChannelRow = Prisma.ChannelGetPayload<{ include: ReturnType<typeof channelInclude> }>;
+export const toChannel = (c: ChannelRow, viewerId: string): import("@/lib/types").Channel => ({
+  id: c.id, name: c.name, description: c.description, emoji: c.emoji, members: c._count.memberships, joined: c.memberships.length > 0,
+  owner: c.owner, mine: c.ownerId === viewerId, posts: c._count.posts,
 });

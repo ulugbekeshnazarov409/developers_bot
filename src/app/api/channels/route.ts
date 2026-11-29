@@ -1,23 +1,36 @@
+import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
-import { isAdmin, requireUser } from "@/lib/server/auth";
+import { requireUser } from "@/lib/server/auth";
 import { ensureBaseChannels } from "@/lib/server/base-data";
 import { body, HttpError, route } from "@/lib/server/http";
-import { channelSchema } from "@/lib/server/schemas";
+import { channelCreateSchema } from "@/lib/server/schemas";
+import { channelInclude, toChannel } from "@/lib/server/serialize";
 
-const include = (viewerId: string) => ({ _count: { select: { memberships: true } }, memberships: { where: { userId: viewerId }, select: { userId: true } } });
-const out = (c: { id: string; name: string; description: string; _count: { memberships: number }; memberships: unknown[] }) =>
-  ({ id: c.id, name: c.name, description: c.description, members: c._count.memberships, joined: c.memberships.length > 0 });
+const MAX_OWNED = 5;
 
 export const GET = route(async (req) => {
   const me = await requireUser(req);
   await ensureBaseChannels();
-  return (await db.channel.findMany({ orderBy: { sortOrder: "asc" }, include: include(me.id) })).map(out);
+  const q = new URL(req.url).searchParams.get("q")?.trim();
+  const rows = await db.channel.findMany({
+    where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : undefined,
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], include: channelInclude(me.id), take: 100,
+  });
+  return rows.map((c) => toChannel(c, me.id));
 });
 
-/** Admin only (ADMIN_TELEGRAM_IDS). */
+/** Any member can create a channel (max 5 each). The creator becomes its owner and joins it. */
 export const POST = route(async (req) => {
   const me = await requireUser(req);
-  if (!isAdmin(me)) throw new HttpError(403, "admin only");
-  const data = await body(req, channelSchema);
-  return Response.json(out(await db.channel.create({ data, include: include(me.id) })), { status: 201 });
+  const data = await body(req, channelCreateSchema);
+  if ((await db.channel.count({ where: { ownerId: me.id } })) >= MAX_OWNED) throw new HttpError(409, "channel limit reached");
+  if (await db.channel.findFirst({ where: { name: { equals: data.name, mode: "insensitive" } }, select: { id: true } })) throw new HttpError(409, "name taken");
+
+  const slug = data.name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 18) || "channel";
+  const id = `${slug}-${randomBytes(2).toString("hex")}`;
+  const channel = await db.channel.create({
+    data: { id, name: data.name, description: data.description, emoji: data.emoji || null, ownerId: me.id, sortOrder: 1000, memberships: { create: { userId: me.id } } },
+    include: channelInclude(me.id),
+  });
+  return Response.json(toChannel(channel, me.id), { status: 201 });
 });

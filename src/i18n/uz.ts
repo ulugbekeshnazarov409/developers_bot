@@ -1,18 +1,18 @@
 export const uz = {
-  "nav.feed": "Feed", "nav.channels": "Kanallar", "nav.members": "A'zolar", "nav.ai": "AI", "nav.profile": "Profil",
+  "nav.feed": "Feed", "nav.channels": "Kanallar", "nav.members": "A'zolar", "nav.profile": "Profil",
 
   "ob.start": "Boshlash", "ob.next": "Davom etish", "ob.finish": "Yakunlash", "ob.skip": "O'tkazish", "ob.back": "Orqaga",
-  "ob.welcome.title": "Senior muhandis kabi o'ylaydigan hamkor",
-  "ob.welcome.sub": "4 ta qisqa savol — bir daqiqadan kam. Bot sizning stack, daraja va uslubingizga moslashadi.",
-  "ob.welcome.f1.t": "Stack'ingizga mos kod", "ob.welcome.f1.s": "TypeScript, React, Expo va boshqalar",
-  "ob.welcome.f2.t": "Debug va review", "ob.welcome.f2.s": "Root-cause'ni topadi, kodni yaxshilaydi",
+  "ob.welcome.title": "Developerlar hamjamiyatiga xush kelibsiz",
+  "ob.welcome.sub": "3 ta qisqa savol — profilingizni tuzamiz va sizga mos kanallarni topamiz.",
+  "ob.welcome.f1.t": "Savol bering, javob oling", "ob.welcome.f1.s": "Tajribali developerlar yordam beradi",
+  "ob.welcome.f2.t": "O'z kanalingizni yarating", "ob.welcome.f2.s": "Mavzu bo'yicha jamoa to'plang",
   "ob.welcome.f3.t": "Xavfsiz", "ob.welcome.f3.s": "Telegram akkauntingiz orqali kirasiz",
   "ob.about.title": "O'zingiz haqingizda", "ob.about.sub": "Ismingiz va asosiy yo'nalishingiz.",
   "ob.name": "Ism", "ob.name.ph": "Masalan, Ulugbek", "ob.role": "Yo'nalish",
   "ob.stack.title": "Qaysi texnologiyalar?", "ob.stack.sub": "Bir nechtasini tanlang — javoblar shunga moslashadi.", "ob.selected": "Tanlandi:",
   "ob.level.title": "Daraja va maqsadlar", "ob.level.sub": "Bot sizga qanday yordam bersin?", "ob.goals": "Maqsadlar",
   "ob.tone.title": "Javob uslubi", "ob.tone.sub": "Buni keyinroq sozlamalardan o'zgartirasiz.", "ob.tone": "Uslub", "ob.lang": "Til",
-  "ob.setting": "Sozlanmoqda...", "ob.adapting": "DevBot sizga moslashmoqda.", "ob.ready": "Tayyor, {name}!", "ob.moving": "Workspace'ga o'tilmoqda.",
+  "ob.setting": "Sozlanmoqda...", "ob.adapting": "Profilingiz tayyorlanmoqda.", "ob.ready": "Tayyor, {name}!", "ob.moving": "Workspace'ga o'tilmoqda.",
   "ob.task1": "Profil saqlanmoqda", "ob.task2": "Stack kontekstini yuklash", "ob.task3": "Javob uslubi sozlanmoqda", "ob.task4": "Workspace tayyorlanmoqda",
 
   "role.web.l": "Web developer", "role.web.d": "React, Next.js, frontend va fullstack",
@@ -67,15 +67,15 @@ export const uz = {
   "prof.deleteTitle": "Akkaunt o'chirilsinmi?", "prof.deleteDesc": "Barcha postlar, izohlar va layklar o'chadi. Qaytarib bo'lmaydi.",
   "prof.edit": "Profilni tahrirlash", "prof.name": "Ism", "prof.city": "Shahar", "prof.bio": "O'zingiz haqingizda qisqacha", "prof.verified": "Telegram orqali tasdiqlangan",
 
-  "chat.title": "DevBot", "chat.online": "online", "chat.typing": "yozmoqda...", "chat.ph": "Xabar yozing...", "chat.menu": "Menyu",
-  "chat.hello": "Salom, {name}!", "chat.hint": "Savol bering yoki boshlash uchun tanlang.", "chat.stop": "To'xtatish", "chat.toBottom": "Pastga",
-  "menu.new": "Yangi suhbat", "menu.convs": "Suhbatlar", "menu.none": "Hali suhbat yo'q", "menu.delete": "O'chirish",
+  
+  
+  
   "md.copy": "Nusxalash", "md.copied": "Nusxalandi",
-  "sug1.t": "React re-render muammosi", "sug1.p": "Nega React komponentim har safar qayta render bo'lyapti? Qanday topaman?",
-  "sug2.t": "Prisma schema dizayni", "sug2.p": "Multi-tenant SaaS uchun Prisma schema loyihalab ber",
-  "sug3.t": "Expo bottom sheet", "sug3.p": "Expo'da native feel beradigan bottom sheet qanday qilaman?",
-  "sug4.t": "Code review", "sug4.p": "Mana shu useEffect kodini review qil va yaxshila",
-  "reply": "Salom, {name}! Savolingizni ko'rib chiqdim — profilingizga ko'ra **{stack}** kontekstida javob beraman.\n\n## Yondashuv\n\n1. Avval muammoning **root-cause**'ini aniqlaymiz\n2. Mavjud kodni qayta yozmasdan, minimal o'zgarish bilan hal qilamiz\n3. Natijani tekshiramiz\n\n```tsx\n// Barqaror referens uchun memoization\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> Bu demo javob. Haqiqiy LLM ulanganda, \"{q}\" bo'yicha aniq kod yoziladi.\n\nDavom ettiramizmi?",
+  
+  
+  
+  
+  
 
   "view.list": "Ro'yxat", "view.grid": "Panjara", "mem.top": "Top a'zolar", "ch.joinedBadge": "A'zo",
   "ed.write": "Yozish", "ed.markdown": "Markdown", "ed.preview": "Ko'rinish", "ed.placeholder": "Yozing... «/» — buyruqlar",
@@ -88,6 +88,15 @@ export const uz = {
   "notif.title": "Bildirishnomalar", "notif.empty": "Hozircha yangilik yo'q", "notif.like": "{name} postingizni yoqtirdi", "notif.comment": "{name} postingizga izoh yozdi", "notif.follow": "{name} sizni kuzata boshladi", "notif.solved": "{name} javobingizni yechim deb belgiladi", "notif.markRead": "Hammasini o'qilgan qilish",
   "search.title": "Qidiruv", "search.ph": "Post, a'zo yoki kanal", "search.posts": "Postlar", "search.members": "A'zolar", "search.channels": "Kanallar", "search.empty": "Hech narsa topilmadi", "search.recent": "Oxirgi qidiruvlar", "search.clear": "Tozalash", "search.hint": "Kamida 2 ta belgi yozing",
   "solution.badge": "Yechim", "solution.mark": "Yechim deb belgilash", "solution.unmark": "Belgini olib tashlash", "post.solved": "Hal qilindi", "feed.loadingMore": "Yuklanmoqda...", "feed.end": "Hammasi shu",
+  "nav.create": "Yaratish",
+  "chx.new": "Yangi kanal", "chx.name": "Kanal nomi", "chx.desc": "Tavsif (nima haqida?)", "chx.emoji": "Belgi", "chx.create": "Kanal yaratish", "chx.mine": "Mening kanallarim", "chx.discover": "Kashf qilish",
+  "chx.owner": "Egasi: {name}", "chx.leave": "Chiqish", "chx.viewPosts": "Postlarni ko'rish", "chx.edit": "Kanalni tahrirlash", "chx.delete": "Kanalni o'chirish", "chx.deleteTitle": "Kanal o'chirilsinmi?", "chx.deleteDesc": "Faqat postlari yo'q kanalni o'chirish mumkin.",
+  "chx.hint": "Qiziqishingiz bo'yicha kanal yarating — boshqalar qidirib qo'shiladi va unga post yozadi.", "chx.search": "Kanal qidirish", "chx.share": "Kanalni ulashish", "chx.empty": "Kanal topilmadi", "chx.limit": "Siz 5 tadan ko'p kanal yarata olmaysiz", "chx.taken": "Bunday nomli kanal bor",
+  "chx.posts": "{n} post", "chx.official": "Rasmiy",
+  "prof.account": "Akkaunt", "prof.username": "Foydalanuvchi nomi", "prof.activity": "Faollik", "prof.preferences": "Sozlamalar", "prof.telegram": "Telegram", "prof.about": "Bio", "prof.notSet": "Kiritilmagan", "prof.myChannels": "Mening kanallarim",
+  "prof.openBot": "Botni ochish", "prof.invite": "Do'stlarni taklif qilish", "prof.homescreen": "Bosh ekranga qo'shish", "prof.notifyBot": "Bot orqali xabar", "prof.notifyBotHint": "Layk, izoh va yangiliklar Telegram'ga keladi", "prof.premium": "Telegram Premium",
+  "prof.followers": "Kuzatuvchilar", "prof.following": "Kuzatilmoqda", "prof.joined": "Qo'shilgan kanallar",
+  "feed.options": "Ko'rinish va saralash", "feed.tag": "Teg", "common.ok": "OK", "common.close": "Yopish", "common.done": "Tayyor", "bot.open": "Ochish",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

@@ -9,6 +9,10 @@ AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailw
 - Server-side `initData` HMAC validation: `POST /api/telegram/validate`
 - Desktop browser renders a phone-sized preview
 
+## Channels & Telegram integration
+- Anyone can create a channel (name, description, emoji; max 5 each) from **Channels → +**. Others find it via search, join, and pick it when posting (posting auto-joins). Owners/admins edit or delete it; deep link `?startapp=channel_<id>`.
+- Telegram: avatar from `photo_url`, native `showPopup` confirmations, Settings button → Profile, closing confirmation while composing, post drafts in `CloudStorage`, `requestWriteAccess` + bot push messages for likes/comments/follows/solutions (`sendMessage`), invite/share via `openTelegramLink`, Add to Home Screen, `initData` HMAC validation on every API call.
+
 ## Themes, i18n, motion
 - **Theme:** Auto (follows Telegram / OS), Light, Dark — switchable in Profile with a cross-fade (View Transitions API).
 - **i18n:** O'zbekcha / English / Русский (`src/i18n`), detected from Telegram `language_code`, switchable at onboarding and in Profile; type-checked dictionaries.

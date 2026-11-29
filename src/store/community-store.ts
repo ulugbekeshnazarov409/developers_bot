@@ -30,8 +30,11 @@ type State = {
   markAllRead: () => void;
   solve: (postId: string, commentId: string | null) => void;
   load: () => Promise<void>;
-  updateMe: (patch: Partial<Pick<Me, "name" | "bio" | "city" | "stack" | "role">>) => Promise<void>;
+  updateMe: (patch: Partial<Pick<Me, "name" | "bio" | "city" | "stack" | "role" | "notifyBot">>) => Promise<void>;
   deleteAccount: () => Promise<void>;
+  createChannel: (input: { name: string; description: string; emoji?: string }) => Promise<Channel>;
+  updateChannel: (id: string, input: { name?: string; description?: string; emoji?: string }) => Promise<void>;
+  deleteChannel: (id: string) => Promise<void>;
   addPost: (input: PostInput) => Promise<Post>;
   editPost: (id: string, input: Partial<PostInput>) => Promise<void>;
   removePost: (id: string) => Promise<void>;
@@ -126,9 +129,23 @@ export const useCommunity = create<State>()((set, get) => {
     },
     deleteAccount: async () => { await api("/me", { method: "DELETE" }); },
 
+    createChannel: async (input) => {
+      const c = await api<Channel>("/channels", { method: "POST", json: input });
+      set((s) => ({ channels: [...s.channels, c] }));
+      return c;
+    },
+    updateChannel: async (id, input) => {
+      const c = await api<Channel>(`/channels/${id}`, { method: "PATCH", json: input });
+      set((s) => ({ channels: s.channels.map((x) => (x.id === id ? c : x)) }));
+    },
+    deleteChannel: async (id) => {
+      await api(`/channels/${id}`, { method: "DELETE" });
+      set((s) => ({ channels: s.channels.filter((x) => x.id !== id) }));
+    },
+
     addPost: async (input) => {
       const post = await api<Post>("/posts", { method: "POST", json: input });
-      set((s) => ({ posts: [post, ...s.posts] }));
+      set((s) => ({ posts: [post, ...s.posts], channels: s.channels.map((c) => (c.id === post.channelId && !c.joined ? { ...c, joined: true, members: c.members + 1 } : c)) }));
       return post;
     },
     editPost: async (id, input) => {

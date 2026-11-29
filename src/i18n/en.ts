@@ -1,20 +1,20 @@
 import type { Dict } from "./uz";
 
 export const en: Dict = {
-  "nav.feed": "Feed", "nav.channels": "Channels", "nav.members": "Members", "nav.ai": "AI", "nav.profile": "Profile",
+  "nav.feed": "Feed", "nav.channels": "Channels", "nav.members": "Members", "nav.profile": "Profile",
 
   "ob.start": "Get started", "ob.next": "Continue", "ob.finish": "Finish", "ob.skip": "Skip", "ob.back": "Back",
-  "ob.welcome.title": "A partner that thinks like a senior engineer",
-  "ob.welcome.sub": "4 quick questions — under a minute. The bot adapts to your stack, level and style.",
-  "ob.welcome.f1.t": "Code that fits your stack", "ob.welcome.f1.s": "TypeScript, React, Expo and more",
-  "ob.welcome.f2.t": "Debug & review", "ob.welcome.f2.s": "Finds the root cause and improves your code",
+  "ob.welcome.title": "Welcome to the developer community",
+  "ob.welcome.sub": "3 quick questions — we'll set up your profile and find channels for you.",
+  "ob.welcome.f1.t": "Ask, get answers", "ob.welcome.f1.s": "Experienced developers help out",
+  "ob.welcome.f2.t": "Create your own channel", "ob.welcome.f2.s": "Gather a team around a topic",
   "ob.welcome.f3.t": "Secure", "ob.welcome.f3.s": "Sign in with your Telegram account",
   "ob.about.title": "About you", "ob.about.sub": "Your name and main focus.",
   "ob.name": "Name", "ob.name.ph": "e.g. Alex", "ob.role": "Focus",
   "ob.stack.title": "Which technologies?", "ob.stack.sub": "Pick a few — answers will adapt to them.", "ob.selected": "Selected:",
   "ob.level.title": "Level & goals", "ob.level.sub": "How should the bot help you?", "ob.goals": "Goals",
   "ob.tone.title": "Answer style", "ob.tone.sub": "You can change this later in settings.", "ob.tone": "Style", "ob.lang": "Language",
-  "ob.setting": "Setting up...", "ob.adapting": "DevBot is adapting to you.", "ob.ready": "All set, {name}!", "ob.moving": "Opening your workspace.",
+  "ob.setting": "Setting up...", "ob.adapting": "Preparing your profile.", "ob.ready": "All set, {name}!", "ob.moving": "Opening your workspace.",
   "ob.task1": "Saving profile", "ob.task2": "Loading stack context", "ob.task3": "Tuning answer style", "ob.task4": "Preparing workspace",
 
   "role.web.l": "Web developer", "role.web.d": "React, Next.js, frontend & fullstack",
@@ -69,15 +69,15 @@ export const en: Dict = {
   "prof.deleteTitle": "Delete your account?", "prof.deleteDesc": "All posts, comments and likes will be removed. This can't be undone.",
   "prof.edit": "Edit profile", "prof.name": "Name", "prof.city": "City", "prof.bio": "A few words about you", "prof.verified": "Verified via Telegram",
 
-  "chat.title": "DevBot", "chat.online": "online", "chat.typing": "typing...", "chat.ph": "Message...", "chat.menu": "Menu",
-  "chat.hello": "Hi, {name}!", "chat.hint": "Ask something or pick a starter.", "chat.stop": "Stop", "chat.toBottom": "Jump to latest",
-  "menu.new": "New chat", "menu.convs": "Chats", "menu.none": "No chats yet", "menu.delete": "Delete",
+  
+  
+  
   "md.copy": "Copy", "md.copied": "Copied",
-  "sug1.t": "React re-render issue", "sug1.p": "Why does my React component re-render every time? How do I find out?",
-  "sug2.t": "Prisma schema design", "sug2.p": "Design a Prisma schema for a multi-tenant SaaS",
-  "sug3.t": "Expo bottom sheet", "sug3.p": "How do I build a native-feeling bottom sheet in Expo?",
-  "sug4.t": "Code review", "sug4.p": "Review this useEffect code and improve it",
-  "reply": "Hi, {name}! I looked into your question — answering in the context of **{stack}** based on your profile.\n\n## Approach\n\n1. First we find the **root cause**\n2. Fix it with a minimal change instead of rewriting existing code\n3. Verify the result\n\n```tsx\n// Memoization for stable references\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> This is a demo reply. Once a real LLM is connected, \"{q}\" will get a concrete answer.\n\nShall we continue?",
+  
+  
+  
+  
+  
 
   "view.list": "List", "view.grid": "Grid", "mem.top": "Top members", "ch.joinedBadge": "Joined",
   "ed.write": "Write", "ed.markdown": "Markdown", "ed.preview": "Preview", "ed.placeholder": "Write... «/» for commands",
@@ -90,5 +90,14 @@ export const en: Dict = {
   "notif.title": "Notifications", "notif.empty": "Nothing new yet", "notif.like": "{name} liked your post", "notif.comment": "{name} commented on your post", "notif.follow": "{name} started following you", "notif.solved": "{name} marked your answer as the solution", "notif.markRead": "Mark all as read",
   "search.title": "Search", "search.ph": "Post, member or channel", "search.posts": "Posts", "search.members": "Members", "search.channels": "Channels", "search.empty": "Nothing found", "search.recent": "Recent searches", "search.clear": "Clear", "search.hint": "Type at least 2 characters",
   "solution.badge": "Solution", "solution.mark": "Mark as solution", "solution.unmark": "Unmark solution", "post.solved": "Solved", "feed.loadingMore": "Loading...", "feed.end": "You're all caught up",
+  "nav.create": "Create",
+  "chx.new": "New channel", "chx.name": "Channel name", "chx.desc": "Description (what is it about?)", "chx.emoji": "Icon", "chx.create": "Create channel", "chx.mine": "My channels", "chx.discover": "Discover",
+  "chx.owner": "Owner: {name}", "chx.leave": "Leave", "chx.viewPosts": "View posts", "chx.edit": "Edit channel", "chx.delete": "Delete channel", "chx.deleteTitle": "Delete this channel?", "chx.deleteDesc": "Only channels without posts can be deleted.",
+  "chx.hint": "Create a channel for your interest — others find it by search, join and post in it.", "chx.search": "Search channels", "chx.share": "Share channel", "chx.empty": "No channels found", "chx.limit": "You can create up to 5 channels", "chx.taken": "A channel with this name exists",
+  "chx.posts": "{n} posts", "chx.official": "Official",
+  "prof.account": "Account", "prof.username": "Username", "prof.activity": "Activity", "prof.preferences": "Preferences", "prof.telegram": "Telegram", "prof.about": "Bio", "prof.notSet": "Not set", "prof.myChannels": "My channels",
+  "prof.openBot": "Open bot", "prof.invite": "Invite friends", "prof.homescreen": "Add to Home Screen", "prof.notifyBot": "Bot messages", "prof.notifyBotHint": "Likes, comments and news arrive in Telegram", "prof.premium": "Telegram Premium",
+  "prof.followers": "Followers", "prof.following": "Following", "prof.joined": "Joined channels",
+  "feed.options": "View & sort", "feed.tag": "Tag", "common.ok": "OK", "common.close": "Close", "common.done": "Done", "bot.open": "Open",
   "err.network": "Network error", "err.telegram": "Open inside Telegram", "err.load": "Couldn't load", "err.retry": "Try again",
 };

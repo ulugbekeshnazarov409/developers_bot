@@ -6,11 +6,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Markdown } from "@/components/chat/markdown";
+import { Markdown } from "@/components/markdown/markdown";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { ApiError } from "@/lib/api";
 import { DropdownMenu, type MenuEntry } from "@/components/ui/menu";
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { useConfirm } from "@/components/confirm-provider";
 import { Textarea } from "@/components/ui/textarea";
 import { tNow, useChannelText, useT } from "@/i18n";
 import { postLink, sharePost } from "@/lib/share";
@@ -37,7 +37,7 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
 
   return (
     <div className="flex gap-3">
-      <Avatar name={c.author.name} id={c.author.id} className="size-8 text-[13px]" />
+      <Avatar name={c.author.name} id={c.author.id} src={c.author.photoUrl ?? undefined} className="size-8 text-[13px]" />
       <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md bg-card px-3.5 py-2.5 ${solution ? "ring-2 ring-emerald-500/60" : ""}`}>
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13.5px] font-semibold">{c.author.name} <span className="font-normal text-muted-foreground">· {timeAgo(c.createdAt)}</span>
           {solution && <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11.5px] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("solution.badge")}</span>}
@@ -78,7 +78,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const confirm = useConfirm();
   useBackButton(postId && !editing ? onClose : null);
   useEffect(() => { if (postId) loadComments(postId); }, [postId, loadComments]);
 
@@ -93,9 +93,10 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
       .finally(() => setSending(false));
   };
 
-  const del = () => {
+  const askDelete = async () => {
     if (!post) return;
-    removePost(post.id).then(() => { haptic.notify("warning"); onClose(); }).catch(err);
+    const ok = await confirm({ title: t("post.delete.title"), description: t("post.delete.desc"), confirmLabel: t("common.delete") });
+    if (ok) removePost(post.id).then(() => { haptic.notify("warning"); onClose(); }).catch(err);
   };
 
   return (
@@ -104,7 +105,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
         {post && (
           <div className="selectable space-y-4 px-4 pb-4 pt-2">
             <div className="flex items-center gap-3">
-              <Avatar name={post.author.name} id={post.author.id} className="size-11" />
+              <Avatar name={post.author.name} id={post.author.id} src={post.author.photoUrl ?? undefined} className="size-11" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[16px] font-semibold leading-tight">{post.author.name}</p>
                 <p className="truncate text-[13px] text-muted-foreground">{channel ? chText.name(channel.id, channel.name) : ""} · {timeAgo(post.createdAt)}</p>
@@ -117,7 +118,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
                   { label: post.saved ? t("post.unsave") : t("post.save"), icon: <Bookmark className="size-4" />, onSelect: () => toggleSave(post.id) },
                   ...(mine || isAdmin ? ([{ type: "separator" }] as MenuEntry[]) : []),
                   ...(mine ? ([{ label: t("post.edit"), icon: <Pencil className="size-4" />, onSelect: () => setEditing(true) }] as MenuEntry[]) : []),
-                  ...(mine || isAdmin ? ([{ label: t("post.delete"), icon: <Trash2 className="size-4" />, destructive: true, onSelect: () => setConfirmDelete(true) }] as MenuEntry[]) : []),
+                  ...(mine || isAdmin ? ([{ label: t("post.delete"), icon: <Trash2 className="size-4" />, destructive: true, onSelect: () => askDelete() }] as MenuEntry[]) : []),
                 ]}
               />
             </div>
@@ -143,7 +144,6 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
           </div>
         )}
       </DrawerContent>
-      <ConfirmDialog open={confirmDelete} onOpenChange={setConfirmDelete} title={t("post.delete.title")} description={t("post.delete.desc")} confirmLabel={t("common.delete")} onConfirm={del} />
       {post && mine && <ComposerSheet key={post.id} open={editing} editing={post} onClose={() => setEditing(false)} />}
     </Drawer>
   );

@@ -54,7 +54,7 @@ export function NotificationsSheet({ open, onClose, onOpenPost }: { open: boolea
                   className="card-surface flex w-full items-center gap-3 rounded-2xl p-3 text-left active:scale-[0.99]"
                 >
                   <span className="relative shrink-0">
-                    <Avatar name={n.actor.name} id={n.actor.id} className="size-11" />
+                    <Avatar name={n.actor.name} id={n.actor.id} src={n.actor.photoUrl ?? undefined} className="size-11" />
                     <span className={`absolute -bottom-1 -right-1 grid size-[22px] place-items-center rounded-full text-white ring-2 ring-card ${m.tone}`}>{m.icon}</span>
                   </span>
                   <span className="min-w-0 flex-1">

@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const MAX_AGE_SECONDS = 60 * 60 * 24;
 
-export type TgInitUser = { id: number; first_name: string; last_name?: string; username?: string; language_code?: string };
+export type TgInitUser = { id: number; first_name: string; last_name?: string; username?: string; language_code?: string; photo_url?: string; is_premium?: boolean };
 
 /** Validates Telegram WebApp initData (HMAC-SHA256). Returns the user or null. */
 export function validateInitData(initData: string, botToken: string): TgInitUser | null {
