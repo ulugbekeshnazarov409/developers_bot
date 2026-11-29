@@ -26,7 +26,7 @@ function Tab({ item, floating }: { item: NavItem; floating: boolean }) {
   const active = useIsActive(item);
   const Icon = active ? item.activeIcon : item.icon;
   return (
-    <Link href={item.href} prefetch aria-current={active ? "page" : undefined} onPointerDown={() => { if (!active) { markPending(item.href); haptic.selection(); } }} className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
+    <Link href={item.href} prefetch aria-current={active ? "page" : undefined} onClick={() => { if (!active) { markPending(item.href); haptic.selection(); } }} className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
       <span className={cn(innerCls, active ? (floating ? "text-primary" : "text-foreground") : "text-subtle group-hover:bg-secondary group-hover:text-foreground group-active:scale-95")}>
         {active && <motion.span layoutId="bottom-pill" className={cn("absolute inset-0 rounded-[inherit]", floating ? "bg-primary/14 ring-1 ring-primary/20" : "border border-border bg-secondary")} transition={{ type: "spring", stiffness: 520, damping: 40 }} />}
         <span className="relative">

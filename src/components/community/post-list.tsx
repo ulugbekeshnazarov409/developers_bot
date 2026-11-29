@@ -16,7 +16,7 @@ export function PostSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div aria-hidden>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="hairline-b space-y-2.5 px-4 py-4">
+        <div key={i} className="post-row hairline-b space-y-2.5 px-4 py-4">
           <div className="flex items-center gap-2"><Skeleton className="size-6 rounded-full" /><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-16" /></div>
           <Skeleton className="h-4 w-4/5" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" />
         </div>

@@ -13,6 +13,7 @@ import type { Post } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import { postLink, sharePost } from "@/lib/share";
+import { gradientCss } from "@/lib/channel-theme";
 import { useCommunity } from "@/store/community-store";
 
 /** Icon + count action (like / comment / bookmark / share) used by rows and the post sheet. */
@@ -95,16 +96,16 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
         role="link" tabIndex={0} aria-label={post.title}
         onClick={() => { haptic.impact("light"); onOpen(post.id); }}
         onKeyDown={(e) => { if (e.key === "Enter") onOpen(post.id); }}
-        className="group hairline-b cursor-pointer px-4 py-4 outline-none transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/70"
+        className="post-row group hairline-b cursor-pointer px-4 py-4 outline-none transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/70"
       >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex items-center gap-x-2">
           <button type="button" className="avatar-slot rounded-full outline-none" onClick={(e) => { e.stopPropagation(); onAuthor?.(a.id); }} aria-label={a.name}>
             <Avatar name={a.name} id={a.id} src={a.photoUrl ?? undefined} className="size-6" />
           </button>
-          <span className="min-w-0 max-w-[10rem] truncate text-[length:calc(0.8125rem*var(--fs-scale))] font-medium">{a.name}</span>
-          {LEVEL_KEY[a.level] && <Badge variant="outline" className="meta">{t(LEVEL_KEY[a.level])}</Badge>}
+          <span className="min-w-0 max-w-[9rem] shrink truncate text-[length:calc(0.8125rem*var(--fs-scale))] font-medium">{a.name}</span>
+          {LEVEL_KEY[a.level] && <Badge variant="outline" className="meta max-[420px]:hidden">{t(LEVEL_KEY[a.level])}</Badge>}
           <span className="meta t-meta truncate"><span className="hidden sm:inline">{a.role ? `${a.role} · ` : ""}</span>{timeAgo(post.createdAt)}</span>
-          {channel && <span className="meta t-meta ml-auto shrink-0">#{chText.name(channel.id, channel.name).toLowerCase()}</span>}
+          {channel && <span className="chan-pill meta t-meta ml-auto min-w-0 max-w-[45%] shrink-0 truncate" style={{ "--g": gradientCss(channel.id) } as React.CSSProperties}><i aria-hidden />#{chText.name(channel.id, channel.name).toLowerCase()}</span>}
         </div>
 
         <h3 className="t-title mt-2">
@@ -115,7 +116,7 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
         {code && <CodePreview lang={code[1]} code={code[2]} />}
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {post.kind !== "discussion" && <Badge>{t(`kind.${post.kind}` as Key)}</Badge>}
+          {post.kind !== "discussion" && <Badge data-kind={post.kind}>{t(`kind.${post.kind}` as Key)}</Badge>}
           {post.tags.map((tag) => (
             <button key={tag} type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); onTag?.(tag); }} className="font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-subtle outline-none transition-colors hover:text-foreground focus-visible:text-foreground">#{tag}</button>
           ))}

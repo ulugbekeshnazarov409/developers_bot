@@ -26,11 +26,11 @@ function TabsBar({ items, value, onChange, className, layoutId = "tabs-pill" }: 
 function UnderlineTabs({ items, value, onChange, className, layoutId = "u-tabs" }: { items: Item[]; value: string; onChange: (v: string) => void; className?: string; layoutId?: string }) {
   return (
     <T.Root value={value} onValueChange={(v) => { haptic.selection(); onChange(String(v)); }}>
-      <T.List className={cn("hairline-b relative flex gap-1 overflow-x-auto px-3 [scrollbar-width:none]", className)}>
+      <T.List data-utabs className={cn("hairline-b relative flex gap-1 overflow-x-auto px-3 [scrollbar-width:none]", className)}>
         {items.map((it) => (
           <T.Tab key={it.id} value={it.id} aria-label={it.aria} className="relative shrink-0 whitespace-nowrap px-2.5 py-2.5 text-[length:calc(0.84375rem*var(--fs-scale))] font-medium text-text-2 outline-none transition-colors hover:text-foreground focus-visible:text-foreground data-[active]:text-foreground">
             <span className="flex items-center gap-1.5">{it.label}{it.count != null && <span className="text-[length:calc(0.6875rem*var(--fs-scale))] tabular-nums text-subtle">{it.count}</span>}</span>
-            {value === it.id && <motion.span layoutId={layoutId} className="absolute inset-x-1.5 -bottom-px h-0.5 rounded-full bg-foreground" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+            {value === it.id && <motion.span data-ul layoutId={layoutId} className="absolute inset-x-1.5 -bottom-px h-0.5 rounded-full bg-foreground" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
           </T.Tab>
         ))}
       </T.List>

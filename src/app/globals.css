@@ -144,6 +144,27 @@
 [data-style="expressive"] .chan-tile { background: var(--g); border-color: transparent; color: #fff; border-radius: 0.8rem; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .5); }
 .brand-mark { background: var(--primary); color: var(--primary-foreground); }
 
+
+/* ── Expressive: feed as soft cards, pill filters, tinted kinds, channel pills ── */
+[data-style="expressive"] .post-row {
+  margin: 0.5rem 0.75rem; border: 0; border-radius: calc(var(--radius) * 1.9); background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 10px 26px -16px rgb(0 0 0 / 0.25);
+  padding: 1rem 1rem 0.75rem;
+}
+[data-style="expressive"].dark .post-row { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.04), 0 14px 28px -18px rgb(0 0 0 / 0.8); }
+[data-style="expressive"] .post-row:hover { background: color-mix(in oklab, var(--primary) 4%, var(--surface)); }
+[data-style="expressive"] .post-row:active { transform: scale(0.992); transition: transform 0.12s; }
+[data-style="expressive"] .chan-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.55rem 0.2rem 0.4rem; border-radius: 9999px; background: color-mix(in oklab, var(--foreground) 6%, transparent); color: var(--text-2); }
+[data-style="expressive"] .chan-pill > i { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--g); }
+[data-style="expressive"] [data-slot="badge"][data-kind] { border-color: transparent; border-radius: 9999px; padding: 0.25rem 0.6rem; }
+[data-style="expressive"] [data-kind="question"] { background: color-mix(in oklab, #f59e0b 16%, transparent); color: color-mix(in oklab, #f59e0b 75%, var(--foreground)); }
+[data-style="expressive"] [data-kind="article"] { background: color-mix(in oklab, #8b5cf6 16%, transparent); color: color-mix(in oklab, #8b5cf6 70%, var(--foreground)); }
+[data-style="expressive"] [data-kind="discussion"] { background: color-mix(in oklab, #3b82f6 16%, transparent); color: color-mix(in oklab, #3b82f6 70%, var(--foreground)); }
+/* page tabs become pills; the shared-layout underline turns into the sliding pill */
+[data-style="expressive"] [data-utabs] { border: 0; gap: 0.375rem; padding: 0.5rem 0.75rem 0.875rem; }
+[data-style="expressive"] [data-utabs] > [role="tab"] { isolation: isolate; border-radius: 9999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+[data-style="expressive"] [data-utabs] > [role="tab"][data-active] { color: var(--primary-foreground); background: transparent; }
+[data-style="expressive"] [data-ul] { inset: 0 !important; bottom: 0 !important; height: auto !important; z-index: -1; border-radius: 9999px !important; background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 62%, #d946ef)) !important; box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--primary) 60%, transparent); }
 /* code block theme override (Appearance → Code) */
 [data-code-theme="dark"] { --code-bg: #0c0c0e; --code-fg: #e4e4e7; --code-border: #27272a; --tok-comment: #8a8a94; --tok-keyword: #c4b5fd; --tok-string: #86efac; --tok-number: #fdba74; --tok-title: #93c5fd; --tok-type: #fcd34d; --tok-attr: #67e8f9; --tok-del: #fca5a5; }
 [data-code-theme="light"] { --code-bg: #f4f4f5; --code-fg: #18181b; --code-border: #e4e4e7; --tok-comment: #6b6b75; --tok-keyword: #7c3aed; --tok-string: #15803d; --tok-number: #c2410c; --tok-title: #1d4ed8; --tok-type: #a16207; --tok-attr: #0e7490; --tok-del: #dc2626; }
