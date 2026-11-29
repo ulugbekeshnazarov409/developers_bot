@@ -7,12 +7,12 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import { AppBar, BarButton } from "@/components/app-bar";
-import { Avatar } from "@/components/ui/avatar";
-import { Cell, Section } from "@/components/ui/cell";
-import { DropdownMenu } from "@/components/ui/menu";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Avatar } from "@/components/kit/avatar";
+import { Cell, Section } from "@/components/kit/cell";
+import { DropdownMenu } from "@/components/kit/menu";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Select } from "@/components/kit/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { MainAction } from "@/components/main-action";

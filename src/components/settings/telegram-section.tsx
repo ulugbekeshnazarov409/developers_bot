@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Crosshair, Phone, Trash2 } from "@/components/icons";
-import { Cell, Section } from "@/components/ui/cell";
+import { Cell, Section } from "@/components/kit/cell";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/confirm-provider";

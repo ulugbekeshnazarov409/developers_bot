@@ -1,40 +1,81 @@
-"use client";
-import { Tabs as T } from "@base-ui/react/tabs";
-import { motion } from "motion/react";
-import { cn } from "@/lib/utils";
-import { haptic } from "@/lib/haptics";
+"use client"
 
-type Item = { id: string; label: React.ReactNode; aria?: string; count?: number };
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/lib/utils"
 
-/** Segmented control (spring-animated pill) built on Base UI Tabs. */
-function TabsBar({ items, value, onChange, className, layoutId = "tabs-pill" }: { items: Item[]; value: string; onChange: (v: string) => void; className?: string; layoutId?: string }) {
+function Tabs({
+  className,
+  orientation = "horizontal",
+  ...props
+}: TabsPrimitive.Root.Props) {
   return (
-    <T.Root value={value} onValueChange={(v) => { haptic.selection(); onChange(String(v)); }}>
-      <T.List className={cn("relative grid rounded-md border border-border bg-secondary p-0.5", className)} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-        {items.map((it) => (
-          <T.Tab key={it.id} value={it.id} aria-label={it.aria} className="relative z-10 rounded-[calc(var(--radius)*0.75)] px-3 py-1.5 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-text-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring data-[active]:text-foreground">
-            {value === it.id && <motion.span layoutId={layoutId} className="absolute inset-0 -z-10 rounded-[calc(var(--radius)*0.75)] border border-border bg-surface shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
-            <span className="relative grid place-items-center">{it.label}</span>
-          </T.Tab>
-        ))}
-      </T.List>
-    </T.Root>
-  );
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      data-orientation={orientation}
+      className={cn(
+        "cn-tabs group/tabs flex data-horizontal:flex-col",
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
-/** Page-level tabs: text labels with an animated underline, horizontally scrollable. */
-function UnderlineTabs({ items, value, onChange, className, layoutId = "u-tabs" }: { items: Item[]; value: string; onChange: (v: string) => void; className?: string; layoutId?: string }) {
+const tabsListVariants = cva(
+  "cn-tabs-list group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
+  {
+    variants: {
+      variant: {
+        default: "cn-tabs-list-variant-default bg-muted",
+        line: "cn-tabs-list-variant-line gap-1 bg-transparent",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+function TabsList({
+  className,
+  variant = "default",
+  ...props
+}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   return (
-    <T.Root value={value} onValueChange={(v) => { haptic.selection(); onChange(String(v)); }}>
-      <T.List data-utabs className={cn("hairline-b relative flex gap-1 overflow-x-auto px-3 [scrollbar-width:none]", className)}>
-        {items.map((it) => (
-          <T.Tab key={it.id} value={it.id} aria-label={it.aria} className="relative shrink-0 whitespace-nowrap px-2.5 py-2.5 text-[length:calc(0.84375rem*var(--fs-scale))] font-medium text-text-2 outline-none transition-colors hover:text-foreground focus-visible:text-foreground data-[active]:text-foreground">
-            <span className="flex items-center gap-1.5">{it.label}{it.count != null && <span className="text-[length:calc(0.6875rem*var(--fs-scale))] tabular-nums text-subtle">{it.count}</span>}</span>
-            {value === it.id && <motion.span data-ul layoutId={layoutId} className="absolute inset-x-1.5 -bottom-px h-0.5 rounded-full bg-foreground" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
-          </T.Tab>
-        ))}
-      </T.List>
-    </T.Root>
-  );
+    <TabsPrimitive.List
+      data-slot="tabs-list"
+      data-variant={variant}
+      className={cn(tabsListVariants({ variant }), className)}
+      {...props}
+    />
+  )
 }
-export { TabsBar, UnderlineTabs };
+
+function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
+  return (
+    <TabsPrimitive.Tab
+      data-slot="tabs-trigger"
+      className={cn(
+        "cn-tabs-trigger relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
+        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
+  return (
+    <TabsPrimitive.Panel
+      data-slot="tabs-content"
+      className={cn("cn-tabs-content flex-1 outline-none", className)}
+      {...props}
+    />
+  )
+}
+
+export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

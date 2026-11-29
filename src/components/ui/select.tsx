@@ -1,41 +1,194 @@
-"use client";
-import { useState } from "react";
-import { Select as S } from "@base-ui/react/select";
-import { Check, ChevronsUpDown } from "@/components/icons";
-import { cn } from "@/lib/utils";
-import { haptic } from "@/lib/haptics";
-import { itemBase, popupSurface } from "./motion-popup";
+"use client"
 
-export type SelectItem = { value: string; label: string; icon?: React.ReactNode };
+import * as React from "react"
+import { Select as SelectPrimitive } from "@base-ui/react/select"
+import { cn } from "@/lib/utils"
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "@/components/icons"
 
-/** Single-select dropdown (Base UI Select) with an animated popup. */
-export function Select({ items, value, onValueChange, placeholder, className, "aria-label": ariaLabel }: {
-  items: SelectItem[]; value: string; onValueChange: (v: string) => void; placeholder?: string; className?: string; "aria-label"?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const current = items.find((i) => i.value === value);
+
+const Select = SelectPrimitive.Root
+
+function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
-    <S.Root value={value} onValueChange={(v) => { if (v != null) { haptic.selection(); onValueChange(String(v)); } }} open={open} onOpenChange={setOpen} items={items.map((i) => ({ value: i.value, label: i.label }))}>
-      <S.Trigger aria-label={ariaLabel} className={cn("flex h-12 w-full items-center gap-2.5 rounded-xl bg-card px-4 text-left text-[length:calc(1.0rem*var(--fs-scale))] outline-none ring-1 ring-border transition-shadow focus-visible:ring-2 focus-visible:ring-primary data-[popup-open]:ring-2 data-[popup-open]:ring-primary", className)}>
-        {current?.icon}
-        <S.Value className="flex-1 truncate">{current?.label ?? <span className="text-muted-foreground">{placeholder}</span>}</S.Value>
-        <S.Icon><ChevronsUpDown className="size-4 text-muted-foreground" /></S.Icon>
-      </S.Trigger>
-      <S.Portal>
-        <S.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-50 outline-none">
-          <S.Popup className={cn(popupSurface, "max-h-72 w-[var(--anchor-width)] origin-[var(--transform-origin)] overflow-y-auto transition-[transform,opacity] duration-150 ease-out data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-90 data-[starting-style]:opacity-0")}>
-            <S.List>
-              {items.map((it) => (
-                <S.Item key={it.value} value={it.value} className={itemBase}>
-                  {it.icon && <span className="text-muted-foreground">{it.icon}</span>}
-                  <S.ItemText className="flex-1">{it.label}</S.ItemText>
-                  <S.ItemIndicator><Check className="size-4 text-primary" /></S.ItemIndicator>
-                </S.Item>
-              ))}
-            </S.List>
-          </S.Popup>
-        </S.Positioner>
-      </S.Portal>
-    </S.Root>
-  );
+    <SelectPrimitive.Group
+      data-slot="select-group"
+      className={cn("cn-select-group", className)}
+      {...props}
+    />
+  )
+}
+
+function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+  return (
+    <SelectPrimitive.Value
+      data-slot="select-value"
+      className={cn("cn-select-value", className)}
+      {...props}
+    />
+  )
+}
+
+function SelectTrigger({
+  className,
+  size = "default",
+  children,
+  ...props
+}: SelectPrimitive.Trigger.Props & {
+  size?: "sm" | "default"
+}) {
+  return (
+    <SelectPrimitive.Trigger
+      data-slot="select-trigger"
+      data-size={size}
+      className={cn(
+        "cn-select-trigger flex w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      <SelectPrimitive.Icon
+        render={
+          <ChevronDownIcon className="cn-select-trigger-icon pointer-events-none" />
+        }
+      />
+    </SelectPrimitive.Trigger>
+  )
+}
+
+function SelectContent({
+  className,
+  children,
+  side = "bottom",
+  sideOffset = 4,
+  align = "center",
+  alignOffset = 0,
+  alignItemWithTrigger = true,
+  ...props
+}: SelectPrimitive.Popup.Props &
+  Pick<
+    SelectPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
+  >) {
+  return (
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Positioner
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
+        alignItemWithTrigger={alignItemWithTrigger}
+        className="isolate z-50"
+      >
+        <SelectPrimitive.Popup
+          data-slot="select-content"
+          data-align-trigger={alignItemWithTrigger}
+          className={cn(
+            "cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative isolate z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
+            className
+          )}
+          {...props}
+        >
+          <SelectScrollUpButton />
+          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectScrollDownButton />
+        </SelectPrimitive.Popup>
+      </SelectPrimitive.Positioner>
+    </SelectPrimitive.Portal>
+  )
+}
+
+function SelectLabel({
+  className,
+  ...props
+}: SelectPrimitive.GroupLabel.Props) {
+  return (
+    <SelectPrimitive.GroupLabel
+      data-slot="select-label"
+      className={cn("cn-select-label", className)}
+      {...props}
+    />
+  )
+}
+
+function SelectItem({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Item.Props) {
+  return (
+    <SelectPrimitive.Item
+      data-slot="select-item"
+      className={cn(
+        "cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        className
+      )}
+      {...props}
+    >
+      <SelectPrimitive.ItemText className="cn-select-item-text shrink-0 whitespace-nowrap">
+        {children}
+      </SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator
+        render={<span className="cn-select-item-indicator" />}
+      >
+        <CheckIcon className="cn-select-item-indicator-icon pointer-events-none" />
+      </SelectPrimitive.ItemIndicator>
+    </SelectPrimitive.Item>
+  )
+}
+
+function SelectSeparator({
+  className,
+  ...props
+}: SelectPrimitive.Separator.Props) {
+  return (
+    <SelectPrimitive.Separator
+      data-slot="select-separator"
+      className={cn("cn-select-separator pointer-events-none", className)}
+      {...props}
+    />
+  )
+}
+
+function SelectScrollUpButton({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
+  return (
+    <SelectPrimitive.ScrollUpArrow
+      data-slot="select-scroll-up-button"
+      className={cn("cn-select-scroll-up-button top-0 w-full", className)}
+      {...props}
+    >
+      <ChevronUpIcon />
+    </SelectPrimitive.ScrollUpArrow>
+  )
+}
+
+function SelectScrollDownButton({
+  className,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
+  return (
+    <SelectPrimitive.ScrollDownArrow
+      data-slot="select-scroll-down-button"
+      className={cn("cn-select-scroll-down-button bottom-0 w-full", className)}
+      {...props}
+    >
+      <ChevronDownIcon />
+    </SelectPrimitive.ScrollDownArrow>
+  )
+}
+
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectScrollDownButton,
+  SelectScrollUpButton,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
 }

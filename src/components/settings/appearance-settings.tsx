@@ -1,10 +1,10 @@
 "use client";
 import { RotateCcw } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@/components/kit/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { TabsBar } from "@/components/ui/tabs";
+import { TabsBar } from "@/components/kit/tabs";
 import { Markdown } from "@/components/markdown/markdown";
 import { PostRow } from "@/components/community/post-card";
 import { useTelegram } from "@/components/telegram-provider";

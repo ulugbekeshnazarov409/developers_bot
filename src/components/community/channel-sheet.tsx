@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { Crown, Link2, LogOut, MessageSquare, Pencil, Share2, Trash2, Users } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { useConfirm } from "@/components/confirm-provider";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { tNow, useChannelText, useT } from "@/i18n";

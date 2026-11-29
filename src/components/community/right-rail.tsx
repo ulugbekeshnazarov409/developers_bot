@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useChannelText, useT } from "@/i18n";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@/components/kit/avatar";
 import { shortDate } from "@/lib/time";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";

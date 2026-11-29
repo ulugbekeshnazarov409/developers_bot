@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/kit/alert-dialog";
 import { getTg, isInTelegram } from "@/lib/telegram";
 import { useT } from "@/i18n";
 

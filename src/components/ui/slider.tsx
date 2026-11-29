@@ -1,24 +1,51 @@
-"use client";
-import { Slider as S } from "@base-ui/react/slider";
-import { cn } from "@/lib/utils";
+import { Slider as SliderPrimitive } from "@base-ui/react/slider"
+import { cn } from "@/lib/utils"
 
-/** Single-thumb slider (Base UI). `onValueCommit` fires on release; `onValueChange` while dragging. */
-function Slider({ value, onValueChange, min, max, step, label, className, format }: {
-  value: number; onValueChange: (v: number) => void; min: number; max: number; step: number; label: string; className?: string; format?: (v: number) => string;
-}) {
+function Slider({
+  className,
+  defaultValue,
+  value,
+  min = 0,
+  max = 100,
+  ...props
+}: SliderPrimitive.Root.Props) {
+  const _values = Array.isArray(value)
+    ? value
+    : Array.isArray(defaultValue)
+      ? defaultValue
+      : [min, max]
+
   return (
-    <S.Root value={value} min={min} max={max} step={step} onValueChange={(v) => onValueChange(Array.isArray(v) ? v[0] : (v as number))} className={cn("w-full", className)}>
-      <div className="mb-1 flex items-baseline justify-between">
-        <S.Label className="text-[length:calc(0.8125rem*var(--fs-scale))] font-medium">{label}</S.Label>
-        <span className="font-mono text-[length:calc(0.75rem*var(--fs-scale))] tabular-nums text-text-2">{format ? format(value) : value}</span>
-      </div>
-      <S.Control className="flex h-6 w-full touch-none select-none items-center">
-        <S.Track className="relative h-1 w-full rounded-full bg-secondary ring-1 ring-border">
-          <S.Indicator className="rounded-full bg-foreground" />
-          <S.Thumb aria-label={label} className="size-4 rounded-full border border-border-strong bg-background shadow-sm outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-110" />
-        </S.Track>
-      </S.Control>
-    </S.Root>
-  );
+    <SliderPrimitive.Root
+      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+      data-slot="slider"
+      defaultValue={defaultValue}
+      value={value}
+      min={min}
+      max={max}
+      thumbAlignment="edge"
+      {...props}
+    >
+      <SliderPrimitive.Control className="cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col">
+        <SliderPrimitive.Track
+          data-slot="slider-track"
+          className="cn-slider-track relative grow overflow-hidden select-none"
+        >
+          <SliderPrimitive.Indicator
+            data-slot="slider-range"
+            className="cn-slider-range select-none data-horizontal:h-full data-vertical:w-full"
+          />
+        </SliderPrimitive.Track>
+        {Array.from({ length: _values.length }, (_, index) => (
+          <SliderPrimitive.Thumb
+            data-slot="slider-thumb"
+            key={index}
+            className="cn-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
+          />
+        ))}
+      </SliderPrimitive.Control>
+    </SliderPrimitive.Root>
+  )
 }
-export { Slider };
+
+export { Slider }

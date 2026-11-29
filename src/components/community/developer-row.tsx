@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@/components/kit/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT, type Key } from "@/i18n";

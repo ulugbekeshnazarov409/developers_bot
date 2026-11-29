@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search, Users } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
-import { TabsBar } from "@/components/ui/tabs";
+import { TabsBar } from "@/components/kit/tabs";
 import { useChannelText, useT } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import type { Channel } from "@/lib/types";

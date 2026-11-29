@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AppBar } from "@/components/app-bar";
-import { UnderlineTabs } from "@/components/ui/tabs";
+import { UnderlineTabs } from "@/components/kit/tabs";
 import { useT } from "@/i18n";
 import { PostList } from "./post-list";
 

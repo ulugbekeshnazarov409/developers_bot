@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Search, X } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
-import { UnderlineTabs } from "@/components/ui/tabs";
+import { UnderlineTabs } from "@/components/kit/tabs";
 import { useT, type Key } from "@/i18n";
 import type { FeedKey } from "@/lib/types";
 import { useUi } from "@/store/ui-store";

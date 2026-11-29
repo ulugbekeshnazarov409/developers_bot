@@ -48,7 +48,7 @@ export function Guard({ mode, children }: { mode: "root" | "onboarding" | "app";
     // Persisted state hydrates in a few ms: render an empty frame instead of a spinner that would flash.
     if (failed) {
       return (
-        <AppShell className="items-center justify-center gap-3 px-8 text-center">
+        <AppShell className="flex-col items-center justify-center gap-3 px-8 text-center">
           <p className="text-text-2">{tNow("err.load")}</p>
           <Button onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>{tNow("err.retry")}</Button>
         </AppShell>

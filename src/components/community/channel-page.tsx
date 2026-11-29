@@ -2,7 +2,7 @@
 import { MoreHorizontal, Pencil, Share2, Users } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu } from "@/components/ui/menu";
+import { DropdownMenu } from "@/components/kit/menu";
 import { useChannelText, useT } from "@/i18n";
 import { shareChannel } from "@/lib/share";
 import { useCommunity } from "@/store/community-store";

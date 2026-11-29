@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock, Hash, Search, Users, X } from "@/components/icons";
-import { Avatar } from "@/components/ui/avatar";
-import { Cell, Section } from "@/components/ui/cell";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Avatar } from "@/components/kit/avatar";
+import { Cell, Section } from "@/components/kit/cell";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useChannelText, useT } from "@/i18n";

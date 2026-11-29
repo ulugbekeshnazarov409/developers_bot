@@ -4,12 +4,12 @@ import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash
 import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/markdown/markdown";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { ApiError } from "@/lib/api";
-import { DropdownMenu, type MenuEntry } from "@/components/ui/menu";
+import { DropdownMenu, type MenuEntry } from "@/components/kit/menu";
 import { useConfirm } from "@/components/confirm-provider";
 import { Textarea } from "@/components/ui/textarea";
 import { tNow, useChannelText, useT } from "@/i18n";
@@ -19,7 +19,7 @@ import { haptic } from "@/lib/haptics";
 import type { Comment } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
 import { ActionBar } from "./post-card";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@/components/kit/avatar";
 import { ComposerSheet } from "./composer-sheet";
 
 const err = (e: unknown) => toast.error(e instanceof ApiError ? e.message : tNow("err.network"));

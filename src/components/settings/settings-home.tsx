@@ -3,8 +3,8 @@ import { useRouter } from "next/navigation";
 import { Bell, Home, Languages, Palette, RotateCcw, Send, Trash2, UserPen, UserPlus, Vibrate, Type } from "@/components/icons";
 import { toast } from "sonner";
 import { AppBar } from "@/components/app-bar";
-import { Cell, Section } from "@/components/ui/cell";
-import { DropdownMenu } from "@/components/ui/menu";
+import { Cell, Section } from "@/components/kit/cell";
+import { DropdownMenu } from "@/components/kit/menu";
 import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/components/confirm-provider";
 import { useTelegram } from "@/components/telegram-provider";
@@ -42,6 +42,7 @@ export function SettingsHome() {
         <div className="mx-auto w-full max-w-2xl space-y-6 p-4 pb-10 lg:p-6">
           <Section title={t("set.appearance")}>
             <Cell icon={<Palette className="size-[18px]" />} title={t("set.appearance")} subtitle={t("set.appearanceHint")} chevron onClick={() => router.push("/settings/appearance")} />
+            <Cell icon={<Palette className="size-[18px]" />} title="shadcn/ui" subtitle="Base UI components" chevron onClick={() => router.push("/settings/components")} />
             <Cell icon={<Type className="size-[18px]" />} title={t("set.typography")} subtitle={t("set.typographyHint")} chevron onClick={() => router.push("/settings/typography")} />
           </Section>
 

@@ -6,7 +6,7 @@ import { ArrowLeft, Check, Loader2, Zap, Code2, ShieldCheck } from "@/components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Cell, Section } from "@/components/ui/cell";
+import { Cell, Section } from "@/components/kit/cell";
 import { AppShell } from "@/components/app-shell";
 import { MainAction } from "@/components/main-action";
 import { useTelegram } from "@/components/telegram-provider";
@@ -17,7 +17,7 @@ import { LANGS, useT, type Key } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import { api } from "@/lib/api";
 import { emptyProfile, useApp, type Profile } from "@/store/app-store";
-import { TabsBar } from "@/components/ui/tabs";
+import { TabsBar } from "@/components/kit/tabs";
 import { Logo } from "@/components/logo";
 
 const LAST = 4; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 setup

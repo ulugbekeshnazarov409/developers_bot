@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, X } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { UnderlineTabs } from "@/components/ui/tabs";
+import { UnderlineTabs } from "@/components/kit/tabs";
 import { useT } from "@/i18n";
 import { api } from "@/lib/api";
 import type { SearchResults } from "@/lib/types";

@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Hash } from "@/components/icons";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Input } from "@/components/ui/input";
-import { Popover } from "@/components/ui/popover";
+import { Popover } from "@/components/kit/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { MainAction } from "@/components/main-action";
 import { EmojiPicker } from "@/components/editor/emoji-picker";

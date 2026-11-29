@@ -1,6 +1,6 @@
 "use client";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { Cell, Section } from "@/components/ui/cell";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
+import { Cell, Section } from "@/components/kit/cell";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT } from "@/i18n";
 import { timeAgo } from "@/lib/time";

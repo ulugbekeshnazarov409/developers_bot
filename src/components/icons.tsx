@@ -124,3 +124,10 @@ export {
   PiChatTextFill as MessageSquareFill,
   PiPlusBold as PlusBold,
 } from "react-icons/pi";
+
+/* shadcn/ui component glyphs (official registry names → Phosphor) */
+export {
+  PiCheckBold as CheckIcon, PiCaretDown as ChevronDownIcon, PiCaretLeft as ChevronLeftIcon, PiCaretRight as ChevronRightIcon, PiCaretUp as ChevronUpIcon,
+  PiCheckCircle as CircleCheckIcon, PiInfo as InfoIcon, PiSpinnerGap as Loader2Icon, PiMinus as MinusIcon, PiDotsThree as MoreHorizontalIcon,
+  PiXCircle as OctagonXIcon, PiSidebarSimple as PanelLeftIcon, PiMagnifyingGlass as SearchIcon, PiWarning as TriangleAlertIcon, PiXBold as XIcon,
+} from "react-icons/pi";

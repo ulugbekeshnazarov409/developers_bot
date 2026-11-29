@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Plus } from "@/components/icons";
 import { Logo } from "@/components/logo";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar } from "@/components/kit/avatar";
 import { useT } from "@/i18n";
 import { SIDEBAR_FOOT, SIDEBAR_MAIN } from "@/lib/nav";
 import { useCommunity } from "@/store/community-store";

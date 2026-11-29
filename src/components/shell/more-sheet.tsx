@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "@/components/icons";
-import { Avatar } from "@/components/ui/avatar";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Avatar } from "@/components/kit/avatar";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT } from "@/i18n";
 import { MORE_GROUPS } from "@/lib/nav";

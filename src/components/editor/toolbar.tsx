@@ -7,8 +7,8 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu } from "@/components/ui/menu";
-import { Popover } from "@/components/ui/popover";
+import { DropdownMenu } from "@/components/kit/menu";
+import { Popover } from "@/components/kit/popover";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
 import { EmojiPicker } from "./emoji-picker";

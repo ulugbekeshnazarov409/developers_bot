@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
-import { TabsBar } from "@/components/ui/tabs";
+import { TabsBar } from "@/components/kit/tabs";
 import { Button } from "@/components/ui/button";
 import { UserPlus } from "@/components/icons";
 import { api } from "@/lib/api";
