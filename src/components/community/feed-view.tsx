@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Plus, Search, X } from "lucide-react";
+import { LayoutGrid, List, Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TabsBar } from "@/components/ui/tabs";
 import { Chip } from "@/components/onboarding/choice";
@@ -10,7 +10,7 @@ import { useT, type Key } from "@/i18n";
 import { getTg } from "@/lib/telegram";
 import { useCommunity } from "@/store/community-store";
 import { PageHeader } from "./page-header";
-import { PostCard } from "./post-card";
+import { PostCard, PostTile } from "./post-card";
 import { PostSheet } from "./post-sheet";
 import { ComposerSheet } from "./composer-sheet";
 
@@ -23,6 +23,7 @@ export function FeedView() {
   const [tag, setTag] = useState<string | null>(null);
   const [sort, setSort] = useState<"new" | "top">("new");
   const [q, setQ] = useState("");
+  const [view, setView] = useState<"list" | "grid">("list");
   const [composer, setComposer] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   // Deep link: t.me/<bot>?startapp=post_<id>
@@ -61,7 +62,10 @@ export function FeedView() {
             )}
           </AnimatePresence>
         </label>
-        <TabsBar layoutId="sort-pill" items={[{ id: "new", label: t("sort.new") }, { id: "top", label: t("sort.top") }]} value={sort} onChange={(v) => setSort(v as "new" | "top")} />
+        <div className="flex items-center gap-2">
+          <TabsBar className="flex-1" layoutId="sort-pill" items={[{ id: "new", label: t("sort.new") }, { id: "top", label: t("sort.top") }]} value={sort} onChange={(v) => setSort(v as "new" | "top")} />
+          <TabsBar className="w-[88px]" layoutId="view-pill" items={[{ id: "list", label: <List className="size-[18px]" />, aria: t("view.list") }, { id: "grid", label: <LayoutGrid className="size-[18px]" />, aria: t("view.grid") }]} value={view} onChange={(v) => setView(v as "list" | "grid")} />
+        </div>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           <Chip label={t("feed.all")} selected={channel === "all"} onClick={() => setChannel("all")} />
           {channels.map((c) => <Chip key={c.id} label={chanName(c.id, c.name)} selected={channel === c.id} onClick={() => setChannel(c.id)} />)}
@@ -80,25 +84,35 @@ export function FeedView() {
       </div>
 
       <PullToRefresh onRefresh={load} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24">
-        <div ref={scroller} className="space-y-3">
+        <div ref={scroller}>
           <LayoutGroup>
-            <AnimatePresence mode="popLayout" initial={false}>
-              {list.map((p, i) => (
-                <motion.div
-                  key={p.id} layout
-                  initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 5) * 0.04 }}
-                >
-                  <PostCard post={p} onOpen={setOpenId} onTag={setTag} />
+            <AnimatePresence mode="wait" initial={false}>
+              {view === "list" ? (
+                <motion.div key="list" className="space-y-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {list.map((p, i) => (
+                      <motion.div key={p.id} layout initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }} transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 5) * 0.04 }}>
+                        <PostCard post={p} onOpen={setOpenId} onTag={setTag} />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </motion.div>
-              ))}
+              ) : (
+                <motion.div key="grid" className="columns-2 gap-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  {list.map((p, i) => (
+                    <motion.div key={p.id} initial={{ opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 30, delay: Math.min(i, 8) * 0.035 }}>
+                      <PostTile post={p} onOpen={setOpenId} />
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
             </AnimatePresence>
           </LayoutGroup>
           {list.length === 0 && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-16 text-center text-[15px] text-muted-foreground">{t("feed.empty")}</motion.p>}
         </div>
       </PullToRefresh>
 
-      <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.3 }} className="absolute bottom-[calc(5.25rem+var(--tg-safe-bottom,0px))] right-4 z-10">
+      <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.3 }} className="absolute bottom-[calc(5.75rem+var(--tg-safe-bottom,0px))] right-4 z-10">
         <Button size="icon-lg" aria-label={t("feed.new")} onClick={() => setComposer(true)} className="size-14 shadow-xl shadow-primary/40">
           <Plus className="size-6" />
         </Button>

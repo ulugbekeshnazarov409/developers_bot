@@ -79,5 +79,6 @@ export const en: Dict = {
   "sug4.t": "Code review", "sug4.p": "Review this useEffect code and improve it",
   "reply": "Hi, {name}! I looked into your question — answering in the context of **{stack}** based on your profile.\n\n## Approach\n\n1. First we find the **root cause**\n2. Fix it with a minimal change instead of rewriting existing code\n3. Verify the result\n\n```tsx\n// Memoization for stable references\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> This is a demo reply. Once a real LLM is connected, \"{q}\" will get a concrete answer.\n\nShall we continue?",
 
+  "view.list": "List", "view.grid": "Grid", "mem.top": "Top members", "ch.joinedBadge": "Joined",
   "err.network": "Network error", "err.telegram": "Open inside Telegram", "err.load": "Couldn't load", "err.retry": "Try again",
 };

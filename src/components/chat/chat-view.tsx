@@ -57,7 +57,7 @@ export function ChatView() {
 
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-card/80 px-2 backdrop-blur-xl">
+      <header className="flex h-14 shrink-0 items-center justify-between glass px-2">
         <Button variant="ghost" size="icon" aria-label={t("chat.menu")} onClick={() => setMenu(true)}><Menu /></Button>
         <div className="text-center">
           <p className="text-[16px] font-semibold leading-tight">{t("chat.title")}</p>
@@ -89,9 +89,9 @@ export function ChatView() {
                 {conv!.messages.map((m) => (
                   <motion.div key={m.id} initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 30 }} className={m.role === "user" ? "flex justify-end" : "flex"}>
                     {m.role === "user" ? (
-                      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[1.15rem] rounded-br-md bg-primary px-3.5 py-2 text-[15px] leading-snug text-primary-foreground">{m.content}</div>
+                      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[1.25rem] rounded-br-md bg-gradient-to-br from-primary to-fuchsia-500 px-3.5 py-2 text-[15px] leading-snug text-white shadow-md shadow-primary/25">{m.content}</div>
                     ) : (
-                      <div className={`min-w-0 max-w-[94%] rounded-[1.15rem] rounded-bl-md bg-card px-3.5 py-2.5 ${streaming && m.id === last ? "typing-caret" : ""}`}>
+                      <div className={`min-w-0 max-w-[94%] card-surface rounded-[1.25rem] rounded-bl-md px-3.5 py-2.5 ${streaming && m.id === last ? "typing-caret" : ""}`}>
                         {m.content ? <Markdown content={m.content} /> : <span className="flex gap-1 py-1.5">{[0, 1, 2].map((d) => <span key={d} className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" style={{ animationDelay: `${d * 120}ms` }} />)}</span>}
                       </div>
                     )}
@@ -106,7 +106,7 @@ export function ChatView() {
 
       <form
         onSubmit={(e) => { e.preventDefault(); send(input); }}
-        className="flex shrink-0 items-end gap-2 border-t border-border/60 bg-card/90 px-3 pt-2.5 pb-[calc(0.625rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] backdrop-blur-xl"
+        className="flex shrink-0 items-end gap-2 glass px-3 pt-2.5 rounded-t-[1.5rem] pb-[calc(0.625rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] backdrop-blur-xl"
       >
         <textarea
           ref={area} rows={1} value={input} enterKeyHint="send"

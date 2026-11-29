@@ -87,21 +87,31 @@ export function ProfileView() {
     <>
       <PageHeader title={t("prof.title")} action={<Button variant="secondary" size="icon" aria-label={t("prof.edit")} onClick={() => setEditing(true)}><Pencil className="size-[18px]" /></Button>} />
       <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-24">
-        <motion.div initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 26 }} className="rounded-2xl bg-card p-5 text-center">
-          <motion.div whileTap={{ scale: 0.92, rotate: -6 }} className="mx-auto w-fit"><Avatar name={me.name} id={me.id} className="size-20 text-3xl" /></motion.div>
-          <h2 className="mt-3 flex items-center justify-center gap-1.5 text-[22px] font-bold tracking-tight">
-            {me.name}
-            {verified && <BadgeCheck className="size-5 text-primary" aria-label={t("prof.verified")} />}
-          </h2>
-          <p className="text-[14px] text-muted-foreground">{role}{me.username ? ` · @${me.username}` : ""}{me.city ? ` · ${me.city}` : ""}</p>
-          {me.bio && <p className="mt-2 text-[14px] leading-snug">{me.bio}</p>}
-          <div className="mt-3 flex flex-wrap justify-center gap-1.5">{me.stack.map((s) => <Badge key={s} className="rounded-md px-2 py-0.5">{s}</Badge>)}</div>
-          <div className="mt-5 grid grid-cols-4 gap-2 border-t border-border/70 pt-4">
-            {stats.map((s) => (
-              <div key={s.k}><p className="text-[20px] font-bold leading-none"><AnimatedNumber value={s.v} /></p><p className="mt-1 text-[12px] text-muted-foreground">{s.k}</p></div>
-            ))}
+        <motion.div initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 26 }} className="card-surface overflow-hidden rounded-[1.75rem] text-center">
+          <div className="relative h-24 overflow-hidden" style={{ background: "linear-gradient(120deg, var(--primary), #ec4899 70%, #fb923c)" }}>
+            <span aria-hidden className="absolute -right-6 -top-10 size-40 rounded-full bg-white/25 blur-2xl" />
+            <span aria-hidden className="absolute -bottom-12 left-6 size-32 rounded-full bg-black/15 blur-2xl" />
+          </div>
+          <div className="px-5 pb-5">
+            <motion.div whileTap={{ scale: 0.92, rotate: -6 }} className="-mt-11 mx-auto w-fit rounded-full bg-card p-1 shadow-lg"><Avatar name={me.name} id={me.id} className="size-20 text-3xl" /></motion.div>
+            <h2 className="mt-3 flex items-center justify-center gap-1.5 text-[22px] font-bold tracking-tight">
+              {me.name}
+              {verified && <BadgeCheck className="size-5 text-primary" aria-label={t("prof.verified")} />}
+            </h2>
+            <p className="text-[14px] text-muted-foreground">{role}{me.username ? ` · @${me.username}` : ""}{me.city ? ` · ${me.city}` : ""}</p>
+            {me.bio && <p className="mt-2 text-[14px] leading-snug">{me.bio}</p>}
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">{me.stack.map((s) => <Badge key={s} className="rounded-md px-2 py-0.5">{s}</Badge>)}</div>
           </div>
         </motion.div>
+
+        <div className="grid grid-cols-4 gap-2.5">
+          {stats.map((s, i) => (
+            <motion.div key={s.k} initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 24, delay: 0.1 + i * 0.05 }} className="card-surface rounded-2xl px-1 py-3 text-center">
+              <p className="text-[21px] font-bold leading-none tracking-tight"><AnimatedNumber value={s.v} /></p>
+              <p className="mt-1.5 truncate px-0.5 text-[11px] text-muted-foreground">{s.k}</p>
+            </motion.div>
+          ))}
+        </div>
 
         <Section title={t("prof.myPosts")}>
           {mine.length === 0 && <Cell title={t("prof.noPosts")} subtitle={t("prof.noPostsHint")} />}

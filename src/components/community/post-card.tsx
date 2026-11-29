@@ -9,6 +9,7 @@ import { useT, type Key } from "@/i18n";
 import type { Post } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
+import { gradientCss } from "@/lib/channel-theme";
 import { useCommunity } from "@/store/community-store";
 
 const BURST = [0, 60, 120, 180, 240, 300];
@@ -53,30 +54,61 @@ export function ActionBar({ post, className }: { post: Post; className?: string 
   );
 }
 
-export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void }) {
+const codeOf = (body: string) => body.match(/```(\w*)\n?([\s\S]*?)```/);
+const plain = (body: string) => body.replace(/```[\s\S]*?```/g, " ").replace(/[*`#>]/g, "").replace(/\s+/g, " ").trim();
+
+function useChannelLabel(channelId: string) {
   const { t } = useT();
+  const channel = useCommunity((s) => s.channels.find((c) => c.id === channelId));
+  if (!channel) return "";
+  const k = `chan.${channel.id}.n` as Key;
+  return t(k) === k ? channel.name : t(k);
+}
+
+/** Mini code window shown for posts that contain a snippet. */
+function CodePreview({ lang, code }: { lang: string; code: string }) {
+  const lines = code.trim().split("\n").slice(0, 4);
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl bg-[oklch(0.16_0.02_275)] ring-1 ring-white/10">
+      <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-1.5">
+        <span className="size-2 rounded-full bg-red-400/80" /><span className="size-2 rounded-full bg-amber-400/80" /><span className="size-2 rounded-full bg-emerald-400/80" />
+        <span className="ml-2 font-mono text-[11px] text-white/45">{lang || "code"}</span>
+      </div>
+      <pre className="overflow-hidden px-3 py-2 font-mono text-[12px] leading-[1.55] text-white/85">{lines.join("\n")}</pre>
+    </div>
+  );
+}
+
+export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void }) {
   const author = post.author;
-  const channel = useCommunity((s) => s.channels.find((c) => c.id === post.channelId));
-  const preview = post.body.replace(/```[\s\S]*?```/g, " ‹code› ").replace(/[*`#>]/g, "").replace(/\s+/g, " ").trim();
-  const channelName = channel ? (t(`chan.${channel.id}.n` as Key) === `chan.${channel.id}.n` ? channel.name : t(`chan.${channel.id}.n` as Key)) : "";
+  const channelName = useChannelLabel(post.channelId);
+  const code = codeOf(post.body);
 
   return (
     <motion.article
       role="button" tabIndex={0} whileTap={{ scale: 0.985 }}
       onClick={() => { haptic.impact("light"); onOpen(post.id); }}
       onKeyDown={(e) => e.key === "Enter" && onOpen(post.id)}
-      className="cursor-pointer rounded-2xl bg-card p-4 text-left outline-none"
+      className="card-surface relative cursor-pointer overflow-hidden rounded-[1.375rem] p-4 pl-5 text-left outline-none"
     >
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: gradientCss(post.channelId, 180) }} />
       <div className="flex items-center gap-3">
-        <Avatar name={author.name} id={author.id} />
+        <span className="rounded-full p-[2px]" style={{ background: gradientCss(post.channelId) }}>
+          <span className="block rounded-full bg-card p-[2px]"><Avatar name={author.name} id={author.id} className="size-9 text-[14px]" /></span>
+        </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{author.name}</p>
           <p className="truncate text-[12.5px] text-muted-foreground">{author.role || "Developer"} · {timeAgo(post.createdAt)}</p>
         </div>
-        {channelName && <Badge>{channelName}</Badge>}
+        {channelName && (
+          <Badge className="gap-1.5 bg-secondary text-foreground">
+            <span className="size-1.5 rounded-full" style={{ background: gradientCss(post.channelId) }} />{channelName}
+          </Badge>
+        )}
       </div>
       <h3 className="mt-3 text-[17px] font-semibold leading-snug tracking-tight">{post.title}</h3>
-      <p className="mt-1 line-clamp-2 text-[14.5px] leading-snug text-muted-foreground">{preview}</p>
+      <p className="mt-1 line-clamp-2 text-[14.5px] leading-snug text-muted-foreground">{plain(post.body)}</p>
+      {code && <CodePreview lang={code[1]} code={code[2]} />}
       {post.tags.length > 0 && (
         <div className="mt-2.5 flex flex-wrap gap-x-2.5 gap-y-1">
           {post.tags.map((tag) => (
@@ -85,6 +117,40 @@ export function PostCard({ post, onOpen, onTag }: { post: Post; onOpen: (id: str
         </div>
       )}
       <ActionBar post={post} className="-mb-1.5 -ml-2.5 mt-2" />
+    </motion.article>
+  );
+}
+
+/** Pinterest-style tile for the masonry grid: tall gradient cover, title, author + likes. */
+export function PostTile({ post, onOpen }: { post: Post; onOpen: (id: string) => void }) {
+  const code = codeOf(post.body);
+  const channelName = useChannelLabel(post.channelId);
+  const toggleLike = useCommunity((s) => s.toggleLike);
+  const tall = post.title.length % 3 === 0 || !!code; // deterministic height variety
+
+  return (
+    <motion.article
+      role="button" tabIndex={0} whileTap={{ scale: 0.97 }}
+      onClick={() => { haptic.impact("light"); onOpen(post.id); }}
+      onKeyDown={(e) => e.key === "Enter" && onOpen(post.id)}
+      className="card-surface mb-3 break-inside-avoid cursor-pointer overflow-hidden rounded-[1.25rem] outline-none"
+    >
+      <div className="relative overflow-hidden p-3.5 text-white" style={{ background: gradientCss(post.channelId), minHeight: tall ? 150 : 104 }}>
+        <span aria-hidden className="absolute -right-6 -top-6 size-24 rounded-full bg-white/20 blur-xl" />
+        <span className="relative inline-flex rounded-full bg-black/20 px-2 py-0.5 text-[11px] font-semibold backdrop-blur">{channelName}</span>
+        {code ? <pre className="relative mt-2.5 overflow-hidden rounded-lg bg-black/30 p-2 font-mono text-[10.5px] leading-snug text-white/90">{code[2].trim().split("\n").slice(0, 4).join("\n")}</pre>
+          : <p className="relative mt-2.5 line-clamp-3 text-[13px] font-medium leading-snug text-white/90">{plain(post.body)}</p>}
+      </div>
+      <div className="p-3">
+        <h3 className="line-clamp-3 text-[14.5px] font-semibold leading-snug tracking-tight">{post.title}</h3>
+        <div className="mt-2.5 flex items-center gap-2">
+          <Avatar name={post.author.name} id={post.author.id} className="size-5 text-[10px]" />
+          <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">{post.author.name}</span>
+          <button aria-label="Like" onClick={(e) => { e.stopPropagation(); haptic.impact("light"); toggleLike(post.id); }} className={cn("flex items-center gap-1 text-[12px] font-medium", post.liked ? "text-rose-500" : "text-muted-foreground")}>
+            <Heart className={cn("size-3.5", post.liked && "fill-current")} /> <AnimatedNumber value={post.likes} />
+          </button>
+        </div>
+      </div>
     </motion.article>
   );
 }

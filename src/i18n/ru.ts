@@ -79,5 +79,6 @@ export const ru: Dict = {
   "sug4.t": "Code review", "sug4.p": "Сделай ревью этого useEffect и улучши его",
   "reply": "Привет, {name}! Я изучил ваш вопрос — отвечаю в контексте **{stack}** согласно вашему профилю.\n\n## Подход\n\n1. Сначала находим **первопричину**\n2. Исправляем минимальным изменением, не переписывая код\n3. Проверяем результат\n\n```tsx\n// Мемоизация для стабильных ссылок\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> Это демо-ответ. После подключения настоящей LLM по запросу «{q}» будет конкретный ответ.\n\nПродолжим?",
 
+  "view.list": "Список", "view.grid": "Сетка", "mem.top": "Топ участников", "ch.joinedBadge": "В канале",
   "err.network": "Ошибка сети", "err.telegram": "Откройте внутри Telegram", "err.load": "Не удалось загрузить", "err.retry": "Повторить",
 };

@@ -9,7 +9,7 @@ export function Section({ title, footer, className, children }: { title?: string
   return (
     <section className={className}>
       {title && <h2 className="px-4 pb-1.5 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{title}</h2>}
-      <div className="overflow-hidden rounded-2xl bg-card [&>*+*]:border-t [&>*+*]:border-border/70">{children}</div>
+      <div className="card-surface overflow-hidden rounded-2xl [&>*+*]:border-t [&>*+*]:border-border/70">{children}</div>
       {footer && <p className="px-4 pt-1.5 text-[13px] text-muted-foreground">{footer}</p>}
     </section>
   );

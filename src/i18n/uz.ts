@@ -77,6 +77,7 @@ export const uz = {
   "sug4.t": "Code review", "sug4.p": "Mana shu useEffect kodini review qil va yaxshila",
   "reply": "Salom, {name}! Savolingizni ko'rib chiqdim — profilingizga ko'ra **{stack}** kontekstida javob beraman.\n\n## Yondashuv\n\n1. Avval muammoning **root-cause**'ini aniqlaymiz\n2. Mavjud kodni qayta yozmasdan, minimal o'zgarish bilan hal qilamiz\n3. Natijani tekshiramiz\n\n```tsx\n// Barqaror referens uchun memoization\nconst handleSelect = useCallback((id: string) => {\n  setSelected(id);\n}, []);\n\nconst items = useMemo(() => data.filter(Boolean), [data]);\n```\n\n> Bu demo javob. Haqiqiy LLM ulanganda, \"{q}\" bo'yicha aniq kod yoziladi.\n\nDavom ettiramizmi?",
 
+  "view.list": "Ro'yxat", "view.grid": "Panjara", "mem.top": "Top a'zolar", "ch.joinedBadge": "A'zo",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

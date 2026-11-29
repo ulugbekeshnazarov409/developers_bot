@@ -2,7 +2,8 @@
 import { Avatar as A } from "@base-ui/react/avatar";
 import { cn } from "@/lib/utils";
 
-const hue = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+/** FNV-1a hash -> hue, so ids that differ by one character still get distinct colours. */
+const hue = (s: string) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return Math.abs(h) % 360; };
 
 /** Base UI Avatar with a deterministic gradient + initial fallback. */
 function Avatar({ name, id, src, className }: { name: string; id: string; src?: string; className?: string }) {
