@@ -9,6 +9,12 @@ AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailw
 - Server-side `initData` HMAC validation: `POST /api/telegram/validate`
 - Desktop browser renders a phone-sized preview
 
+## Themes, i18n, motion
+- **Theme:** Auto (follows Telegram / OS), Light, Dark — switchable in Profile with a cross-fade (View Transitions API).
+- **i18n:** O'zbekcha / English / Русский (`src/i18n`), detected from Telegram `language_code`, switchable at onboarding and in Profile; type-checked dictionaries.
+- **Motion (framer-motion):** page transitions, shared-layout tab indicator, spring list reorder, pull-to-refresh, like burst + rolling counters, confetti, skeletons; honours `prefers-reduced-motion`.
+- **shadcn/ui (Base UI):** Button, Input, Textarea, Tabs, AlertDialog, Drawer, Avatar, Badge, Skeleton, Switch, Progress, Cell/Section.
+
 ## Database (Prisma Postgres / any Postgres)
 Prisma 7 + `@prisma/adapter-pg`. Schema: `prisma/schema.prisma`, migrations: `prisma/migrations`.
 ```bash

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { useT } from "@/i18n";
 
 function inline(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -12,6 +13,7 @@ function inline(text: string) {
 }
 
 function CodeBlock({ lang, code }: { lang: string; code: string }) {
+  const { t } = useT();
   const [copied, setCopied] = useState(false);
   return (
     <div className="my-3 overflow-hidden rounded-xl border bg-[oklch(0.17_0.02_275)] text-[oklch(0.93_0.01_275)]">
@@ -21,7 +23,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
           onClick={() => { navigator.clipboard?.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
           className="flex items-center gap-1.5 transition-colors hover:text-white"
         >
-          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? "Nusxalandi" : "Nusxalash"}
+          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? t("md.copied") : t("md.copy")}
         </button>
       </div>
       <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed"><code>{code}</code></pre>

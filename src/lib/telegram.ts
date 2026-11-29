@@ -48,35 +48,6 @@ export const getTg = (): TgWebApp | undefined => (typeof window === "undefined" 
 /** True only when really opened inside Telegram (initData is empty in a plain browser). */
 export const isInTelegram = () => !!getTg()?.initData;
 
-const THEME_MAP: Record<string, string> = {
-  bg_color: "--tg-bg",
-  text_color: "--tg-text",
-  hint_color: "--tg-hint",
-  link_color: "--tg-link",
-  button_color: "--tg-button",
-  button_text_color: "--tg-button-text",
-  secondary_bg_color: "--tg-secondary-bg",
-  header_bg_color: "--tg-header-bg",
-  section_bg_color: "--tg-section-bg",
-  section_separator_color: "--tg-section-separator",
-  destructive_text_color: "--tg-destructive",
-  accent_text_color: "--tg-accent",
-};
-
-export function applyTelegramTheme(tg: TgWebApp) {
-  const root = document.documentElement;
-  for (const [k, v] of Object.entries(THEME_MAP)) {
-    const val = tg.themeParams[k];
-    if (val) root.style.setProperty(v, val);
-  }
-  root.classList.toggle("dark", tg.colorScheme === "dark");
-  try {
-    tg.setHeaderColor("secondary_bg_color");
-    tg.setBackgroundColor("secondary_bg_color");
-    tg.setBottomBarColor?.("secondary_bg_color");
-  } catch { /* older clients */ }
-}
-
 export function applyTelegramViewport(tg: TgWebApp) {
   const root = document.documentElement;
   root.style.setProperty("--tg-vh", `${tg.viewportHeight}px`);

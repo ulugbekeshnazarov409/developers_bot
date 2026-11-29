@@ -1,25 +1,36 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Bookmark, Pencil, RotateCcw, Trash2, Vibrate } from "lucide-react";
+import { motion } from "motion/react";
+import { BadgeCheck, Bookmark, Languages, Moon, Pencil, RotateCcw, Trash2, Vibrate } from "lucide-react";
 import { toast } from "sonner";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Cell, Section } from "@/components/ui/cell";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { TabsBar } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { AnimatedNumber } from "@/components/animated-number";
 import { MainAction } from "@/components/main-action";
 import { useTelegram } from "@/components/telegram-provider";
-import { ApiError } from "@/lib/api";
+import { LANGS, tNow, useT, type Key } from "@/i18n";
+import { ApiError, api } from "@/lib/api";
+import { transitionTheme } from "@/lib/theme";
 import { ROLES } from "@/lib/onboarding-data";
 import type { Me } from "@/lib/types";
-import { useApp } from "@/store/app-store";
+import { useApp, type ThemePref } from "@/store/app-store";
 import { useCommunity } from "@/store/community-store";
-import { Avatar } from "./author";
 import { PageHeader } from "./page-header";
 import { PostSheet } from "./post-sheet";
 
+const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : tNow("err.network"));
+
 function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: () => void }) {
+  const { t } = useT();
   const updateMe = useCommunity((s) => s.updateMe);
   const [name, setName] = useState(me.name);
   const [bio, setBio] = useState(me.bio);
@@ -29,7 +40,7 @@ function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: ()
   const save = async () => {
     setBusy(true);
     try { await updateMe({ name: name.trim(), bio: bio.trim(), city: city.trim() }); onClose(); }
-    catch (e) { toast.error(e instanceof ApiError ? e.message : "Tarmoq xatosi"); }
+    catch (e) { fail(e); }
     finally { setBusy(false); }
   };
 
@@ -37,15 +48,12 @@ function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: ()
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
       <DrawerContent>
         <div className="space-y-4 px-4 pb-2 pt-2">
-          <DrawerTitle className="text-[22px] font-bold tracking-tight">Profilni tahrirlash</DrawerTitle>
-          <Input aria-label="Ism" placeholder="Ism" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
-          <Input aria-label="Shahar" placeholder="Shahar" value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} />
-          <textarea
-            aria-label="Bio" placeholder="O'zingiz haqingizda qisqacha" value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={300}
-            className="w-full resize-none rounded-xl bg-card px-4 py-3 text-[16px] outline-none ring-1 ring-border focus-visible:ring-2 focus-visible:ring-primary"
-          />
+          <DrawerTitle className="text-[22px] font-bold tracking-tight">{t("prof.edit")}</DrawerTitle>
+          <Input aria-label={t("prof.name")} placeholder={t("prof.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+          <Input aria-label={t("prof.city")} placeholder={t("prof.city")} value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} />
+          <Textarea aria-label="Bio" placeholder={t("prof.bio")} value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={300} />
         </div>
-        {open && <MainAction text="Saqlash" disabled={name.trim().length < 2} loading={busy} onClick={save} />}
+        {open && <MainAction text={t("post.save")} disabled={name.trim().length < 2} loading={busy} onClick={save} />}
       </DrawerContent>
     </Drawer>
   );
@@ -53,7 +61,8 @@ function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: ()
 
 export function ProfileView() {
   const router = useRouter();
-  const { haptics, setHaptics, resetAll } = useApp();
+  const { t, lang } = useT();
+  const { haptics, setHaptics, theme, setTheme, setLanguage, resetAll } = useApp();
   const { me, posts, channels, members, deleteAccount } = useCommunity();
   const { verified } = useTelegram();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -63,63 +72,70 @@ export function ProfileView() {
 
   const mine = posts.filter((p) => p.author.id === me.id);
   const savedPosts = posts.filter((p) => p.saved);
-  const received = mine.reduce((n, p) => n + p.likes, 0);
-  const role = ROLES.find((r) => r.id === me.role)?.label;
+  const role = ROLES.find((r) => r.id === me.role) ? t(`role.${me.role}.l` as Key) : me.role;
   const stats = [
-    { k: "Postlar", v: mine.length }, { k: "Layklar", v: received },
-    { k: "Kanallar", v: channels.filter((c) => c.joined).length }, { k: "Kuzatuv", v: members.filter((m) => m.following).length },
+    { k: t("prof.posts"), v: mine.length }, { k: t("prof.likes"), v: mine.reduce((n, p) => n + p.likes, 0) },
+    { k: t("prof.channels"), v: channels.filter((c) => c.joined).length }, { k: t("prof.follows"), v: members.filter((m) => m.following).length },
   ];
 
   const wipe = async () => {
-    try { await deleteAccount(); resetAll(); router.replace("/onboarding"); }
-    catch (e) { toast.error(e instanceof ApiError ? e.message : "Tarmoq xatosi"); }
+    try { await deleteAccount(); resetAll(); router.replace("/onboarding"); } catch (e) { fail(e); }
   };
+  const changeLang = (l: string) => { setLanguage(l); document.documentElement.lang = l; api("/me", { method: "PATCH", json: { language: l } }).catch(() => null); };
 
   return (
     <>
-      <PageHeader title="Profil" action={<Button variant="secondary" size="icon" aria-label="Tahrirlash" onClick={() => setEditing(true)}><Pencil className="size-[18px]" /></Button>} />
+      <PageHeader title={t("prof.title")} action={<Button variant="secondary" size="icon" aria-label={t("prof.edit")} onClick={() => setEditing(true)}><Pencil className="size-[18px]" /></Button>} />
       <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 pb-24">
-        <div className="rounded-2xl bg-card p-5 text-center">
-          <Avatar name={me.name} id={me.id} className="mx-auto size-20 text-3xl" />
+        <motion.div initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 26 }} className="rounded-2xl bg-card p-5 text-center">
+          <motion.div whileTap={{ scale: 0.92, rotate: -6 }} className="mx-auto w-fit"><Avatar name={me.name} id={me.id} className="size-20 text-3xl" /></motion.div>
           <h2 className="mt-3 flex items-center justify-center gap-1.5 text-[22px] font-bold tracking-tight">
             {me.name}
-            {verified && <BadgeCheck className="size-5 text-primary" aria-label="Telegram orqali tasdiqlangan" />}
+            {verified && <BadgeCheck className="size-5 text-primary" aria-label={t("prof.verified")} />}
           </h2>
           <p className="text-[14px] text-muted-foreground">{role}{me.username ? ` · @${me.username}` : ""}{me.city ? ` · ${me.city}` : ""}</p>
           {me.bio && <p className="mt-2 text-[14px] leading-snug">{me.bio}</p>}
-          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-            {me.stack.map((s) => <span key={s} className="rounded-md bg-primary/12 px-2 py-0.5 text-[12px] font-medium text-primary">{s}</span>)}
-          </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-1.5">{me.stack.map((s) => <Badge key={s} className="rounded-md px-2 py-0.5">{s}</Badge>)}</div>
           <div className="mt-5 grid grid-cols-4 gap-2 border-t border-border/70 pt-4">
             {stats.map((s) => (
-              <div key={s.k}><p className="text-[20px] font-bold leading-none">{s.v}</p><p className="mt-1 text-[12px] text-muted-foreground">{s.k}</p></div>
+              <div key={s.k}><p className="text-[20px] font-bold leading-none"><AnimatedNumber value={s.v} /></p><p className="mt-1 text-[12px] text-muted-foreground">{s.k}</p></div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        <Section title="Mening postlarim">
-          {mine.length === 0 && <Cell title="Hali post yo'q" subtitle="Feed'dan «+» bosib birinchi postingizni yozing" />}
-          {mine.map((p) => <Cell key={p.id} title={p.title} subtitle={`${p.likes} layk · ${p.commentCount} izoh`} onClick={() => setOpenId(p.id)} />)}
+        <Section title={t("prof.myPosts")}>
+          {mine.length === 0 && <Cell title={t("prof.noPosts")} subtitle={t("prof.noPostsHint")} />}
+          {mine.map((p) => <Cell key={p.id} title={p.title} subtitle={t("prof.stats", { likes: p.likes, comments: p.commentCount })} onClick={() => setOpenId(p.id)} />)}
         </Section>
 
-        <Section title="Saqlanganlar">
-          {savedPosts.length === 0 && <Cell icon={<Bookmark className="size-[18px]" />} title="Saqlangan post yo'q" />}
+        <Section title={t("prof.saved")}>
+          {savedPosts.length === 0 && <Cell icon={<Bookmark className="size-[18px]" />} title={t("prof.noSaved")} />}
           {savedPosts.map((p) => <Cell key={p.id} icon={<Bookmark className="size-[18px]" />} title={p.title} onClick={() => setOpenId(p.id)} />)}
         </Section>
 
-        <Section title="Sozlamalar">
-          <Cell icon={<Vibrate className="size-[18px]" />} title="Haptic feedback" trailing={<Switch checked={haptics} onCheckedChange={setHaptics} aria-label="Haptic feedback" />} />
-          <Cell icon={<RotateCcw className="size-[18px]" />} title="Onboarding'ni qayta boshlash" onClick={() => { resetAll(); router.replace("/onboarding"); }} />
-          <Cell
-            icon={<Trash2 className="size-[18px]" />} destructive
-            title={confirmDelete ? "Ha, akkauntni o'chirish" : "Akkauntni o'chirish"}
-            subtitle={confirmDelete ? "Barcha postlar va izohlar o'chadi. Qaytarib bo'lmaydi." : undefined}
-            onClick={() => (confirmDelete ? wipe() : setConfirmDelete(true))}
-          />
+        <Section title={t("prof.settings")}>
+          <div className="space-y-2.5 px-4 py-3">
+            <p className="flex items-center gap-2 text-[14px] font-medium"><Moon className="size-4 text-primary" /> {t("prof.theme")}</p>
+            <TabsBar
+              layoutId="theme-pill"
+              items={(["system", "light", "dark"] as ThemePref[]).map((id) => ({ id, label: t(`theme.${id}` as Key) }))}
+              value={theme}
+              onChange={(v) => transitionTheme(() => setTheme(v as ThemePref))}
+            />
+          </div>
+          <div className="space-y-2.5 px-4 py-3">
+            <p className="flex items-center gap-2 text-[14px] font-medium"><Languages className="size-4 text-primary" /> {t("prof.language")}</p>
+            <TabsBar layoutId="plang-pill" items={LANGS} value={lang} onChange={changeLang} />
+          </div>
+          <Cell icon={<Vibrate className="size-[18px]" />} title={t("prof.haptics")} trailing={<Switch checked={haptics} onCheckedChange={setHaptics} aria-label={t("prof.haptics")} />} />
+          <Cell icon={<RotateCcw className="size-[18px]" />} title={t("prof.redo")} onClick={() => { resetAll(); router.replace("/onboarding"); }} />
+          <Cell icon={<Trash2 className="size-[18px]" />} destructive title={t("prof.deleteAcc")} onClick={() => setConfirmDelete(true)} />
         </Section>
       </div>
+
       <PostSheet postId={openId} onClose={() => setOpenId(null)} />
       <EditProfile key={String(editing)} me={me} open={editing} onClose={() => setEditing(false)} />
+      <ConfirmDialog open={confirmDelete} onOpenChange={setConfirmDelete} title={t("prof.deleteTitle")} description={t("prof.deleteDesc")} confirmLabel={t("common.delete")} onConfirm={wipe} />
     </>
   );
 }

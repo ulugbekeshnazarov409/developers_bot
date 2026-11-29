@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Toaster } from "sonner";
+import { MotionProvider } from "@/components/motion-provider";
 import { TelegramProvider } from "@/components/telegram-provider";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
       </head>
-      <body className="min-h-full"><TelegramProvider>{children}</TelegramProvider>
+      <body className="min-h-full"><TelegramProvider><MotionProvider>{children}</MotionProvider></TelegramProvider>
         <Toaster position="top-center" richColors /></body>
     </html>
   );

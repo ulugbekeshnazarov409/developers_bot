@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
+import { tNow } from "@/i18n";
 import type { Bootstrap, Channel, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
 
 export type PostInput = { channelId: string; title: string; body: string; tags: string[] };
@@ -32,7 +33,7 @@ type State = {
   toggleRsvp: (id: string) => void;
 };
 
-const msg = (e: unknown) => (e instanceof ApiError ? e.message : "Tarmoq xatosi");
+const msg = (e: unknown) => (e instanceof ApiError ? e.message : tNow("err.network"));
 const groupComments = (list: Comment[]) => list.reduce<Record<string, Comment[]>>((acc, c) => ((acc[c.postId] ??= []).push(c), acc), {});
 
 export const useCommunity = create<State>()((set, get) => {
@@ -53,7 +54,7 @@ export const useCommunity = create<State>()((set, get) => {
         const d = await api<Bootstrap>("/bootstrap");
         set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, comments: groupComments(d.comments), members: d.members, events: d.events });
       } catch (e) {
-        set({ status: "error", error: e instanceof ApiError && e.status === 401 ? "Telegram ichida oching" : msg(e) });
+        set({ status: "error", error: e instanceof ApiError && e.status === 401 ? "err.telegram" : msg(e) });
       }
     },
 

@@ -2,6 +2,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+export type ThemePref = "system" | "light" | "dark";
+
 export type Profile = {
   name: string;
   role: string;
@@ -22,6 +24,9 @@ export const emptyProfile: Profile = {
 type State = {
   onboarded: boolean;
   haptics: boolean;
+  theme: ThemePref;
+  setTheme: (t: ThemePref) => void;
+  setLanguage: (l: string) => void;
   setHaptics: (v: boolean) => void;
   profile: Profile;
   conversations: Conversation[];
@@ -42,12 +47,15 @@ export const useApp = create<State>()(
     (set) => ({
       onboarded: false,
       haptics: true,
+      theme: "system",
+      setTheme: (theme) => set({ theme }),
+      setLanguage: (language) => set((s) => ({ profile: { ...s.profile, language } })),
       setHaptics: (haptics) => set({ haptics }),
       profile: emptyProfile,
       conversations: [],
       activeId: null,
       completeOnboarding: (profile) => set({ profile, onboarded: true }),
-      resetAll: () => set({ onboarded: false, profile: emptyProfile, conversations: [], activeId: null }),
+      resetAll: () => set((s) => ({ onboarded: false, profile: { ...emptyProfile, language: s.profile.language }, conversations: [], activeId: null })),
       newConversation: () => {
         const id = uid();
         set((s) => ({
@@ -84,7 +92,7 @@ export const useApp = create<State>()(
     }),
     {
       name: "devbot-store",
-      partialize: (s) => ({ onboarded: s.onboarded, haptics: s.haptics, profile: s.profile, conversations: s.conversations, activeId: s.activeId }),
+      partialize: (s) => ({ onboarded: s.onboarded, haptics: s.haptics, theme: s.theme, profile: s.profile, conversations: s.conversations, activeId: s.activeId }),
     },
   ),
 );

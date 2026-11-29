@@ -127,3 +127,7 @@ input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }

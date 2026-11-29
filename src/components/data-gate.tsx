@@ -1,11 +1,14 @@
 "use client";
 import { useEffect } from "react";
-import { Loader2, WifiOff } from "lucide-react";
+import { WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useT, type Key } from "@/i18n";
 import { useCommunity } from "@/store/community-store";
 
-/** Loads community data once and renders loading / error states until it is ready. */
+/** Loads community data once; shows skeletons while loading and a retry state on failure. */
 export function DataGate({ children }: { children: React.ReactNode }) {
+  const { t } = useT();
   const status = useCommunity((s) => s.status);
   const error = useCommunity((s) => s.error);
   const load = useCommunity((s) => s.load);
@@ -17,11 +20,18 @@ export function DataGate({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
         <WifiOff className="size-10 text-muted-foreground" />
-        <p className="text-[17px] font-semibold">Yuklab bo&apos;lmadi</p>
-        <p className="text-[14px] text-muted-foreground">{error}</p>
-        <Button onClick={() => load()}>Qayta urinish</Button>
+        <p className="text-[17px] font-semibold">{t("err.load")}</p>
+        <p className="text-[14px] text-muted-foreground">{error?.startsWith("err.") ? t(error as Key) : error}</p>
+        <Button onClick={() => load()}>{t("err.retry")}</Button>
       </div>
     );
   }
-  return <div className="flex flex-1 items-center justify-center"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>;
+  return (
+    <div className="flex-1 space-y-3 px-4 pt-6">
+      <Skeleton className="h-9 w-44" />
+      <Skeleton className="h-4 w-60" />
+      <div className="flex gap-2 pt-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-24 rounded-full" />)}</div>
+      {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 w-full rounded-2xl" />)}
+    </div>
+  );
 }

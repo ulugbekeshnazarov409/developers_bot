@@ -6,17 +6,19 @@ import { ArrowLeft, Check, Loader2, Sparkles, Zap, Code2, ShieldCheck } from "lu
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Segmented } from "@/components/ui/segmented";
 import { Cell, Section } from "@/components/ui/cell";
 import { AppShell } from "@/components/app-shell";
 import { MainAction } from "@/components/main-action";
 import { useTelegram } from "@/components/telegram-provider";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { Chip } from "./choice";
-import { GOALS, LANGUAGES, LEVELS, ROLES, STACK, TONES } from "@/lib/onboarding-data";
+import { GOALS, LEVELS, ROLES, STACK, TONES } from "@/lib/onboarding-data";
+import { LANGS, useT, type Key } from "@/i18n";
+import { Confetti } from "@/components/confetti";
 import { haptic } from "@/lib/haptics";
 import { api } from "@/lib/api";
 import { emptyProfile, useApp, type Profile } from "@/store/app-store";
+import { TabsBar } from "@/components/ui/tabs";
 
 const LAST = 5; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 prefs · 5 setup
 const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -33,15 +35,17 @@ function Heading({ title, sub }: { title: string; sub: string }) {
 export function Onboarding() {
   const router = useRouter();
   const { user } = useTelegram();
+  const { t, lang } = useT();
+  const setLanguage = useApp((s) => s.setLanguage);
   const complete = useApp((s) => s.completeOnboarding);
+  const opt = (kind: string, id: string, f: "l" | "d") => t(`${kind}.${id}.${f}` as Key);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [draft, setDraft] = useState<Partial<Profile>>({});
   const set = (patch: Partial<Profile>) => setDraft((x) => ({ ...x, ...patch }));
 
-  // Defaults come from the Telegram profile; user edits (draft) win.
-  const tgLang = ["uz", "ru", "en"].includes(user?.language_code ?? "") ? user!.language_code! : emptyProfile.language;
-  const p: Profile = { ...emptyProfile, name: user?.first_name ?? "", language: tgLang, ...draft };
+  // Defaults come from the Telegram profile; user edits (draft) win. Language lives in the app store (drives the UI).
+  const p: Profile = { ...emptyProfile, name: user?.first_name ?? "", ...draft, language: lang };
 
   const canNext =
     step === 1 ? p.name.trim().length > 1 && !!p.role :
@@ -52,13 +56,13 @@ export function Onboarding() {
   const back = step > 0 && step < LAST ? () => go(-1) : null;
   const nativeBack = useBackButton(back);
 
-  const ctaText = step === 0 ? "Boshlash" : step === 4 ? "Yakunlash" : "Davom etish";
+  const ctaText = step === 0 ? t("ob.start") : step === 4 ? t("ob.finish") : t("ob.next");
 
   return (
     <AppShell>
       <header className="flex h-14 shrink-0 items-center gap-2 px-3">
         {!nativeBack && (
-          <Button variant="ghost" size="icon" aria-label="Orqaga" onClick={() => go(-1)} className={back ? "" : "pointer-events-none opacity-0"}>
+          <Button variant="ghost" size="icon" aria-label={t("ob.back")} onClick={() => go(-1)} className={back ? "" : "pointer-events-none opacity-0"}>
             <ArrowLeft />
           </Button>
         )}
@@ -73,7 +77,7 @@ export function Onboarding() {
         ) : <div className="flex-1" />}
         {step > 0 && step < LAST && (
           <button onClick={() => { haptic.impact("light"); setDir(1); setStep(LAST); }} className="px-2 text-[15px] font-medium text-primary">
-            O&apos;tkazish
+            {t("ob.skip")}
           </button>
         )}
       </header>
@@ -87,20 +91,20 @@ export function Onboarding() {
             exit={{ opacity: 0, x: dir * -32 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            {step === 0 && <Welcome />}
+            {step === 0 && <Welcome lang={lang} onLang={setLanguage} />}
 
             {step === 1 && (
               <div>
-                <Heading title="O'zingiz haqingizda" sub="Ismingiz va asosiy yo'nalishingiz." />
+                <Heading title={t("ob.about.title")} sub={t("ob.about.sub")} />
                 <div className="space-y-5">
-                  <Section title="Ism">
+                  <Section title={t("ob.name")}>
                     <div className="p-1.5">
-                      <Input autoFocus aria-label="Ism" placeholder="Masalan, Ulugbek" value={p.name} onChange={(e) => set({ name: e.target.value })} className="h-11 ring-0 focus-visible:ring-0" />
+                      <Input autoFocus aria-label={t("ob.name")} placeholder={t("ob.name.ph")} value={p.name} onChange={(e) => set({ name: e.target.value })} className="h-11 ring-0 focus-visible:ring-0" />
                     </div>
                   </Section>
-                  <Section title="Yo'nalish">
+                  <Section title={t("ob.role")}>
                     {ROLES.map((r) => (
-                      <Cell key={r.id} icon={r.icon && <r.icon className="size-5" />} title={r.label} subtitle={r.description} selectable selected={p.role === r.id} onClick={() => set({ role: r.id })} />
+                      <Cell key={r.id} icon={r.icon && <r.icon className="size-5" />} title={opt("role", r.id, "l")} subtitle={opt("role", r.id, "d")} selectable selected={p.role === r.id} onClick={() => set({ role: r.id })} />
                     ))}
                   </Section>
                 </div>
@@ -109,25 +113,25 @@ export function Onboarding() {
 
             {step === 2 && (
               <div>
-                <Heading title="Qaysi texnologiyalar?" sub="Bir nechtasini tanlang — javoblar shunga moslashadi." />
+                <Heading title={t("ob.stack.title")} sub={t("ob.stack.sub")} />
                 <div className="flex flex-wrap gap-2">
                   {STACK.map((s) => <Chip key={s} label={s} selected={p.stack.includes(s)} onClick={() => set({ stack: toggle(p.stack, s) })} />)}
                 </div>
-                <p className="mt-5 px-1 text-[13px] text-muted-foreground">Tanlandi: <span className="font-semibold text-foreground">{p.stack.length}</span></p>
+                <p className="mt-5 px-1 text-[13px] text-muted-foreground">{t("ob.selected")} <span className="font-semibold text-foreground">{p.stack.length}</span></p>
               </div>
             )}
 
             {step === 3 && (
               <div>
-                <Heading title="Daraja va maqsadlar" sub="Bot sizga qanday yordam bersin?" />
+                <Heading title={t("ob.level.title")} sub={t("ob.level.sub")} />
                 <div className="space-y-5">
                   <div>
-                    <Segmented items={LEVELS} value={p.level} onChange={(level) => set({ level })} />
-                    <p className="px-4 pt-1.5 text-[13px] text-muted-foreground">{LEVELS.find((l) => l.id === p.level)?.description}</p>
+                    <TabsBar layoutId="level-pill" items={LEVELS.map((l) => ({ id: l.id, label: opt("level", l.id, "l") }))} value={p.level} onChange={(level) => set({ level })} />
+                    <p className="px-4 pt-1.5 text-[13px] text-muted-foreground">{opt("level", p.level, "d")}</p>
                   </div>
-                  <Section title="Maqsadlar">
+                  <Section title={t("ob.goals")}>
                     {GOALS.map((g) => (
-                      <Cell key={g.id} icon={g.icon && <g.icon className="size-5" />} title={g.label} subtitle={g.description} selectable selected={p.goals.includes(g.id)} onClick={() => set({ goals: toggle(p.goals, g.id) })} />
+                      <Cell key={g.id} icon={g.icon && <g.icon className="size-5" />} title={opt("goal", g.id, "l")} subtitle={opt("goal", g.id, "d")} selectable selected={p.goals.includes(g.id)} onClick={() => set({ goals: toggle(p.goals, g.id) })} />
                     ))}
                   </Section>
                 </div>
@@ -136,15 +140,11 @@ export function Onboarding() {
 
             {step === 4 && (
               <div>
-                <Heading title="Javob uslubi" sub="Buni keyinroq sozlamalardan o'zgartirasiz." />
+                <Heading title={t("ob.tone.title")} sub={t("ob.tone.sub")} />
                 <div className="space-y-5">
-                  <Section title="Uslub">
-                    {TONES.map((t) => <Cell key={t.id} title={t.label} subtitle={t.description} selectable selected={p.tone === t.id} onClick={() => set({ tone: t.id })} />)}
+                  <Section title={t("ob.tone")}>
+                    {TONES.map((tn) => <Cell key={tn.id} title={opt("tone", tn.id, "l")} subtitle={opt("tone", tn.id, "d")} selectable selected={p.tone === tn.id} onClick={() => set({ tone: tn.id })} />)}
                   </Section>
-                  <div>
-                    <h2 className="px-4 pb-1.5 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">Til</h2>
-                    <Segmented items={LANGUAGES} value={p.language} onChange={(language) => set({ language })} />
-                  </div>
                 </div>
               </div>
             )}
@@ -159,54 +159,71 @@ export function Onboarding() {
   );
 }
 
-function Welcome() {
+function Welcome({ lang, onLang }: { lang: string; onLang: (l: string) => void }) {
+  const { t } = useT();
+  const feats = [
+    { icon: <Code2 className="size-5" />, t: t("ob.welcome.f1.t"), s: t("ob.welcome.f1.s") },
+    { icon: <Zap className="size-5" />, t: t("ob.welcome.f2.t"), s: t("ob.welcome.f2.s") },
+    { icon: <ShieldCheck className="size-5" />, t: t("ob.welcome.f3.t"), s: t("ob.welcome.f3.s") },
+  ];
   return (
-    <div className="flex flex-col items-center pt-6 text-center">
-      <div className="relative mb-8">
-        <motion.div aria-hidden animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0.15, 0.5] }} transition={{ duration: 4, repeat: Infinity }} className="absolute inset-0 rounded-[2rem] bg-primary blur-2xl" />
-        <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }} className="relative grid size-24 place-items-center rounded-[2rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-2xl">
-          <Sparkles className="size-11" />
+    <div className="flex flex-col items-center pt-2 text-center">
+      <TabsBar layoutId="lang-pill" className="mb-8 w-full max-w-[300px]" items={LANGS} value={lang} onChange={onLang} />
+      <div className="relative mb-7">
+        <motion.div aria-hidden animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0.12, 0.5] }} transition={{ duration: 4, repeat: Infinity }} className="absolute inset-0 rounded-[2rem] bg-primary blur-2xl" />
+        <motion.div
+          initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}
+          className="relative"
+        >
+          <motion.div animate={{ y: [0, -7, 0] }} transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }} className="grid size-24 place-items-center rounded-[2rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-2xl">
+            <Sparkles className="size-11" />
+          </motion.div>
         </motion.div>
       </div>
-      <h1 className="text-balance text-[30px] font-bold leading-[1.12] tracking-tight">Senior muhandis kabi o&apos;ylaydigan hamkor</h1>
-      <p className="mt-3 max-w-[320px] text-[15px] leading-snug text-muted-foreground">4 ta qisqa savol — bir daqiqadan kam. Bot sizning stack, daraja va uslubingizga moslashadi.</p>
-      <Section className="mt-8 w-full text-left">
-        <Cell icon={<Code2 className="size-5" />} title="Stack'ingizga mos kod" subtitle="TypeScript, React, Expo va boshqalar" />
-        <Cell icon={<Zap className="size-5" />} title="Debug va review" subtitle="Root-cause'ni topadi, kodni yaxshilaydi" />
-        <Cell icon={<ShieldCheck className="size-5" />} title="Xavfsiz" subtitle="Telegram akkauntingiz orqali kirasiz" />
+      <motion.h1 key={lang} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-balance text-[30px] font-bold leading-[1.12] tracking-tight">{t("ob.welcome.title")}</motion.h1>
+      <p className="mt-3 max-w-[320px] text-[15px] leading-snug text-muted-foreground">{t("ob.welcome.sub")}</p>
+      <Section className="mt-7 w-full text-left">
+        {feats.map((f, i) => (
+          <motion.div key={f.t} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.08, type: "spring", stiffness: 300, damping: 26 }}>
+            <Cell icon={f.icon} title={f.t} subtitle={f.s} />
+          </motion.div>
+        ))}
       </Section>
     </div>
   );
 }
 
-const TASKS = ["Profil saqlanmoqda", "Stack kontekstini yuklash", "Javob uslubi sozlanmoqda", "Workspace tayyorlanmoqda"];
-
 function Finish({ profile, onDone }: { profile: Profile; onDone: () => void }) {
+  const { t } = useT();
+  const tasks = [t("ob.task1"), t("ob.task2"), t("ob.task3"), t("ob.task4")];
   const [done, setDone] = useState(0);
-  const ready = done >= TASKS.length;
+  const ready = done >= tasks.length;
 
   useEffect(() => {
-    if (ready) { haptic.notify("success"); const t = setTimeout(onDone, 900); return () => clearTimeout(t); }
-    const t = setTimeout(() => { haptic.impact("soft"); setDone((d) => d + 1); }, 750);
-    return () => clearTimeout(t);
+    if (ready) { haptic.notify("success"); const id = setTimeout(onDone, 1400); return () => clearTimeout(id); }
+    const id = setTimeout(() => { haptic.impact("soft"); setDone((d) => d + 1); }, 750);
+    return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
   return (
     <div className="flex flex-col items-center pt-10 text-center">
-      <motion.div animate={ready ? { scale: [1, 1.18, 1] } : {}} className="mb-6 grid size-20 place-items-center rounded-[1.75rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-xl">
-        {ready ? <Check className="size-10" strokeWidth={3} /> : <Loader2 className="size-9 animate-spin" />}
-      </motion.div>
-      <h1 className="text-[28px] font-bold tracking-tight">{ready ? `Tayyor, ${profile.name || "do'stim"}!` : "Sozlanmoqda..."}</h1>
-      <p className="mt-1.5 text-[15px] text-muted-foreground">{ready ? "Workspace'ga o'tilmoqda." : "DevBot sizga moslashmoqda."}</p>
-      <Progress value={(done / TASKS.length) * 100} className="mt-8 max-w-[260px]" />
+      <div className="relative mb-6">
+        <motion.div animate={ready ? { scale: [1, 1.22, 1], rotate: [0, -6, 6, 0] } : {}} transition={{ duration: 0.6 }} className="grid size-20 place-items-center rounded-[1.75rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-xl">
+          {ready ? <Check className="size-10" strokeWidth={3} /> : <Loader2 className="size-9 animate-spin" />}
+        </motion.div>
+        {ready && <Confetti />}
+      </div>
+      <h1 className="text-[28px] font-bold tracking-tight">{ready ? t("ob.ready", { name: profile.name || "—" }) : t("ob.setting")}</h1>
+      <p className="mt-1.5 text-[15px] text-muted-foreground">{ready ? t("ob.moving") : t("ob.adapting")}</p>
+      <Progress value={(done / tasks.length) * 100} className="mt-8 max-w-[260px]" />
       <Section className="mt-8 w-full text-left">
-        {TASKS.map((t, i) => (
+        {tasks.map((label, i) => (
           <Cell
-            key={t}
-            title={t}
+            key={label}
+            title={label}
             className={i <= done ? "" : "opacity-40"}
-            trailing={i < done ? <Check className="size-[18px] text-emerald-500" strokeWidth={3} /> : i === done ? <Loader2 className="size-[18px] animate-spin text-muted-foreground" /> : null}
+            trailing={i < done ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}><Check className="size-[18px] text-emerald-500" strokeWidth={3} /></motion.span> : i === done ? <Loader2 className="size-[18px] animate-spin text-muted-foreground" /> : null}
           />
         ))}
       </Section>

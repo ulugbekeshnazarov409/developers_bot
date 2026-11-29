@@ -8,9 +8,11 @@ import { MenuDrawer } from "./menu-drawer";
 import { Markdown } from "./markdown";
 import { haptic } from "@/lib/haptics";
 import { genId, useApp } from "@/store/app-store";
-import { buildReply, SUGGESTIONS } from "@/lib/mock-ai";
+import { buildReply, SUGGESTION_KEYS } from "@/lib/mock-ai";
+import { useT } from "@/i18n";
 
 export function ChatView() {
+  const { t } = useT();
   const { conversations, activeId, profile, newConversation, addMessage, patchMessage } = useApp();
   const conv = conversations.find((c) => c.id === activeId);
   const [input, setInput] = useState("");
@@ -56,12 +58,12 @@ export function ChatView() {
   return (
     <>
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-card/80 px-2 backdrop-blur-xl">
-        <Button variant="ghost" size="icon" aria-label="Menyu" onClick={() => setMenu(true)}><Menu /></Button>
+        <Button variant="ghost" size="icon" aria-label={t("chat.menu")} onClick={() => setMenu(true)}><Menu /></Button>
         <div className="text-center">
-          <p className="text-[16px] font-semibold leading-tight">DevBot</p>
-          <p className="text-[12px] leading-tight text-muted-foreground">{streaming ? "yozmoqda..." : "online"}</p>
+          <p className="text-[16px] font-semibold leading-tight">{t("chat.title")}</p>
+          <p className="text-[12px] leading-tight text-muted-foreground">{streaming ? t("chat.typing") : t("chat.online")}</p>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Yangi suhbat" onClick={() => newConversation()}><SquarePen /></Button>
+        <Button variant="ghost" size="icon" aria-label={t("menu.new")} onClick={() => newConversation()}><SquarePen /></Button>
       </header>
 
       <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain">
@@ -71,12 +73,12 @@ export function ChatView() {
               <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mx-auto mb-5 grid size-[72px] place-items-center rounded-[1.5rem] bg-gradient-to-br from-primary to-fuchsia-500 text-primary-foreground shadow-xl">
                 <Sparkles className="size-9" />
               </motion.div>
-              <h1 className="text-balance text-[26px] font-bold leading-tight tracking-tight">Salom, {profile.name}!</h1>
-              <p className="mt-1.5 text-[15px] text-muted-foreground">Savol bering yoki boshlash uchun tanlang.</p>
+              <h1 className="text-balance text-[26px] font-bold leading-tight tracking-tight">{t("chat.hello", { name: profile.name })}</h1>
+              <p className="mt-1.5 text-[15px] text-muted-foreground">{t("chat.hint")}</p>
               <Section className="mt-7 text-left">
-                {SUGGESTIONS.map((s, i) => (
+                {SUGGESTION_KEYS.map((s, i) => (
                   <motion.div key={s.title} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06 }}>
-                    <Cell title={s.title} subtitle={s.prompt} onClick={() => send(s.prompt)} />
+                    <Cell title={t(s.title)} subtitle={t(s.prompt)} onClick={() => send(t(s.prompt))} />
                   </motion.div>
                 ))}
               </Section>
@@ -85,7 +87,7 @@ export function ChatView() {
             <div className="selectable space-y-3 py-4">
               <AnimatePresence initial={false}>
                 {conv!.messages.map((m) => (
-                  <motion.div key={m.id} initial={{ opacity: 0, y: 8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={m.role === "user" ? "flex justify-end" : "flex"}>
+                  <motion.div key={m.id} initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 30 }} className={m.role === "user" ? "flex justify-end" : "flex"}>
                     {m.role === "user" ? (
                       <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[1.15rem] rounded-br-md bg-primary px-3.5 py-2 text-[15px] leading-snug text-primary-foreground">{m.content}</div>
                     ) : (
@@ -111,13 +113,13 @@ export function ChatView() {
           onChange={(e) => setInput(e.target.value)}
           onFocus={() => setTimeout(() => bottom.current?.scrollIntoView({ block: "end" }), 250)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); send(input); } }}
-          placeholder="Xabar yozing..."
+          placeholder={t("chat.ph")}
           className="max-h-[140px] min-h-11 flex-1 resize-none rounded-[1.375rem] bg-secondary px-4 py-[11px] text-[16px] leading-snug outline-none placeholder:text-muted-foreground"
         />
         {streaming ? (
-          <Button type="button" size="icon-lg" onClick={stop} aria-label="To'xtatish"><Square className="size-3.5 fill-current" /></Button>
+          <Button type="button" size="icon-lg" onClick={stop} aria-label={t("chat.stop")}><Square className="size-3.5 fill-current" /></Button>
         ) : (
-          <Button type="submit" size="icon-lg" disabled={!input.trim()} noHaptic aria-label="Yuborish"><ArrowUp /></Button>
+          <Button type="submit" size="icon-lg" disabled={!input.trim()} noHaptic aria-label={t("comment.send")}><ArrowUp /></Button>
         )}
       </form>
 

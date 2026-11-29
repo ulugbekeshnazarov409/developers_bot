@@ -1,9 +1,12 @@
 "use client";
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import { motion } from "motion/react";
+import { useMemo, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { Plus, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TabsBar } from "@/components/ui/tabs";
 import { Chip } from "@/components/onboarding/choice";
+import { PullToRefresh } from "@/components/pull-to-refresh";
+import { useT, type Key } from "@/i18n";
 import { getTg } from "@/lib/telegram";
 import { useCommunity } from "@/store/community-store";
 import { PageHeader } from "./page-header";
@@ -12,38 +15,94 @@ import { PostSheet } from "./post-sheet";
 import { ComposerSheet } from "./composer-sheet";
 
 export function FeedView() {
+  const { t } = useT();
   const posts = useCommunity((s) => s.posts);
   const channels = useCommunity((s) => s.channels);
-  const [channel, setChannel] = useState<string>("all");
+  const load = useCommunity((s) => s.load);
+  const [channel, setChannel] = useState("all");
+  const [tag, setTag] = useState<string | null>(null);
+  const [sort, setSort] = useState<"new" | "top">("new");
+  const [q, setQ] = useState("");
   const [composer, setComposer] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
   // Deep link: t.me/<bot>?startapp=post_<id>
   const [openId, setOpenId] = useState<string | null>(() => {
     const sp = getTg()?.initDataUnsafe.start_param;
     return sp?.startsWith("post_") ? sp.slice(5) : null;
   });
 
-  const list = posts.filter((p) => channel === "all" || p.channelId === channel).sort((a, b) => b.createdAt - a.createdAt);
+  const trending = useMemo(() => {
+    const count = new Map<string, number>();
+    posts.forEach((p) => p.tags.forEach((x) => count.set(x, (count.get(x) ?? 0) + 1)));
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([x]) => x);
+  }, [posts]);
+
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return posts
+      .filter((p) => (channel === "all" || p.channelId === channel) && (!tag || p.tags.includes(tag)) &&
+        (!needle || p.title.toLowerCase().includes(needle) || p.body.toLowerCase().includes(needle)))
+      .sort((a, b) => (sort === "top" ? b.likes * 3 + b.commentCount * 2 - (a.likes * 3 + a.commentCount * 2) || b.createdAt - a.createdAt : b.createdAt - a.createdAt));
+  }, [posts, channel, tag, q, sort]);
+
+  const chanName = (id: string, fallback: string) => { const k = `chan.${id}.n` as Key; const v = t(k); return v === k ? fallback : v; };
 
   return (
     <>
-      <PageHeader title="Community" subtitle="Developerlar hamjamiyati" />
-      <div className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
-        <Chip label="Barchasi" selected={channel === "all"} onClick={() => setChannel("all")} />
-        {channels.map((c) => <Chip key={c.id} label={c.name} selected={channel === c.id} onClick={() => setChannel(c.id)} />)}
+      <PageHeader title={t("feed.title")} subtitle={t("feed.sub")} />
+
+      <div className="shrink-0 space-y-3 px-4 pb-3">
+        <label className="flex h-10 items-center gap-2 rounded-xl bg-card px-3 text-muted-foreground">
+          <Search className="size-[17px]" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("feed.search")} className="h-full flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground" />
+          <AnimatePresence>
+            {q && (
+              <motion.button initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} type="button" aria-label="Clear" onClick={() => setQ("")} className="grid size-5 place-items-center rounded-full bg-muted-foreground/30 text-background"><X className="size-3" /></motion.button>
+            )}
+          </AnimatePresence>
+        </label>
+        <TabsBar layoutId="sort-pill" items={[{ id: "new", label: t("sort.new") }, { id: "top", label: t("sort.top") }]} value={sort} onChange={(v) => setSort(v as "new" | "top")} />
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+          <Chip label={t("feed.all")} selected={channel === "all"} onClick={() => setChannel("all")} />
+          {channels.map((c) => <Chip key={c.id} label={chanName(c.id, c.name)} selected={channel === c.id} onClick={() => setChannel(c.id)} />)}
+        </div>
+        {trending.length > 0 && (
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+            <span className="shrink-0 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{t("feed.trending")}</span>
+            {trending.map((x) => (
+              <motion.button key={x} whileTap={{ scale: 0.92 }} onClick={() => setTag(tag === x ? null : x)}
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-medium transition-colors ${tag === x ? "bg-primary text-primary-foreground" : "bg-primary/12 text-primary"}`}>
+                #{x}
+              </motion.button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-24">
-        {list.length === 0 && <p className="py-16 text-center text-[15px] text-muted-foreground">Bu kanalda hali post yo&apos;q. Birinchi bo&apos;ling!</p>}
-        {list.map((p, i) => (
-          <motion.div key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 6) * 0.04 }}>
-            <PostCard post={p} onOpen={setOpenId} />
-          </motion.div>
-        ))}
-      </div>
+      <PullToRefresh onRefresh={load} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24">
+        <div ref={scroller} className="space-y-3">
+          <LayoutGroup>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {list.map((p, i) => (
+                <motion.div
+                  key={p.id} layout
+                  initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ type: "spring", stiffness: 380, damping: 32, delay: Math.min(i, 5) * 0.04 }}
+                >
+                  <PostCard post={p} onOpen={setOpenId} onTag={setTag} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </LayoutGroup>
+          {list.length === 0 && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-16 text-center text-[15px] text-muted-foreground">{t("feed.empty")}</motion.p>}
+        </div>
+      </PullToRefresh>
 
-      <Button size="icon-lg" aria-label="Yangi post" onClick={() => setComposer(true)} className="absolute bottom-[calc(5.25rem+var(--tg-safe-bottom,0px))] right-4 z-10 size-14 shadow-xl shadow-primary/40">
-        <Plus className="size-6" />
-      </Button>
+      <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.3 }} className="absolute bottom-[calc(5.25rem+var(--tg-safe-bottom,0px))] right-4 z-10">
+        <Button size="icon-lg" aria-label={t("feed.new")} onClick={() => setComposer(true)} className="size-14 shadow-xl shadow-primary/40">
+          <Plus className="size-6" />
+        </Button>
+      </motion.div>
 
       <PostSheet postId={openId} onClose={() => setOpenId(null)} />
       <ComposerSheet open={composer} onClose={() => setComposer(false)} onCreated={setOpenId} />
