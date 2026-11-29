@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, Menu, SquarePen, Sparkles, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Cell, Section } from "@/components/ui/cell";
-import { AppShell } from "@/components/app-shell";
 import { MenuDrawer } from "./menu-drawer";
 import { Markdown } from "./markdown";
 import { haptic } from "@/lib/haptics";
@@ -55,7 +54,7 @@ export function ChatView() {
   const last = conv?.messages.at(-1)?.id;
 
   return (
-    <AppShell>
+    <>
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-card/80 px-2 backdrop-blur-xl">
         <Button variant="ghost" size="icon" aria-label="Menyu" onClick={() => setMenu(true)}><Menu /></Button>
         <div className="text-center">
@@ -123,6 +122,6 @@ export function ChatView() {
       </form>
 
       <MenuDrawer open={menu} onOpenChange={setMenu} />
-    </AppShell>
+    </>
   );
 }

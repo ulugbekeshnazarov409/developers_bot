@@ -16,6 +16,7 @@ export type TgWebApp = {
   ready(): void;
   expand(): void;
   close(): void;
+  openTelegramLink?(url: string): void;
   disableVerticalSwipes?(): void;
   enableClosingConfirmation?(): void;
   isVersionAtLeast(v: string): boolean;

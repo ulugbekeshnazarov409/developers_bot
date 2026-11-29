@@ -148,7 +148,7 @@ export function Onboarding() {
               </div>
             )}
 
-            {step === LAST && <Finish profile={p} onDone={() => { complete(p); router.replace("/chat"); }} />}
+            {step === LAST && <Finish profile={p} onDone={() => { complete(p); router.replace("/feed"); }} />}
           </motion.div>
         </AnimatePresence>
       </div>

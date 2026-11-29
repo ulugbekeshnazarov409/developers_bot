@@ -1,16 +1,13 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { MessageSquare, RotateCcw, Trash2, Vibrate } from "lucide-react";
+import { MessageSquare, Trash2 } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { Cell, Section } from "@/components/ui/cell";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { ROLES } from "@/lib/onboarding-data";
 import { useApp } from "@/store/app-store";
 
 export function MenuDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const router = useRouter();
-  const { conversations, activeId, setActive, deleteConversation, newConversation, profile, haptics, setHaptics, resetAll } = useApp();
+  const { conversations, activeId, setActive, deleteConversation, newConversation, profile } = useApp();
   const role = ROLES.find((r) => r.id === profile.role)?.label;
   const close = () => onOpenChange(false);
 
@@ -51,11 +48,6 @@ export function MenuDrawer({ open, onOpenChange }: { open: boolean; onOpenChange
                 }
               />
             ))}
-          </Section>
-
-          <Section title="Sozlamalar">
-            <Cell icon={<Vibrate className="size-[18px]" />} title="Haptic feedback" trailing={<Switch checked={haptics} onCheckedChange={setHaptics} aria-label="Haptic feedback" />} />
-            <Cell icon={<RotateCcw className="size-[18px]" />} title="Onboarding'ni qayta boshlash" destructive onClick={() => { resetAll(); router.replace("/onboarding"); }} />
           </Section>
         </div>
       </DrawerContent>
