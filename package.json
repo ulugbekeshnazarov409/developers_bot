@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && prisma migrate deploy && next build",
+    "postbuild": "tsx scripts/telegram-setup.mts --auto || true",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "prisma generate",
@@ -13,7 +14,7 @@
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
     "build:local": "prisma generate && next build",
-    "bot:setup": "tsx scripts/telegram-setup.ts"
+    "bot:setup": "BOT_SETUP=1 tsx scripts/telegram-setup.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

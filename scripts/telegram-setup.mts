@@ -1,21 +1,37 @@
 /**
- * One-off bot configuration (run after every deploy URL change):
- *   APP_URL=https://your-app.vercel.app TELEGRAM_WEBHOOK_SECRET=<random> npm run bot:setup
- * Registers the command menu (uz/en/ru), the Mini App menu button and the webhook.
+ * Bot configuration: command menu (uz/en/ru), descriptions, the Mini App menu button and the webhook.
+ * Runs by itself after `npm run build` on Vercel production deploys (postbuild), so nothing has to be done by hand.
+ * Manual run: `npm run bot:setup` (BOT_SETUP=1 is implied).
+ * Never fails the build: problems are logged and the deploy continues.
  */
 import { config } from "dotenv";
-config({ path: [".env.local", ".env"] });
+import { appUrl, webhookSecret } from "../src/lib/server/bot-api";
+config({ path: [".env.local", ".env"], quiet: true });
+
+const auto = process.argv.includes("--auto");
+if (auto && process.env.VERCEL_ENV !== "production" && process.env.BOT_SETUP !== "1") {
+  console.log("[bot:setup] skipped (not a production deploy)");
+  process.exit(0);
+}
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
-const app = process.env.APP_URL?.replace(/\/$/, "");
-const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-if (!token || !app || !secret) { console.error("Need TELEGRAM_BOT_TOKEN, APP_URL and TELEGRAM_WEBHOOK_SECRET"); process.exit(1); }
+const app = appUrl().replace(/\/$/, "");
+const secret = webhookSecret();
+if (!token || !app) {
+  console.warn(`[bot:setup] skipped: missing ${!token ? "TELEGRAM_BOT_TOKEN" : "APP_URL"}`);
+  process.exit(auto ? 0 : 1);
+}
 
+let failed = 0;
 const call = async (method: string, payload: object) => {
-  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-  const j = (await r.json()) as { ok: boolean; description?: string };
-  console.log(j.ok ? "✓" : "✗", method, j.ok ? "" : j.description);
-  if (!j.ok) process.exitCode = 1;
+  try {
+    const r = await fetch(`${process.env.TELEGRAM_API_BASE || "https://api.telegram.org"}/bot${token}/${method}`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(10_000),
+    });
+    const j = (await r.json()) as { ok: boolean; description?: string };
+    console.log(j.ok ? "✓" : "✗", method, j.ok ? "" : j.description);
+    if (!j.ok) failed++;
+  } catch (e) { console.log("✗", method, (e as Error).message); failed++; }
 };
 
 const DESC: Record<string, Record<string, string>> = {
@@ -38,4 +54,6 @@ for (const [l, a] of Object.entries(ABOUT)) {
   await call("setMyDescription", { description: a.long, language_code });
 }
 await call("setChatMenuButton", { menu_button: { type: "web_app", text: "Open", web_app: { url: app } } });
-await call("setWebhook", { url: `${app}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message", "callback_query", "inline_query"], drop_pending_updates: true });
+await call("setWebhook", { url: `${app}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message", "callback_query", "inline_query"], drop_pending_updates: false });
+console.log(`[bot:setup] ${failed ? `${failed} call(s) failed` : "done"} → ${app}`);
+if (failed && !auto) process.exitCode = 1;

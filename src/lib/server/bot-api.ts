@@ -1,4 +1,16 @@
-/** Thin Telegram Bot API client (server only). */
+/** Thin Telegram Bot API client (server only). No app imports: scripts/telegram-setup.mts reuses it. */
+import { createHmac } from "node:crypto";
+
+/**
+ * Secret Telegram echoes in `x-telegram-bot-api-secret-token`. Uses TELEGRAM_WEBHOOK_SECRET when set,
+ * otherwise derives a stable one from the bot token, so no extra env var is needed for the webhook to work.
+ */
+export const webhookSecret = () => {
+  if (process.env.TELEGRAM_WEBHOOK_SECRET) return process.env.TELEGRAM_WEBHOOK_SECRET;
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  return token ? createHmac("sha256", token).update("devbot-webhook").digest("hex") : "";
+};
+
 export async function tgCall<T = unknown>(method: string, payload: Record<string, unknown>): Promise<T | null> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return null;
