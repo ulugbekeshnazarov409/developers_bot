@@ -1,25 +1,24 @@
 import { db } from "@/lib/db";
-import { translate, type Key } from "@/i18n/translate";
 import type { NotificationType } from "@/lib/types";
+import { tgCallStatus } from "./bot-api";
+import { isLang, s, type Lang } from "./bot/strings";
+import { cut, deepBtn, esc } from "./bot/ui";
 
-const TEXT: Record<NotificationType, Key> = { like: "notif.like", comment: "notif.comment", follow: "notif.follow", solved: "notif.solved" };
+const KEY = { like: "nLike", comment: "nComment", follow: "nFollow", solved: "nSolved" } as const;
 
 /**
- * Sends a Telegram message through the bot API (the user must have started the bot).
+ * Pushes an activity notification as a formatted card with an "open" button straight into the post.
  * A 403 means the user blocked the bot → turn bot notifications off for them.
  */
 export async function sendBotMessage(args: { telegramId: bigint; userId: string; lang: string; type: NotificationType; actorName: string; postId?: string }) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token || args.telegramId <= 0) return; // dev / seed users have non-positive ids
-  const bot = process.env.NEXT_PUBLIC_BOT_USERNAME || "devcommunity_bot";
-  const url = `https://t.me/${bot}?startapp=${args.postId ? `post_${args.postId}` : "feed"}`;
-  const text = translate(args.lang, TEXT[args.type], { name: args.actorName });
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: Number(args.telegramId), text, disable_notification: false, reply_markup: { inline_keyboard: [[{ text: translate(args.lang, "bot.open"), url }]] } }),
-      signal: AbortSignal.timeout(4000),
-    });
-    if (res.status === 403) await db.user.update({ where: { id: args.userId }, data: { notifyBot: false } });
-  } catch (e) { console.error("[bot]", e); }
+  if (!process.env.TELEGRAM_BOT_TOKEN || args.telegramId <= 0) return; // dev / seed users have non-positive ids
+  const lang: Lang = isLang(args.lang) ? args.lang : "en";
+  const post = args.postId ? await db.post.findUnique({ where: { id: args.postId }, select: { title: true } }) : null;
+  const text = `${s(lang, KEY[args.type], { name: esc(args.actorName) })}${post ? `\n<i>${esc(cut(post.title, 80))}</i>` : ""}`;
+  const start = args.postId ? `post_${args.postId}` : "feed";
+  const res = await tgCallStatus("sendMessage", {
+    chat_id: Number(args.telegramId), text, parse_mode: "HTML", link_preview_options: { is_disabled: true },
+    reply_markup: { inline_keyboard: [[deepBtn(s(lang, "bOpen"), start)]] },
+  });
+  if (res.status === 403) await db.user.update({ where: { id: args.userId }, data: { notifyBot: false } });
 }

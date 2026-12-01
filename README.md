@@ -64,3 +64,7 @@ Chat replies are mocked in `src/lib/mock-ai.ts`; swap in a real LLM route.
 - **Inline mode** (`@bot query` in any chat shares a post card): turn it on once in @BotFather → Bot Settings → Inline Mode. Deep links: `t.me/<bot>?start=post_<id>` / `channel_<id>` reply with an open button; `?startapp=post_<id>` opens the Mini App directly.
 - **Phone**: Settings → Telegram calls `WebApp.requestContact`; Telegram delivers the contact to the bot, the webhook stores it only if `contact.user_id` equals the sender. The number is never returned to other users.
 - **Location**: Telegram `LocationManager` (browser Geolocation fallback). Stored at ~1 km precision; others see an approximate distance only if the user enables "Show my distance". Developers → "Nearby" sorts by distance.
+
+### Bot chat UI (lib/server/bot)
+
+The bot works like a small app inside the chat: `/start` installs a persistent menu keyboard (Open app · Feed · Channels · Events · Nearby · Profile · Settings) and a dashboard card. Every inline button **edits the same message** (single-window navigation): feed cards with ❤️ + pagination, channel join/leave, event RSVP, alerts (mark all read), nearby people, profile stats, settings (language, bot messages, phone, location, distance sharing). Copy is uz/en/ru in `bot/strings.ts`; layouts in `bot/screens.ts`; routing in `bot/router.ts`. Push notifications are formatted cards with a deep-link button. For local tests set `TELEGRAM_API_BASE` to a mock server.

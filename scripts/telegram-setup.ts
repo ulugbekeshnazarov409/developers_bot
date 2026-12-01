@@ -19,9 +19,9 @@ const call = async (method: string, payload: object) => {
 };
 
 const DESC: Record<string, Record<string, string>> = {
-  en: { app: "Open the app", profile: "Your profile", channels: "Channels", events: "Upcoming events", notifications: "Unread notifications", nearby: "Developers near you", phone: "Share your number", location: "Share your location", language: "Change language", help: "Help" },
-  uz: { app: "Ilovani ochish", profile: "Profilingiz", channels: "Kanallar", events: "Yaqin tadbirlar", notifications: "Bildirishnomalar", nearby: "Yaqin dasturchilar", phone: "Raqamni ulashish", location: "Joylashuvni ulashish", language: "Tilni almashtirish", help: "Yordam" },
-  ru: { app: "Открыть приложение", profile: "Ваш профиль", channels: "Каналы", events: "События", notifications: "Уведомления", nearby: "Разработчики рядом", phone: "Поделиться номером", location: "Поделиться геолокацией", language: "Сменить язык", help: "Справка" },
+  en: { menu: "Main menu", feed: "Latest posts", app: "Open the app", profile: "Your profile", channels: "Channels", events: "Upcoming events", notifications: "Alerts", settings: "Settings", nearby: "Developers near you", phone: "Share your number", location: "Share your location", language: "Change language", help: "Help" },
+  uz: { menu: "Bosh menyu", feed: "Lenta", app: "Ilovani ochish", profile: "Profilingiz", channels: "Kanallar", events: "Yaqin tadbirlar", notifications: "Bildirishnomalar", settings: "Sozlamalar", nearby: "Yaqin dasturchilar", phone: "Raqamni ulashish", location: "Joylashuvni ulashish", language: "Tilni almashtirish", help: "Yordam" },
+  ru: { menu: "Главное меню", feed: "Лента", app: "Открыть приложение", profile: "Ваш профиль", channels: "Каналы", events: "События", notifications: "Уведомления", settings: "Настройки", nearby: "Разработчики рядом", phone: "Поделиться номером", location: "Поделиться геолокацией", language: "Сменить язык", help: "Справка" },
 };
 const cmds = (l: string) => Object.entries(DESC[l]).map(([command, description]) => ({ command, description }));
 
