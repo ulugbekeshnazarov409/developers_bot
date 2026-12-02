@@ -40,3 +40,8 @@ export type AdminStats = {
   channels: { id: string; name: string; count: number }[];
   tags: { tag: string; count: number }[];
 };
+
+export type AdminUsers = {
+  total: number; pageSize: number;
+  items: { id: string; name: string; username: string | null; role: string; level: string; photoUrl: string | null; reputation: number; joined: string; posts: number; comments: number }[];
+};

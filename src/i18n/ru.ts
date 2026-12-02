@@ -398,4 +398,5 @@ export const ru: Dict = {
   "composer.propType": "Тип", "composer.propChannel": "Канал", "composer.propTags": "Теги",
   "admin.title": "Админ", "admin.forbidden": "Только для админов", "admin.forbiddenHint": "Вашего Telegram ID нет в списке админов.", "admin.users": "Пользователи", "admin.active": "Активные (14 дн.)", "admin.posts": "Посты", "admin.comments": "Комментарии", "admin.likes": "Лайки", "admin.channels": "Каналы", "admin.activity": "Активность", "admin.activityHint": "Последние 14 дней", "admin.topChannels": "Топ каналов", "admin.kinds": "Типы постов", "admin.topTags": "Популярные теги", "admin.open": "Админ-панель", "feed.newPosts": "{n} новых", "feed.newPostsOne": "1 новый пост",
   "admin.total": "Всего", "admin.new": "новое",
+  "admin.members": "Участники", "admin.member": "Участник", "admin.joined": "Вступил",
 };

@@ -396,6 +396,7 @@ export const uz = {
   "composer.propType": "Turi", "composer.propChannel": "Kanal", "composer.propTags": "Teglar",
   "admin.title": "Admin", "admin.forbidden": "Faqat adminlar uchun", "admin.forbiddenHint": "Telegram ID'ingiz admin ro'yxatida yo'q.", "admin.users": "Foydalanuvchilar", "admin.active": "Faol (14 kun)", "admin.posts": "Postlar", "admin.comments": "Izohlar", "admin.likes": "Layklar", "admin.channels": "Kanallar", "admin.activity": "Faollik", "admin.activityHint": "So'nggi 14 kun", "admin.topChannels": "Top kanallar", "admin.kinds": "Post turlari", "admin.topTags": "Mashhur teglar", "admin.open": "Admin panel", "feed.newPosts": "{n} ta yangi", "feed.newPostsOne": "1 ta yangi post",
   "admin.total": "Jami", "admin.new": "yangi",
+  "admin.members": "A'zolar", "admin.member": "A'zo", "admin.joined": "Qo'shilgan",
 } as const;
 
 export type Dict = Record<keyof typeof uz, string>;
