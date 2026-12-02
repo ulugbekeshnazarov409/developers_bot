@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Activity, ArrowDown, ArrowUp, Hash, Heart, MessageCircle, MessagesSquare, ShieldCheck, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useT, type Key } from "@/i18n";
@@ -84,7 +86,6 @@ export function AdminView() {
 
   const metricCfg: ChartConfig = { [metric]: { label: t(`admin.${metric}` as Key), color: GREEN } };
   const kindCfg: ChartConfig = Object.fromEntries((data?.kinds ?? []).map((k) => [k.kind, { label: t(`kind.${k.kind}` as Key), color: KIND_COLOR[k.kind] ?? AMBER }]));
-  const channelCfg: ChartConfig = { count: { label: t("admin.posts"), color: GREEN } };
   const kindTotal = (data?.kinds ?? []).reduce((n, k) => n + k.count, 0);
   const fmtDay = (d: string) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
@@ -95,16 +96,23 @@ export function AdminView() {
         <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pb-10 pt-4">
           {error && !data && <p className="text-center text-sm text-muted-foreground">{t("err.load")}</p>}
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {kpis.map((k) => (
-              <Card key={k.key} size="sm">
-                <CardHeader>
-                  <CardDescription className="flex items-center gap-1.5 [&_svg]:size-3.5">{k.icon}{t(k.key)}</CardDescription>
-                  <CardTitle className="flex items-center gap-2 text-2xl font-semibold tabular-nums">{k.value == null ? <Skeleton className="h-7 w-14" /> : <>{k.value.toLocaleString()}<TrendBadge value={k.trend ?? null} /></>}</CardTitle>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
+          {/* KPI strip (ShadcnSpace statistics-02 layout): one card, divided cells */}
+          <Card className="gap-0 p-0 shadow-xs">
+            <CardContent className="grid grid-cols-2 p-0 sm:grid-cols-3">
+              {kpis.map((k, i) => (
+                <div key={k.key} className={cn("flex items-start justify-between gap-2 border-border p-4", i % 2 === 0 && "border-e sm:border-e", i < kpis.length - 2 && "border-b", i < kpis.length - 3 ? "sm:border-b" : "sm:border-b-0", (i + 1) % 3 !== 0 ? "sm:border-e" : "sm:border-e-0", i % 2 !== 0 && "max-sm:border-e-0")}>
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <p className="truncate text-sm font-medium text-muted-foreground">{t(k.key)}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {k.value == null ? <Skeleton className="h-7 w-14" /> : <span className="text-2xl font-semibold tabular-nums">{k.value.toLocaleString()}</span>}
+                      <TrendBadge value={k.trend ?? null} />
+                    </div>
+                  </div>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground [&_svg]:size-4">{k.icon}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>
@@ -139,15 +147,26 @@ export function AdminView() {
               <CardHeader><CardTitle>{t("admin.topChannels")}</CardTitle></CardHeader>
               <CardContent>
                 {!data ? <Skeleton className="h-48 w-full" /> : data.channels.length === 0 ? <p className="text-sm text-muted-foreground">{t("feed.emptyFeed")}</p> : (
-                  <ChartContainer config={channelCfg} className="aspect-auto h-48 w-full">
-                    <BarChart data={data.channels} layout="vertical" margin={{ left: 0, right: 8 }}>
-                      <CartesianGrid horizontal={false} />
-                      <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} width={84} tickFormatter={(v: string) => (v.length > 12 ? `${v.slice(0, 11)}…` : v)} />
-                      <XAxis type="number" hide allowDecimals={false} />
-                      <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
-                      <Bar dataKey="count" fill="var(--color-count)" radius={4} />
-                    </BarChart>
-                  </ChartContainer>
+                  <ol className="flex flex-col">
+                    {data.channels.map((c, i) => {
+                      const top = data.channels[0]?.count || 1;
+                      return (
+                        <li key={c.id}>
+                          {i > 0 && <Separator className="my-3" />}
+                          <div className="flex items-center gap-3">
+                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-xs font-semibold text-primary">{i + 1}</span>
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate text-sm font-medium">{c.name}</span>
+                                <span className="text-sm tabular-nums text-muted-foreground">{c.count.toLocaleString()}</span>
+                              </div>
+                              <Progress value={(c.count / top) * 100} className="h-1.5" />
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 )}
               </CardContent>
             </Card>
