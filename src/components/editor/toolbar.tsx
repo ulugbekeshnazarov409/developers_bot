@@ -19,7 +19,7 @@ export function ToolButton({ label, active, disabled, onClick, children }: { lab
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<Toggle aria-label={label} pressed={!!active} disabled={disabled} className="size-9 shrink-0 rounded-md p-0 text-text-2 hover:bg-white/[0.06] data-pressed:bg-primary/15! data-pressed:text-primary!" onMouseDown={(e) => e.preventDefault()} /* keep editor focus + selection */ onPressedChange={() => { haptic.selection(); onClick?.(); }} />}
+        render={<Toggle aria-label={label} pressed={!!active} disabled={disabled} className="size-9 shrink-0 rounded-md p-0 text-text-2 hover:bg-muted data-pressed:bg-primary/15! data-pressed:text-primary!" onMouseDown={(e) => e.preventDefault()} /* keep editor focus + selection */ onPressedChange={() => { haptic.selection(); onClick?.(); }} />}
       >
         {children}
       </TooltipTrigger>
@@ -57,7 +57,7 @@ export function UrlPopover({ editor, mode, trigger }: { editor: Editor; mode: "l
 }
 
 /** Shared look for toolbar buttons that aren't Toggles (popover / menu triggers). */
-export const toolBtnCls = "grid size-9 shrink-0 place-items-center rounded-md text-text-2 outline-none hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-ring";
+export const toolBtnCls = "grid size-9 shrink-0 place-items-center rounded-md text-text-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
 
 type MoreView = "menu" | "image" | "emoji";
 
@@ -94,7 +94,7 @@ function MorePanel({ editor, close }: { editor: Editor; close: () => void }) {
     <div className="grid w-[min(272px,calc(100vw-2rem))] grid-cols-4 gap-1 p-2">
       {items.map((it) => (
         <button key={it.label} type="button" disabled={it.disabled} onMouseDown={(e) => e.preventDefault()} onClick={it.onClick}
-          className="flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-text-2 outline-none hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-35 [&_svg]:size-[18px]">
+          className="flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-text-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-35 [&_svg]:size-[18px]">
           {it.icon}<span className="max-w-full truncate px-0.5 text-[10px] leading-none">{it.label}</span>
         </button>
       ))}
@@ -119,7 +119,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
   return (
     <div role="toolbar" aria-label={t("ed.write")} className="no-scrollbar flex items-center gap-0.5 overflow-x-auto px-1.5 py-1">
       <DropdownMenu
-        side="top" align="start" contentClassName="cmp-theme dark"
+        side="top" align="start"
         trigger={
           <button type="button" onMouseDown={(e) => e.preventDefault()} aria-label={t("ed.heading")} className={cn(toolBtnCls, "flex w-auto items-center gap-0.5 px-2 text-sm font-semibold", heading && "bg-primary/15 text-primary")}>
             <Heading className="size-[18px]" />{heading && <span className="text-xs">{heading}</span>}<ChevronDown className="size-3 opacity-60" />
@@ -147,7 +147,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       <Sep />
       <ToolButton label={t("ed.codeblock")} active={s.codeBlock} onClick={() => c().toggleCodeBlock().run()}><Code2 className="size-[18px]" /></ToolButton>
       <Popover
-        side="top" align="end" className="cmp-theme dark"
+        side="top" align="end"
         trigger={<button type="button" aria-label={t("composer.more")} onMouseDown={(e) => e.preventDefault()} className={toolBtnCls}><MoreHorizontal className="size-[18px]" /></button>}
       >
         {(close) => <MorePanel editor={editor} close={close} />}

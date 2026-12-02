@@ -413,9 +413,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   --shadow-1: none; --shadow-2: none; color-scheme: dark;
 }
 .cmp-theme { background: var(--background); color: var(--foreground); }
-.font-serif, .rich-canvas .ProseMirror { font-family: Charter, "Iowan Old Style", "Noto Serif", Georgia, "Times New Roman", serif; }
+.rich-canvas .ProseMirror { font-family: var(--font-body); }
 /* Medium-like reading canvas: no box, comfortable measure, serif body */
-.rich.rich-canvas .ProseMirror { min-height: 40dvh; max-height: none; overflow: visible; padding: 0 0 4rem; font-size: calc(1.0625rem * var(--fs-scale)); line-height: 1.7; }
+.rich.rich-canvas .ProseMirror { min-height: 40dvh; max-height: none; overflow: visible; padding: 0 0 4rem; font-size: calc(1.0625rem * var(--fs-scale)); line-height: 1.65; }
 .rich.rich-canvas .ProseMirror > * + * { margin-top: 0.85rem; }
 .rich.rich-canvas .ProseMirror h1, .rich.rich-canvas .ProseMirror h2, .rich.rich-canvas .ProseMirror h3 { font-family: var(--font-ui); }
 .rich.rich-canvas .ProseMirror code, .rich.rich-canvas .ProseMirror pre { font-family: var(--font-code); }

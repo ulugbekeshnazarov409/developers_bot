@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
-import { AlertCircle, ArrowLeft, Check, Copy, Ellipsis, Loader2 as Loader, Send, Trash2 as Trash } from "@/components/icons";
+import { AlertCircle, ArrowLeft, Check, Copy, Ellipsis, Hash, Layers, Loader2 as Loader, Send, Trash2 as Trash, Type } from "@/components/icons";
 import { CategoryPicker } from "@/components/composer/category-picker";
 import { KindSwitch } from "@/components/composer/kind-switch";
 import { ModeTabs, type EditorMode } from "@/components/composer/mode-tabs";
@@ -30,7 +30,7 @@ import type { BodyHandle } from "@/components/editor/rich-editor";
 
 const RichEditor = dynamic(() => import("@/components/editor/rich-editor").then((m) => m.RichEditor), {
   ssr: false,
-  loading: () => <Skeleton className="h-56 w-full rounded-lg bg-white/[0.04]" />,
+  loading: () => <Skeleton className="h-56 w-full rounded-lg bg-muted" />,
 });
 
 const BODY_MAX = 8000;
@@ -182,9 +182,9 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
         ref={setRoot} side="bottom" showCloseButton={false}
         style={vv ? { height: `min(var(--tg-vh, 100dvh), ${vv.height}px)`, top: vv.top } : undefined}
         onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); void submit(); } }}
-        className="cmp-theme dark top-0 h-[var(--tg-vh,100dvh)] gap-0 border-0 bg-background p-0 md:inset-x-auto md:top-[4vh] md:left-1/2 md:h-[92vh] md:w-full md:max-w-2xl md:-translate-x-1/2 md:rounded-t-xl md:border"
+        className="top-0 h-[var(--tg-vh,100dvh)] gap-0 border-0 bg-background p-0 md:inset-x-auto md:top-[4vh] md:left-1/2 md:h-[92vh] md:w-full md:max-w-2xl md:-translate-x-1/2 md:rounded-t-xl md:border"
       >
-        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-white/[0.06] bg-background/95 px-2 backdrop-blur">
+        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border bg-background/95 px-2 backdrop-blur">
           {!inTelegram && <Button variant="ghost" size="icon" aria-label={t("composer.close")} onClick={() => void requestClose()}><ArrowLeft /></Button>}
           <div className={cn("min-w-0 flex-1", inTelegram && "pl-2")}>
             <SheetTitle className="truncate text-[15px] font-semibold leading-tight">{editing ? t("composer.edit") : t("composer.new")}</SheetTitle>
@@ -192,34 +192,35 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
           </div>
           {!editing && <SaveIndicator status={autosave.status} savedAt={autosave.savedAt} onRetry={() => void saveDraftNow()} />}
           <DropdownMenu
-            contentClassName="cmp-theme dark" items={menu}
+            items={menu}
             trigger={<Button variant="ghost" size="icon" aria-label={t("composer.menu")}><Ellipsis /></Button>}
           />
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-3 px-4 pb-6 pt-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <KindSwitch value={kind} onChange={setKind} />
-              <CategoryPicker channels={channels} value={targetChannel} onChange={setChannelId} />
-            </div>
-
             <TitleField value={title} onChange={setTitle} onEnter={() => bodyHandle.current?.focus()} />
 
-            <div className="flex items-center justify-between border-b border-white/[0.06]">
+            {/* Notion-style page properties: muted label on the left, the editable value on the right. */}
+            <div className="divide-y divide-border/60 border-y border-border/60">
+              <Prop icon={<Type />} label={t("composer.propType")}><KindSwitch value={kind} onChange={setKind} /></Prop>
+              <Prop icon={<Layers />} label={t("composer.propChannel")}><CategoryPicker channels={channels} value={targetChannel} onChange={setChannelId} /></Prop>
+              <Prop icon={<Hash />} label={t("composer.propTags")}><TagInput value={tags} onChange={setTags} suggestions={suggestions} /></Prop>
+            </div>
+
+            <div className="flex items-center justify-between border-b border-border">
               <ModeTabs value={mode} onChange={setMode} />
               <span aria-live="polite" className={cn("text-[11px] tabular-nums", lenCls)}>{body.length.toLocaleString()} / {BODY_MAX.toLocaleString()}</span>
             </div>
 
             <RichEditor value={body} onChange={setBody} mode={mode} dock={dock} handle={bodyHandle} />
 
-            <div className="border-t border-white/[0.06] pt-3"><TagInput value={tags} onChange={setTags} suggestions={suggestions} /></div>
           </div>
         </div>
 
         {/* Formatting toolbar mounts here (portal from the editor); hidden in preview mode. */}
-        <div ref={setDock} className="shrink-0 border-t border-white/[0.06] bg-background empty:hidden" />
-        <footer className={cn("flex shrink-0 items-center gap-2 bg-background px-4 pt-2", typing ? "pb-2" : "pb-[calc(0.625rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]", !dock?.childElementCount && "border-t border-white/[0.06]")}>
+        <div ref={setDock} className="shrink-0 border-t border-border bg-background empty:hidden" />
+        <footer className={cn("flex shrink-0 items-center gap-2 bg-background px-4 pt-2", typing ? "pb-2" : "pb-[calc(0.625rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]", !dock?.childElementCount && "border-t border-border")}>
           {!editing && (
             <Button variant="secondary" className="h-11 shrink-0 px-4" onClick={() => void saveDraftNow()} disabled={busy || !hasContent}>{t("composer.draft")}</Button>
           )}
@@ -229,6 +230,16 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
         </footer>
       </SheetContent>
     </Sheet>
+  );
+}
+
+/** One property row of the page header block. */
+function Prop({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-start gap-2 py-1.5">
+      <div className="flex h-8 w-[5.5rem] shrink-0 items-center gap-2 text-[length:calc(0.8125rem*var(--fs-scale))] text-text-3 [&_svg]:size-4"><span aria-hidden>{icon}</span><span className="truncate">{label}</span></div>
+      <div className="flex min-w-0 flex-1 flex-col justify-center">{children}</div>
+    </div>
   );
 }
 
