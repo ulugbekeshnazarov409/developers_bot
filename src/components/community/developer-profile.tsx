@@ -13,7 +13,7 @@ import { AnimatedNumber } from "@/components/animated-number";
 import { useT, type Key } from "@/i18n";
 import { api } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
-import { ROLES } from "@/lib/onboarding-data";
+import { KNOWN_ROLES } from "@/lib/onboarding-data";
 import { shortDate, timeAgo } from "@/lib/time";
 import type { ActivityItem, Member, Post } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
@@ -24,7 +24,7 @@ import { PostList } from "./post-list";
 import { PostRow } from "./post-card";
 
 type Tab = "overview" | "posts" | "discussions" | "activity" | "about";
-const LEVEL_KEY: Record<string, Key> = { junior: "level.junior.l", middle: "level.middle.l", senior: "level.senior.l" };
+const LEVEL_KEY: Record<string, Key> = { student: "level.student.l", beginner: "level.beginner.l", junior: "level.junior.l", middle: "level.middle.l", senior: "level.senior.l", lead: "level.lead.l" };
 
 function Stat({ label, value }: { label: string; value: number }) {
   return <div><p className="font-mono text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta">{label}</p></div>;
@@ -93,7 +93,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
 
   if (!view) return <><AppBar title={t("dev.title")} back /><div className="space-y-3 p-4"><Skeleton className="size-16 rounded-full" /><Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-64" /></div></>;
 
-  const role = ROLES.find((r) => r.id === view.role) ? t(`role.${view.role}.l` as Key) : view.role;
+  const role = KNOWN_ROLES.find((r) => r.id === view.role) ? t(`role.${view.role}.l` as Key) : view.role;
   const date = shortDate(view.createdAt, lang);
   const tabs = [
     { id: "overview", label: t("dev.tab.overview") }, { id: "posts", label: t("dev.tab.posts") }, { id: "discussions", label: t("dev.tab.discussions") },
