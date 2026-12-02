@@ -6,11 +6,15 @@ import { haptic } from "@/lib/haptics";
 type Item = { id: string; label: React.ReactNode; aria?: string; count?: number };
 type Props = { items: Item[]; value: string; onChange: (v: string) => void; className?: string; /** kept for call-site compatibility */ layoutId?: string };
 
-/** Segmented control: shadcn Tabs (default variant), equal-width segments. */
+/**
+ * Segmented control: shadcn Tabs (default variant), equal-width segments, always full width of its container.
+ * `className` sizes the *wrapper* (it is the flex/grid item); the list inside is a fixed-height full-width grid,
+ * so a flex-basis passed by a parent can never turn into a height.
+ */
 function TabsBar({ items, value, onChange, className }: Props) {
   return (
-    <Tabs value={value} onValueChange={(v) => { haptic.selection(); onChange(String(v)); }}>
-      <TabsList className={cn("grid w-full", className)} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+    <Tabs value={value} onValueChange={(v) => { haptic.selection(); onChange(String(v)); }} className={cn("w-full min-w-0", className)}>
+      <TabsList className="grid h-9 w-full" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((it) => (
           <TabsTrigger key={it.id} value={it.id} aria-label={it.aria} className="min-w-0 px-2 text-[length:calc(0.8125rem*var(--fs-scale))]">
             <span className="truncate">{it.label}</span>

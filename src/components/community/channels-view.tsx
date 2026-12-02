@@ -62,9 +62,9 @@ export function ChannelsView() {
           <InputGroupAddon><Search /></InputGroupAddon>
           <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("chx.search")} aria-label={t("chx.search")} />
         </InputGroup>
-        <div className="flex flex-wrap gap-2">
-          <TabsBar layoutId="ch-scope" className="flex-1 basis-56" value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.joinedTab") }, { id: "owned", label: t("chx.created") }]} />
-          <TabsBar layoutId="ch-sort" className="basis-40" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "members", label: t("ex.sort.popular") }, { id: "new", label: t("ex.sort.recent") }]} />
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]">
+          <TabsBar layoutId="ch-scope" value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.joinedTab") }, { id: "owned", label: t("chx.created") }]} />
+          <TabsBar layoutId="ch-sort" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "members", label: t("ex.sort.popular") }, { id: "new", label: t("ex.sort.recent") }]} />
         </div>
       </div></div>
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Check } from "@/components/icons";
 import { haptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 export type MenuEntry =
   | { type?: "item"; label: string; icon?: ReactNode; hint?: string; onSelect: () => void; destructive?: boolean; disabled?: boolean; checked?: boolean }
@@ -48,11 +49,11 @@ function Entries({ items, kind }: { items: MenuEntry[]; kind: keyof typeof KITS 
 }
 
 /** Declarative dropdown over shadcn DropdownMenu. `trigger` is rendered as the menu button. */
-export function DropdownMenu({ trigger, items, align = "end", side = "bottom" }: { trigger: ReactElement; items: MenuEntry[]; align?: "start" | "center" | "end"; side?: "top" | "bottom" | "left" | "right" }) {
+export function DropdownMenu({ trigger, items, align = "end", side = "bottom", contentClassName }: { trigger: ReactElement; items: MenuEntry[]; align?: "start" | "center" | "end"; side?: "top" | "bottom" | "left" | "right"; contentClassName?: string }) {
   return (
     <UiDropdownMenu onOpenChange={(o) => { if (o) haptic.impact("light"); }}>
       <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent align={align} side={side} sideOffset={6} className="min-w-52">
+      <DropdownMenuContent align={align} side={side} sideOffset={6} className={cn("min-w-52", contentClassName)}>
         <Entries items={items} kind="dropdown" />
       </DropdownMenuContent>
     </UiDropdownMenu>
