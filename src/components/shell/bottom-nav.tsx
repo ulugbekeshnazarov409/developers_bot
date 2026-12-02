@@ -10,7 +10,7 @@ import { useUi } from "@/store/ui-store";
 import { UnreadDot, markPending, usePendingReset, useIsActive } from "./nav-parts";
 
 /**
- * Phone tab bar: five primary destinations, one hit area per tab (icon + label move together).
+ * Phone tab bar: five primary destinations, one hit area per tab (icon only; label kept as aria-label).
  * Opaque surface (no backdrop blur — expensive in Android WebView); labels never wrap, so large system font
  * sizes in Telegram still keep one row.
  */
@@ -20,15 +20,14 @@ function Tab({ item }: { item: NavItem }) {
   const Icon = active ? item.activeIcon : item.icon;
   return (
     <Link
-      href={item.href} prefetch aria-current={active ? "page" : undefined}
+      href={item.href} prefetch aria-current={active ? "page" : undefined} aria-label={t(item.short ?? item.key)}
       onClick={() => { if (!active) { markPending(item.href); haptic.selection(); } }}
-      className="group relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
+      className="group relative flex h-14 min-w-0 flex-1 items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
     >
-      <span className={cn("relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-150", active ? "bg-primary/12 text-primary" : "text-muted-foreground group-active:bg-muted")}>
-        <Icon className="size-[21px]" />
-        {item.id === "notifications" && <UnreadDot className="absolute -right-0.5 -top-1 ring-2 ring-background" />}
+      <span className={cn("relative grid h-10 w-16 place-items-center rounded-full transition-colors duration-150", active ? "bg-primary/12 text-primary" : "text-muted-foreground group-hover:text-foreground group-active:bg-muted")}>
+        <Icon className="size-[28px] transition-transform duration-200 ease-out group-hover:scale-125 group-active:scale-110" />
+        {item.id === "notifications" && <UnreadDot className="absolute right-2 top-1 ring-2 ring-background" />}
       </span>
-      <span className={cn("max-w-full truncate px-0.5 text-[11px] leading-none", active ? "font-semibold text-foreground" : "font-medium text-muted-foreground")}>{t(item.short ?? item.key)}</span>
     </Link>
   );
 }
