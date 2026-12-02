@@ -106,6 +106,7 @@ async function start(chat: number, c: Ctx, payload?: string) {
   }
   if (payload === "phone") return void askPhone(chat, lang);
   if (payload === "location") return void askLocation(chat, lang);
+  if (payload === "help") return void send(chat, helpScreen(c, botUsername()));
   // Install the persistent menu keyboard, then show the dashboard.
   await tgCall("sendMessage", { chat_id: chat, text: s(lang, "welcome", { name: esc(c.firstName) }), ...HTML, reply_markup: replyKeyboard(lang) });
   await send(chat, await homeScreen(c));

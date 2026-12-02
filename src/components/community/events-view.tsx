@@ -1,4 +1,5 @@
 "use client";
+import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useState } from "react";
 import { Clock, MapPin, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
@@ -6,7 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { gradientCss } from "@/lib/channel-theme";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT, type Key } from "@/i18n";
@@ -51,7 +51,7 @@ export function EventsView() {
       <AppBar title={t("ev.title")} />
       <UnderlineTabs layoutId="ev-tabs" value={tab} onChange={(v) => setTab(v as Tab)} items={[{ id: "upcoming", label: t("ev.upcoming") }, { id: "past", label: t("ev.past") }, { id: "mine", label: t("ev.mine"), count: upcoming.filter((e) => e.rsvp).length || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
-        {!rows && <div className="space-y-3 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full" />)}</div>}
+        {!rows && <ListSkeleton rows={4} media="square" />}
         {rows?.map((e) => (
           <div key={e.id} className="post-row hairline-b px-4 py-4 transition-colors hover:bg-secondary/50">
            <div className="flex items-start gap-3.5">

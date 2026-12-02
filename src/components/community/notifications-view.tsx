@@ -1,10 +1,10 @@
 "use client";
+import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BadgeCheckFill, Bell, CheckCheck, HeartFill, MessageSquareFill, UserPlus } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/kit/avatar";
-import { Skeleton } from "@/components/ui/skeleton";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { useT, type Key } from "@/i18n";
 import { timeAgo } from "@/lib/time";
@@ -50,7 +50,7 @@ export function NotificationsView() {
       <AppBar title={t("nav.notifications")} actions={unread > 0 ? <BarButton label={t("notif.markRead")} onClick={() => useCommunity.getState().markAllRead()}><CheckCheck className="size-[18px]" /></BarButton> : undefined} />
       <UnderlineTabs layoutId="nf-tabs" value={scope} onChange={(v) => setScope(v as typeof scope)} items={[{ id: "all", label: t("nf.all") }, { id: "unread", label: t("nf.unreadOnly"), count: unread || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
-        {!loaded && <div className="space-y-3 p-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14 w-full" />)}</div>}
+        {!loaded && <ListSkeleton rows={6} />}
         {loaded && total === 0 && <div className="flex flex-col items-center gap-2 px-6 py-20 text-subtle"><Bell className="size-7" /><p className="text-text-2">{t("notif.empty")}</p></div>}
         {sections.map(([title, rows]) => rows.length > 0 && (
           <section key={title}>

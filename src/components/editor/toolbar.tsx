@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Toggle } from "@/components/ui/toggle";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu } from "@/components/kit/menu";
 import { Popover } from "@/components/kit/popover";
 import { haptic } from "@/lib/haptics";
@@ -16,13 +17,14 @@ import { EmojiPicker } from "./emoji-picker";
 
 export function ToolButton({ label, active, disabled, onClick, children }: { label: string; active?: boolean; disabled?: boolean; onClick?: () => void; children: React.ReactNode }) {
   return (
-    <Toggle
-      aria-label={label} pressed={!!active} disabled={disabled} className="size-9 shrink-0 p-0"
-      onMouseDown={(e) => e.preventDefault()} /* keep editor focus + selection */
-      onPressedChange={() => { haptic.selection(); onClick?.(); }}
-    >
-      {children}
-    </Toggle>
+    <Tooltip>
+      <TooltipTrigger
+        render={<Toggle aria-label={label} pressed={!!active} disabled={disabled} className="size-9 shrink-0 p-0" onMouseDown={(e) => e.preventDefault()} /* keep editor focus + selection */ onPressedChange={() => { haptic.selection(); onClick?.(); }} />}
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -69,11 +71,11 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
   const c = () => editor.chain().focus();
 
   return (
-    <div className="flex items-center gap-0.5 overflow-x-auto px-1.5 py-1.5 [scrollbar-width:none]">
+    <div className="no-scrollbar flex items-center gap-0.5 overflow-x-auto px-1 py-1">
       <DropdownMenu
         side="top" align="start"
         trigger={
-          <button type="button" onMouseDown={(e) => e.preventDefault()} aria-label={t("ed.heading")} className={cn("flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-[length:calc(0.875rem*var(--fs-scale))] font-semibold active:bg-secondary", heading && "bg-primary/12 text-primary")}>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} aria-label={t("ed.heading")} className={cn("flex h-9 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", heading && "bg-muted")}>
             <Heading className="size-[18px]" /> {heading ?? ""} <ChevronDown className="size-3.5 opacity-60" />
           </button>
         }

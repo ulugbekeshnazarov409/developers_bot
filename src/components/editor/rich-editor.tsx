@@ -136,11 +136,13 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
     { label: t("ed.copyMd"), icon: <ClipboardCopy className="size-4" />, onSelect: run((e) => { navigator.clipboard?.writeText(e.getMarkdown()); toast.success(t("ed.copied")); }) },
   ] : [];
 
+  const count = mode === "write" ? (chars ?? 0) : value.length;
   const modes = [{ id: "write", label: t("ed.write") }, { id: "markdown", label: t("ed.markdown") }, { id: "preview", label: t("ed.preview") }];
 
   return (
-    <div className={cn("card-surface overflow-hidden rounded-2xl", className)}>
-      <div className="border-b border-border/70 p-1.5"><TabsBar layoutId="editor-mode" items={modes} value={mode} onChange={(v) => setMode(v as Mode)} /></div>
+    <div className={cn("overflow-hidden rounded-lg border border-input bg-card transition-colors focus-within:border-ring", className)}>
+      <div className="border-b border-border p-1"><TabsBar items={modes} value={mode} onChange={(v) => setMode(v as Mode)} /></div>
+      {mode === "write" && editor && <div className="border-b border-border"><EditorToolbar editor={editor} /></div>}
 
       <div className="relative">
         {/* Keep the editor mounted (state/undo history) and just hide it outside write mode. */}
@@ -198,27 +200,24 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
 
         {mode === "markdown" && (
           <div>
-            <p className="px-4 pt-2.5 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">{t("ed.mdHint")}</p>
+            <p className="px-3.5 pt-2.5 text-xs text-muted-foreground">{t("ed.mdHint")}</p>
             <textarea
               value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} maxLength={MAX} aria-label={t("ed.markdown")}
-              className="min-h-52 w-full resize-y bg-transparent px-4 py-3 font-mono text-[length:calc(0.84375rem*var(--fs-scale))] leading-relaxed outline-none"
+              className="min-h-36 w-full resize-none bg-transparent px-3.5 py-3 font-mono text-[length:calc(0.84375rem*var(--fs-scale))] leading-relaxed outline-none [field-sizing:content]"
             />
           </div>
         )}
 
         {mode === "preview" && (
-          <div className="selectable min-h-40 px-4 py-3">
+          <div className="selectable min-h-36 px-3.5 py-3">
             {value.trim() ? <Markdown content={value} /> : <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("ed.previewEmpty")}</p>}
           </div>
         )}
       </div>
 
-      {mode === "write" && editor && (
-        <div className="border-t border-border/70"><EditorToolbar editor={editor} /></div>
-      )}
-      <div className="flex items-center justify-between border-t border-border/70 px-4 py-1.5 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">
-        <span className="font-mono">MD</span>
-        <span>{t("ed.chars", { n: mode === "write" ? (chars ?? 0) : value.length })} / {MAX}</span>
+      <div className="flex items-center justify-between border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
+        <span>Markdown</span>
+        <span className={cn("tabular-nums", count > MAX * 0.9 && "font-medium text-destructive")}>{count.toLocaleString()} / {MAX.toLocaleString()}</span>
       </div>
     </div>
   );

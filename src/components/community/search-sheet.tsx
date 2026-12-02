@@ -1,4 +1,5 @@
 "use client";
+import { ListSkeleton } from "@/components/skeletons";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -6,7 +7,6 @@ import { Clock, Hash, Search, Users, X } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useChannelText, useT } from "@/i18n";
 import { api } from "@/lib/api";
@@ -89,7 +89,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
             </div>
           )}
 
-          {loading && !data && <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-lg" />)}</div>}
+          {loading && !data && <ListSkeleton rows={3} className="-mx-4" />}
           {empty && <p className="py-10 text-center text-[length:calc(0.9375rem*var(--fs-scale))] text-muted-foreground">{t("search.empty")}</p>}
 
           <AnimatePresence initial={false}>
