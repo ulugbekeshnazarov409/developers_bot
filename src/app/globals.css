@@ -2,11 +2,10 @@
 @import "tw-animate-css";
 /* Official shadcn/ui (Base UI) style layer: maps the `cn-*` classes used by components in src/components/ui */
 @import "./shadcn-nova.css";
+/* official shadcn variants (data-open, data-checked, data-horizontal, …) used by the Base UI components */
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* shadcn (base) styles target data-horizontal/vertical; some Base UI 1.9 parts only emit data-orientation */
-@custom-variant data-horizontal (&:where([data-horizontal], [data-orientation="horizontal"]));
-@custom-variant data-vertical (&:where([data-vertical], [data-orientation="vertical"]));
 /* Sidebar shows labels: "expanded" from tablets up, "auto" from wide screens, never when "collapsed". */
 @custom-variant sb-open {
   @media (width >= 48rem) { &:where([data-sidebar="expanded"] *) { @slot; } }
