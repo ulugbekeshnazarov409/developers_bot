@@ -12,7 +12,7 @@ import { usePrefs } from "@/store/prefs-store";
  */
 export function AppearanceApplier({ children }: { children: React.ReactNode }) {
   const p = usePrefs();
-  const { theme, ui, accent, customAccent, density, radius, motion, layout, background, showMeta, showAvatars, code, type } = p;
+  const { theme, ui, accent, customAccent, density, radius, motion, layout, background, sidebar, contrast, focusRing, showMeta, showAvatars, code, type } = p;
 
   // colour scheme (+ live OS / Telegram theme changes)
   useEffect(() => {
@@ -25,10 +25,11 @@ export function AppearanceApplier({ children }: { children: React.ReactNode }) {
     return () => { tg?.offEvent("themeChanged", paint); mq.removeEventListener("change", paint); };
   }, [theme]);
 
-  // accent colour ("telegram" = the style's own default; "neutral" follows the foreground colour)
+  // accent colour: "iris"/"telegram" are light/dark-aware CSS presets ([data-accent]); "neutral" follows the foreground
   useEffect(() => {
     const root = document.documentElement.style;
-    if (accent === "telegram") { root.removeProperty("--primary"); root.removeProperty("--primary-foreground"); return; }
+    document.documentElement.dataset.accent = accent;
+    if (accent === "iris" || accent === "telegram") { root.removeProperty("--primary"); root.removeProperty("--primary-foreground"); return; }
     if (accent === "neutral") { root.setProperty("--primary", "var(--foreground)"); root.setProperty("--primary-foreground", "var(--background)"); return; }
     const hex = accent === "custom" ? customAccent : ACCENTS[accent];
     if (!hex) return;
@@ -40,10 +41,11 @@ export function AppearanceApplier({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const d = document.documentElement.dataset;
     d.style = ui; d.density = density; d.radius = radius; d.layout = layout; d.bg = background; d.motion = motion;
+    d.sidebar = sidebar; d.contrast = contrast; d.focus = focusRing;
     d.meta = showMeta ? "on" : "off"; d.avatars = showAvatars ? "on" : "off";
     d.codeTheme = code.theme; d.codeWrap = code.wrap ? "on" : "off"; d.codeLines = code.lineNumbers ? "on" : "off";
     d.rendering = type.rendering;
-  }, [ui, density, radius, layout, background, motion, showMeta, showAvatars, code, type.rendering]);
+  }, [ui, density, radius, layout, background, motion, sidebar, contrast, focusRing, showMeta, showAvatars, code, type.rendering]);
 
   // typography metrics (instant)
   useEffect(() => {

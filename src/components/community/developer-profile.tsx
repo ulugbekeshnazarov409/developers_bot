@@ -27,7 +27,7 @@ type Tab = "overview" | "posts" | "discussions" | "activity" | "about";
 const LEVEL_KEY: Record<string, Key> = { junior: "level.junior.l", middle: "level.middle.l", senior: "level.senior.l" };
 
 function Stat({ label, value }: { label: string; value: number }) {
-  return <div><p className="t-title tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta">{label}</p></div>;
+  return <div><p className="font-mono text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta">{label}</p></div>;
 }
 
 function Activity({ id }: { id: string }) {
@@ -103,15 +103,15 @@ export function DeveloperProfile({ id }: { id?: string }) {
   return (
     <>
       <AppBar
-        title={isMe ? t("nav.profile") : view.name} back={!isMe}
+        title={isMe ? t("nav.profile") : view.name} back={!isMe} parent={isMe ? undefined : { label: t("nav.developers"), href: "/developers" }}
         actions={isMe ? <BarButton label={t("nav.settings")} onClick={() => router.push("/settings")}><Settings className="size-[18px]" /></BarButton> : undefined}
       />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[var(--feed-w)]">
           <header className="pb-4">
-            <div className="h-24 sm:h-28" style={{ background: gradientCss(view.id ?? "me", 135) }} aria-hidden />
+            <div className="profile-banner h-24 sm:h-32 md:mx-4 md:mt-4 md:rounded-lg" style={{ "--g": gradientCss(view.id ?? "me", 135) } as React.CSSProperties} aria-hidden />
             <div className="px-4">
-              <div className="-mt-9 flex items-end justify-between gap-3">
+              <div className="relative -mt-9 flex items-end justify-between gap-3 md:px-4">
                 <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-[72px] text-2xl ring-4 ring-background" />
                 {isMe
                   ? <Button size="sm" variant="secondary" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
@@ -125,7 +125,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
             {view.bio ? <p className="prose-body mt-4 text-[length:calc(0.9375rem*var(--fs-scale))]">{view.bio}</p> : isMe ? <p className="t-meta mt-4">{t("dev.noBio")}</p> : null}
             {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-text-2">{s}</span>)}</div>}
-            <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-3">
+            <div className="mt-5 grid auto-cols-fr grid-flow-col divide-x divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)] *:px-3 *:py-2.5">
               {!isMe && <Stat label={t("dev.reputation")} value={view.reputation} />}
               {!isMe && <Stat label={t("dev.followers")} value={view.followers} />}
               <Stat label={t("dev.following")} value={view.followingCount} />

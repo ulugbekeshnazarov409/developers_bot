@@ -20,15 +20,22 @@ export const prefsSchema = z.object({
   v: z.literal(1),
   updatedAt: z.number(),
   theme: z.enum(["dark", "light", "system", "telegram"]),
-  /** expressive = colourful Telegram-style look; minimal = restrained monochrome */
-  ui: z.enum(["expressive", "minimal"]).default("expressive"),
-  accent: z.enum(["telegram", "neutral", "blue", "violet", "emerald", "amber", "rose", "custom"]),
+  /** Design revision the prefs were last upgraded to (see upgradePrefs). */
+  design: z.number().default(1),
+  /** studio = precise neutral product UI (default); expressive = colourful Telegram-style; minimal = monochrome */
+  ui: z.enum(["studio", "expressive", "minimal"]).default("studio"),
+  accent: z.enum(["iris", "telegram", "neutral", "blue", "violet", "emerald", "amber", "rose", "custom"]),
   customAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   density: z.enum(["compact", "comfortable", "spacious"]),
   radius: z.enum(["sharp", "subtle", "rounded"]),
   motion: z.enum(["full", "reduced", "minimal"]),
   layout: z.enum(["standard", "wide", "compact"]),
   background: z.enum(["solid", "contrast"]),
+  /** Desktop sidebar: expanded (labels), collapsed (icon rail), auto (rail on laptops, labels on wide screens) */
+  sidebar: z.enum(["auto", "expanded", "collapsed"]).default("auto"),
+  contrast: z.enum(["normal", "high"]).default("normal"),
+  /** "always" shows focus rings on mouse interaction too (keyboard users always get them) */
+  focusRing: z.enum(["keyboard", "always"]).default("keyboard"),
   showMeta: z.boolean(),
   showAvatars: z.boolean(),
   code: z.object({ theme: z.enum(["auto", "dark", "light"]), lineNumbers: z.boolean(), wrap: z.boolean() }),
@@ -39,19 +46,41 @@ export type Prefs = z.infer<typeof prefsSchema>;
 export type TypePrefs = z.infer<typeof typeSchema>;
 
 export const TYPE_DEFAULTS: TypePrefs = {
-  ui: "inter", heading: "inter", body: "inter", code: "jetbrains-mono",
-  weight: 400, baseSize: 16, headingScale: 1, lineHeight: 1.55, letterSpacing: 0, paragraphGap: 0.75, codeSize: 13, readWidth: 680, rendering: "antialiased",
+  ui: "geist", heading: "geist", body: "geist", code: "geist-mono",
+  weight: 400, baseSize: 15, headingScale: 1, lineHeight: 1.55, letterSpacing: -0.005, paragraphGap: 0.75, codeSize: 13, readWidth: 680, rendering: "antialiased",
 };
 
 export const PREF_DEFAULTS: Prefs = {
-  v: 1, updatedAt: 0, theme: "system", ui: "expressive", accent: "telegram", customAccent: "#6366f1",
+  v: 1, updatedAt: 0, design: 2, theme: "system", ui: "studio", accent: "iris", customAccent: "#6366f1",
+  sidebar: "auto", contrast: "normal", focusRing: "keyboard",
   density: "comfortable", radius: "rounded", motion: "full", layout: "standard", background: "contrast",
   showMeta: true, showAvatars: true, code: { theme: "auto", lineNumbers: false, wrap: false }, type: TYPE_DEFAULTS,
 };
 
+export const DESIGN_REVISION = 2;
+
+/**
+ * Moves prefs saved by an older design revision onto the new defaults, but only where the user had kept the
+ * old default (a deliberate choice is never overwritten).
+ */
+export function upgradePrefs<T extends Partial<Prefs>>(p: T): T {
+  if ((p.design ?? 1) >= DESIGN_REVISION) return p;
+  const out: Partial<Prefs> = { ...p, design: DESIGN_REVISION };
+  if (!p.ui || p.ui === "expressive") out.ui = "studio";
+  if (!p.accent || p.accent === "telegram") out.accent = "iris";
+  if (p.type) {
+    const t = { ...p.type };
+    if (t.ui === "inter" && t.heading === "inter" && t.body === "inter") { t.ui = "geist"; t.heading = "geist"; t.body = "geist"; }
+    if (t.code === "jetbrains-mono") t.code = "geist-mono";
+    out.type = t;
+  }
+  return out as T;
+}
+
 /** Typography presets (one-click font pairings + metrics). */
-export type PresetId = "swiss" | "linear" | "editorial" | "classic" | "geometric" | "mono" | "reading" | "compact";
+export type PresetId = "studio" | "swiss" | "linear" | "editorial" | "classic" | "geometric" | "mono" | "reading" | "compact";
 export const TYPE_PRESETS: Record<PresetId, Partial<TypePrefs>> = {
+  studio: { ui: "geist", heading: "geist", body: "geist", code: "geist-mono", weight: 400, baseSize: 15, headingScale: 1, lineHeight: 1.55, letterSpacing: -0.005, paragraphGap: 0.75, readWidth: 680 },
   swiss: { ui: "inter", heading: "inter", body: "inter", code: "jetbrains-mono", weight: 400, baseSize: 16, headingScale: 1.05, lineHeight: 1.5, letterSpacing: -0.01, paragraphGap: 0.7, readWidth: 680 },
   linear: { ui: "inter-tight", heading: "inter-tight", body: "inter", code: "geist-mono", weight: 500, baseSize: 15, headingScale: 1, lineHeight: 1.5, letterSpacing: -0.012, paragraphGap: 0.65, readWidth: 700 },
   editorial: { ui: "inter", heading: "space-grotesk", body: "ibm-plex-sans", code: "ibm-plex-mono", weight: 400, baseSize: 17, headingScale: 1.2, lineHeight: 1.7, letterSpacing: 0, paragraphGap: 1, readWidth: 640 },

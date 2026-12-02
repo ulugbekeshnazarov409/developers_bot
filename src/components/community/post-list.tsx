@@ -27,7 +27,7 @@ export function PostSkeleton({ rows = 4 }: { rows?: number }) {
 }
 
 /** Feed list bound to a server feed (cursor-paginated, pull-to-refresh, infinite scroll). */
-export function PostList({ feed, filter, empty, onTag, className }: { feed: FeedKey | string; filter?: (p: Post) => boolean; empty: React.ReactNode; onTag?: (t: string) => void; className?: string }) {
+export function PostList({ feed, filter, empty, onTag, className, header }: { feed: FeedKey | string; filter?: (p: Post) => boolean; empty: React.ReactNode; onTag?: (t: string) => void; className?: string; /** scrolls with the list */ header?: React.ReactNode }) {
   const { t } = useT();
   const router = useRouter();
   const state = useCommunity((s) => s.feeds[feed]);
@@ -58,14 +58,15 @@ export function PostList({ feed, filter, empty, onTag, className }: { feed: Feed
 
   return (
     <PullToRefresh onRefresh={() => loadFeed(feed, true)} className={className ?? "min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
-      {showSkeleton && <PostSkeleton />}
+      {header}
+      {showSkeleton && <div className="feed-frame"><PostSkeleton /></div>}
       {state?.status === "error" && state.ids.length === 0 && (
         <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
           <AlertCircle className="size-8 text-subtle" /><p className="text-text-2">{t("err.load")}</p>
           <Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>
         </div>
       )}
-      <motion.div initial={false}>
+      <motion.div initial={false} className={list.length ? "feed-frame" : undefined}>
         {list.map((p) => <div key={p.id} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></div>)}
       </motion.div>
       <div ref={sentinel} className="py-6 text-center">

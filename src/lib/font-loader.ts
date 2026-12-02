@@ -3,14 +3,14 @@ import { fallbackStack, fontMeta } from "@/lib/fonts";
 
 /**
  * On-demand font loading. Only the families a user actually selects are fetched:
- *  - Inter + JetBrains Mono are preloaded in the root layout (CSS variables).
+ *  - Geist + Geist Mono are preloaded in the root layout; Inter + JetBrains Mono are declared there too
+ *    (CSS variables) but only downloaded once a rule actually uses them.
  *  - Every other family is a separate `next/font/google` module, code-split behind a dynamic import
  *    (self-hosted by Next.js — no browser requests to Google).
  *  - General Sans is not on Google Fonts; its Fontshare stylesheet is injected only when selected.
  */
 const loaders: Record<string, () => Promise<{ font: { style: { fontFamily: string } } }>> = {
   "inter-tight": () => import("@/fonts/inter-tight"),
-  geist: () => import("@/fonts/geist"),
   manrope: () => import("@/fonts/manrope"),
   "plus-jakarta-sans": () => import("@/fonts/plus-jakarta-sans"),
   "dm-sans": () => import("@/fonts/dm-sans"),
@@ -22,7 +22,6 @@ const loaders: Record<string, () => Promise<{ font: { style: { fontFamily: strin
   onest: () => import("@/fonts/onest"),
   urbanist: () => import("@/fonts/urbanist"),
   "instrument-sans": () => import("@/fonts/instrument-sans"),
-  "geist-mono": () => import("@/fonts/geist-mono"),
   "ibm-plex-mono": () => import("@/fonts/ibm-plex-mono"),
   "fira-code": () => import("@/fonts/fira-code"),
   "roboto-mono": () => import("@/fonts/roboto-mono"),
@@ -38,8 +37,11 @@ export function loadFont(id: string): Promise<string> {
   const fb = fallbackStack(id);
   let p: Promise<string>;
 
-  if (id === "inter") p = Promise.resolve(`var(--font-inter), ${fb}`);
+  if (id === "geist") p = Promise.resolve(`var(--font-geist), ${fb}`);
+  else if (id === "geist-mono") p = Promise.resolve(`var(--font-geist-mono), ${fb}`);
+  else if (id === "inter") p = Promise.resolve(`var(--font-inter), ${fb}`);
   else if (id === "jetbrains-mono") p = Promise.resolve(`var(--font-jetbrains), ${fb}`);
+  else if (meta?.source === "system") p = Promise.resolve(fb);
   else if (meta?.source === "fontshare") {
     p = new Promise((resolve) => {
       const link = document.createElement("link");

@@ -17,7 +17,7 @@ import { usePrefs } from "@/store/prefs-store";
 import { Group, Row } from "./field";
 
 const ACCENTS = [
-  { id: "telegram", css: "linear-gradient(135deg,#3390ec,#8774e1)" }, { id: "neutral", css: "var(--foreground)" }, { id: "blue", css: "#3b82f6" }, { id: "violet", css: "#8b5cf6" },
+  { id: "iris", css: "#5b5bd6" }, { id: "telegram", css: "linear-gradient(135deg,#3390ec,#8774e1)" }, { id: "neutral", css: "var(--foreground)" }, { id: "blue", css: "#3b82f6" }, { id: "violet", css: "#8b5cf6" },
   { id: "emerald", css: "#10b981" }, { id: "amber", css: "#f59e0b" }, { id: "rose", css: "#f43f5e" },
 ] as const;
 
@@ -43,7 +43,7 @@ export function AppearanceSettings() {
 
   return (
     <>
-      <AppBar title={t("ap.title")} back actions={<Button size="sm" variant="ghost" onClick={resetAll}><RotateCcw className="size-4" /> {t("common.reset")}</Button>} />
+      <AppBar title={t("ap.title")} back parent={{ label: t("nav.settings"), href: "/settings" }} actions={<Button size="sm" variant="ghost" onClick={resetAll}><RotateCcw className="size-4" /> {t("common.reset")}</Button>} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 p-4 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-6">
           <div className="space-y-6">
@@ -55,7 +55,7 @@ export function AppearanceSettings() {
 
             <Group title={t("ap.style")} hint={t("ap.style.hint")}>
               <Row label="" stack>
-                <TabsBar layoutId="ap-style" value={p.ui} onChange={(v) => set({ ui: v as Prefs["ui"] })} items={[{ id: "expressive", label: t("ap.style.expressive") }, { id: "minimal", label: t("ap.style.minimal") }]} />
+                <TabsBar layoutId="ap-style" value={p.ui} onChange={(v) => set({ ui: v as Prefs["ui"] })} items={[{ id: "studio", label: t("ap.style.studio") }, { id: "expressive", label: t("ap.style.expressive") }, { id: "minimal", label: t("ap.style.minimal") }]} />
               </Row>
             </Group>
 
@@ -85,6 +85,11 @@ export function AppearanceSettings() {
             <Group title={t("ap.radius")}><Row label="" stack><Seg prop="radius" options={[{ id: "sharp", key: "ap.radius.sharp" }, { id: "subtle", key: "ap.radius.subtle" }, { id: "rounded", key: "ap.radius.rounded" }]} /></Row></Group>
             <Group title={t("ap.motion")} hint={t("ap.motion.hint")}><Row label="" stack><Seg prop="motion" options={[{ id: "full", key: "ap.motion.full" }, { id: "reduced", key: "ap.motion.reduced" }, { id: "minimal", key: "ap.motion.minimal" }]} /></Row></Group>
             <Group title={t("ap.layout")}><Row label="" stack><Seg prop="layout" options={[{ id: "standard", key: "ap.layout.standard" }, { id: "wide", key: "ap.layout.wide" }, { id: "compact", key: "ap.layout.compact" }]} /></Row></Group>
+            <Group title={t("ap.sidebar")} hint={t("ap.sidebar.hint")}><Row label="" stack><Seg prop="sidebar" options={[{ id: "auto", key: "ap.sidebar.auto" }, { id: "expanded", key: "ap.sidebar.expanded" }, { id: "collapsed", key: "ap.sidebar.collapsed" }]} /></Row></Group>
+            <Group title={t("ap.a11y")}>
+              <Row label={t("ap.contrast")} hint={t("ap.contrast.hint")}><Switch checked={p.contrast === "high"} onCheckedChange={(v) => set({ contrast: v ? "high" : "normal" })} aria-label={t("ap.contrast")} /></Row>
+              <Row label={t("ap.focus")} hint={t("ap.focus.hint")}><Switch checked={p.focusRing === "always"} onCheckedChange={(v) => set({ focusRing: v ? "always" : "keyboard" })} aria-label={t("ap.focus")} /></Row>
+            </Group>
             <Group title={t("ap.background")}><Row label="" stack><Seg prop="background" options={[{ id: "contrast", key: "ap.background.contrast" }, { id: "solid", key: "ap.background.solid" }]} /></Row></Group>
 
             <Group title={t("ap.postWidth")}>
@@ -112,7 +117,7 @@ export function AppearanceSettings() {
             <div className="surface overflow-hidden rounded-lg">
               <p className="t-overline hairline-b bg-secondary/40 px-4 py-2">{t("ap.preview")}</p>
               <div className="pointer-events-none"><PostRow post={PREVIEW_POST} onOpen={() => {}} /></div>
-              <div className="hairline-b flex items-center gap-3 px-4 py-3"><Avatar name="Dev Bot" id="devbot" /><div className="flex gap-2"><Button size="sm" noHaptic>{t("ch.join")}</Button><Button size="sm" variant="secondary" noHaptic>{t("mem.follow")}</Button><Button size="sm" variant="outline" noHaptic>{t("post.share")}</Button></div></div>
+              <div className="hairline-b flex items-center gap-3 px-4 py-3"><Avatar name="Dev Bot" id="devbot" /><div className="flex flex-wrap gap-2"><Button size="sm" noHaptic>{t("ch.join")}</Button><Button size="sm" variant="secondary" noHaptic>{t("mem.follow")}</Button><Button size="sm" variant="outline" noHaptic>{t("post.share")}</Button></div></div>
               <div className="px-4 py-3"><Markdown content={"> `inline code` · **bold** · [link](https://example.com)\n\n- [x] done\n- [ ] todo"} /></div>
             </div>
             <p className="t-meta mt-3 hidden px-1 lg:block">{t("set.synced")}</p>

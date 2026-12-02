@@ -1,7 +1,7 @@
 "use client";
 import { create } from "zustand";
 
-/** Cross-page UI state: global composer, post sheet and channel sheets (opened from anywhere). */
+/** Cross-page UI state: global composer, post sheet, channel sheets and the command palette (opened from anywhere). */
 type UiState = {
   composerOpen: boolean;
   composerChannel: string | null;
@@ -14,6 +14,9 @@ type UiState = {
   /** "new" = create form, a channel id = edit form, null = closed */
   channelEditor: string | null;
   setChannelEditor: (v: string | null) => void;
+  /** ⌘K command palette */
+  paletteOpen: boolean;
+  setPalette: (open: boolean) => void;
 };
 
 export const useUi = create<UiState>()((set) => ({
@@ -23,4 +26,5 @@ export const useUi = create<UiState>()((set) => ({
   postId: null, openPost: (id) => set({ postId: id }),
   channelSheetId: null, openChannel: (id) => set({ channelSheetId: id }),
   channelEditor: null, setChannelEditor: (v) => set({ channelEditor: v }),
+  paletteOpen: false, setPalette: (open) => set({ paletteOpen: open }),
 }));

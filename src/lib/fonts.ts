@@ -1,4 +1,5 @@
 /** Curated font library (metadata only — safe for server + client). */
+/** "system" = the OS interface font (SF Pro / Segoe UI / Roboto) — zero download. */
 export type FontCategory = "sans" | "mono" | "display";
 export type FontMeta = {
   id: string;
@@ -7,13 +8,14 @@ export type FontMeta = {
   /** Has Cyrillic glyphs (Russian UI). Latin-only fonts fall back per-glyph. */
   cyrillic: boolean;
   /** "next" = bundled by next/font (self-hosted); "fontshare" = third-party CSS (loaded only if selected) */
-  source: "preloaded" | "next" | "fontshare";
+  source: "preloaded" | "next" | "fontshare" | "system";
 };
 
 export const FONTS: FontMeta[] = [
-  { id: "inter", label: "Inter", category: "sans", cyrillic: true, source: "preloaded" },
+  { id: "geist", label: "Geist", category: "sans", cyrillic: true, source: "preloaded" },
+  { id: "inter", label: "Inter", category: "sans", cyrillic: true, source: "next" },
+  { id: "system", label: "System", category: "sans", cyrillic: true, source: "system" },
   { id: "inter-tight", label: "Inter Tight", category: "sans", cyrillic: true, source: "next" },
-  { id: "geist", label: "Geist", category: "sans", cyrillic: true, source: "next" },
   { id: "manrope", label: "Manrope", category: "sans", cyrillic: true, source: "next" },
   { id: "plus-jakarta-sans", label: "Plus Jakarta Sans", category: "sans", cyrillic: false, source: "next" },
   { id: "dm-sans", label: "DM Sans", category: "sans", cyrillic: false, source: "next" },
@@ -26,8 +28,8 @@ export const FONTS: FontMeta[] = [
   { id: "urbanist", label: "Urbanist", category: "sans", cyrillic: false, source: "next" },
   { id: "general-sans", label: "General Sans", category: "sans", cyrillic: false, source: "fontshare" },
   { id: "instrument-sans", label: "Instrument Sans", category: "sans", cyrillic: false, source: "next" },
-  { id: "jetbrains-mono", label: "JetBrains Mono", category: "mono", cyrillic: true, source: "preloaded" },
-  { id: "geist-mono", label: "Geist Mono", category: "mono", cyrillic: true, source: "next" },
+  { id: "geist-mono", label: "Geist Mono", category: "mono", cyrillic: true, source: "preloaded" },
+  { id: "jetbrains-mono", label: "JetBrains Mono", category: "mono", cyrillic: true, source: "next" },
   { id: "ibm-plex-mono", label: "IBM Plex Mono", category: "mono", cyrillic: true, source: "next" },
   { id: "fira-code", label: "Fira Code", category: "mono", cyrillic: true, source: "next" },
   { id: "roboto-mono", label: "Roboto Mono", category: "mono", cyrillic: true, source: "next" },

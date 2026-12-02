@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Bar, BarChart, XAxis } from "recharts";
 import { AppBar } from "@/components/app-bar";
+import { useT } from "@/i18n";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -54,11 +55,12 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 /** Living reference of the official shadcn/ui (Base UI) components shipped in src/components/ui. */
 export function ComponentsGallery() {
+  const { t } = useT();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [progress] = useState(64);
   return (
     <TooltipProvider>
-      <AppBar title="shadcn/ui" back />
+      <AppBar title="shadcn/ui" back parent={{ label: t("nav.settings"), href: "/settings" }} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-2xl space-y-8 p-4 pb-16">
           <Block title="Buttons"><div className="flex flex-wrap gap-2"><Button>Default</Button><Button variant="secondary">Secondary</Button><Button variant="outline">Outline</Button><Button variant="ghost">Ghost</Button><Button variant="destructive">Delete</Button><Button disabled><Spinner /> Loading</Button></div>

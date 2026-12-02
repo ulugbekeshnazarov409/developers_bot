@@ -24,7 +24,7 @@ export function ChannelPage({ id }: { id: string }) {
   return (
     <>
       <AppBar
-        title={chText.name(channel.id, channel.name)} back
+        title={chText.name(channel.id, channel.name)} back parent={{ label: t("nav.channels"), href: "/channels" }}
         actions={
           <>
             <BarButton label={t("chx.share")} onClick={() => shareChannel(channel.id, channel.name)}><Share2 className="size-[18px]" /></BarButton>

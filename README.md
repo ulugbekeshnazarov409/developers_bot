@@ -10,11 +10,15 @@ AI developer assistant as a Telegram Mini App. Next.js 16 · TypeScript · Tailw
 - Desktop browser renders a phone-sized preview
 
 ## Design system
-Tokens live in `src/app/globals.css` (colour, typography, spacing via `--spacing`, radius, elevation, motion). Every user preference is a CSS variable / data attribute applied by `AppearanceApplier`.
-- **Palette:** premium monochrome (`#09090B / #111113 / #18181B / #27272A`), restrained accent (neutral by default; blue, violet, emerald, amber, rose, custom HEX).
-- **Settings → Appearance:** theme (dark / light / system / Telegram), accent, density, corner radius, motion (full / reduced / minimal), layout, background, metadata & avatars, code-block options, content width — with live preview.
-- **Settings → Typography Studio:** 20 font families, separate UI / heading / body / code fonts, weight, size, heading scale, line height, letter spacing, paragraph spacing, code size, reading width, rendering, 8 presets, live preview. Fonts are loaded **on demand** (one dynamic `next/font/google` module per family; only Inter is preloaded). Preferences persist locally and sync to the user profile (`User.preferences`).
-- **Shell:** adaptive — sidebar ≥ lg, docked bottom bar (Home · Explore · Create · Notifications · More) on phones / narrow Telegram windows.
+Tokens live in `src/app/globals.css` (colour, typography, spacing via `--spacing`, radius, elevation, motion). Every user preference is a CSS variable / data attribute applied before first paint by `lib/boot-script.ts` and kept in sync by `AppearanceApplier`.
+- **Styles:** `studio` (default) — neutral tone steps + hairlines, one accent, quiet elevation; `expressive` — colourful, Telegram-like; `minimal` — monochrome. Selected with `<html data-style>`.
+- **Colour tokens:** `--background / --surface / --elevated / --fill / --fill-hover`, `--border / --border-strong`, `--foreground / --text-2 / --text-3`, `--primary` (+ `--primary-soft`, `--primary-text`), semantic `--success / --warning / --destructive / --info`, `--shadow-1 / -2 / -pop`. Accent presets `iris` (default) and `telegram` adapt to light/dark via `[data-accent]`; blue, violet, emerald, amber, rose and custom HEX are set inline.
+- **Typography:** Geist Sans + Geist Mono preloaded (`--font-geist`, `--font-geist-mono`); Inter, System and 16 more families load on demand. Utility classes `t-display / t-title / t-section / t-meta / t-overline`.
+- **Settings → Appearance:** theme, style, accent, density, radius, motion, layout, **sidebar (auto / expanded / icons only)**, **high contrast**, **always-visible focus rings**, background, metadata & avatars, code blocks, content width — with live preview.
+- **Settings → Typography Studio:** UI / heading / body / code fonts, weight, size, heading scale, line height, letter spacing, paragraph spacing, code size, reading width, rendering, 9 presets (incl. Studio/Geist), live preview. Preferences persist locally and sync to the user profile (`User.preferences`); `upgradePrefs` moves users still on old defaults to the new design once.
+- **Shell:** sidebar from tablets up (`sb-open:` variant follows the sidebar preference; ⌘/Ctrl+B toggles), docked bottom bar on phones / narrow Telegram windows. Page headers (`AppBar`) carry breadcrumbs and, from tablets up, the global cluster: ⌘K search, notifications, theme menu, account menu.
+- **Command palette (⌘/Ctrl+K, `/`):** jump to any page, run actions (new post `N`, new channel, theme, appearance, typography) and live-search posts, people and channels (`/api/search`).
+- **Home dashboard:** greeting, quick actions, your reputation / posts / followers / joined channels (from `/api/members/:id`) and the latest notifications — real data only.
 - **AI Assistant:** provider-agnostic (`src/lib/ai/provider.ts`); the bundled provider is an explicitly-labelled demo, not a model.
 
 ## Channels & Telegram integration

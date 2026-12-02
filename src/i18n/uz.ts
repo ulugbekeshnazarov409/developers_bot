@@ -348,7 +348,7 @@ export const uz = {
   "ap.style": "Interfeys uslubi",
   "ap.style.expressive": "Jonli",
   "ap.style.minimal": "Minimal",
-  "ap.style.hint": "Jonli — rangli, yumaloq, Telegram uslubida. Minimal — monoxrom va cheklangan.",
+  "ap.style.hint": "Studio — aniq, neytral, bitta urg'u rangi bilan. Jonli — rangli, Telegram uslubida. Minimal — monoxrom.",
   "ap.accent.telegram": "Telegram",
   "bot.welcome": "Salom, {name}! 👋 Developer Community — dasturchilar jamiyati.\n\nIlovani oching, kanallarga qo'shiling va savol bering. Buyruqlar: /help",
   "bot.help": "Buyruqlar:\n/app — ilovani ochish\n/profile — profilingiz\n/channels — kanallar\n/events — tadbirlar\n/nearby — yaqin atrofdagi dasturchilar\n/phone — raqamni ulashish\n/location — joylashuvni ulashish\n/language — tilni almashtirish\n/help — yordam",
@@ -400,6 +400,9 @@ export const uz = {
   "bot.postGone": "Bu post topilmadi.",
   "bot.postOpen": "📝 {title}",
   "err.session": "Sessiya eskirdi — ilovani yopib qayta oching", "err.v.title": "Sarlavha 5–120 belgi bo'lishi kerak", "err.v.body": "Matn kamida 10 belgi bo'lishi kerak", "err.v.tags": "Ko'pi bilan 4 ta teg, har biri 24 belgigacha", "err.validation": "Maydonlarni tekshirib qayta urinib ko'ring", "err.notFound": "Topilmadi — o'chirilgan bo'lishi mumkin", "err.rate": "So'rovlar juda ko'p, biroz kuting", "err.server": "Server xatosi, birozdan keyin urinib ko'ring", "composer.needTitle": "Sarlavha: yana {n} belgi", "composer.needBody": "Matn: yana {n} belgi", "composer.ready": "Nashrga tayyor",
+  "ap.style.studio": "Studio", "ap.accent.iris": "Iris", "ap.sidebar": "Yon panel", "ap.sidebar.hint": "Kompyuter va planshet ko'rinishi", "ap.sidebar.auto": "Avto", "ap.sidebar.expanded": "Kengaygan", "ap.sidebar.collapsed": "Faqat belgilar", "ap.a11y": "Qulaylik", "ap.contrast": "Yuqori kontrast", "ap.contrast.hint": "Aniqroq chegaralar va matnlar", "ap.focus": "Fokusni doim ko'rsatish", "ap.focus.hint": "Sichqoncha va teginishda ham fokus halqasi", "ty.preset.studio": "Studio (Geist)",
+  "cmd.title": "Buyruqlar paneli", "cmd.hint": "Sahifaga o'ting, amal bajaring yoki qidiring", "cmd.placeholder": "Post, odam, kanal qidiring yoki buyruq yozing…", "cmd.searchShort": "Qidirish…", "cmd.searching": "Qidirilmoqda…", "cmd.empty": "Hech narsa topilmadi", "cmd.posts": "Postlar", "cmd.people": "Odamlar", "cmd.channels": "Kanallar", "cmd.actions": "Amallar", "cmd.goTo": "O'tish", "cmd.newPost": "Yangi post", "cmd.newChannel": "Yangi kanal", "cmd.themeLight": "Yorug' mavzuga o'tish", "cmd.themeDark": "Qorong'i mavzuga o'tish", "cmd.themeSystem": "Tizim mavzusi", "cmd.appearance": "Ko'rinish", "cmd.typography": "Tipografiya", "cmd.navigate": "tanlash", "cmd.open": "ochish", "cmd.close": "yopish", "cmd.theme": "Mavzu", "cmd.account": "Akkaunt", "cmd.collapse": "Panelni yig'ish", "cmd.expand": "Panelni yoyish",
+  "dash.morning": "Xayrli tong", "dash.afternoon": "Xayrli kun", "dash.evening": "Xayrli kech", "dash.night": "Xayrli tun", "dash.unread": "{n} ta yangi bildirishnoma", "dash.caughtUp": "Yangi bildirishnoma yo'q", "dash.going": "{n} ta tadbirga borasiz", "dash.jump": "Tez o'tish", "dash.ask": "Savol berish", "dash.findDevs": "Dasturchilarni topish", "dash.reputation": "Obro'", "dash.posts": "Postlar", "dash.followers": "Obunachilar", "dash.channels": "Kanallar", "dash.activity": "So'nggi faollik", "dash.noActivity": "Hali faollik yo'q — birinchi postingizni yozing", "dash.n.like": "yoqtirdi:", "dash.n.comment": "izoh qoldirdi:", "dash.n.follow": "sizga obuna bo'ldi", "dash.n.solved": "javobingizni qabul qildi:",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

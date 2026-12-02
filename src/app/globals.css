@@ -4,6 +4,11 @@
 @import "./shadcn-nova.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Sidebar shows labels: "expanded" from tablets up, "auto" from wide screens, never when "collapsed". */
+@custom-variant sb-open {
+  @media (width >= 48rem) { &:where([data-sidebar="expanded"] *) { @slot; } }
+  @media (width >= 80rem) { &:where([data-sidebar="auto"] *) { @slot; } }
+}
 
 /* ════════════════════════════════════════════════════════════════════
    DEVBOT DESIGN SYSTEM
@@ -29,13 +34,14 @@
   --destructive: #dc2626;
   --success: #16a34a;
   --warning: #d97706;
+  --info: #2563eb;
   --ring: color-mix(in oklab, var(--foreground) 40%, transparent);
 
   /* ── typography (set by AppearanceApplier) ── */
-  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-ui);
   --font-body: var(--font-ui);
-  --font-code: var(--font-jetbrains), ui-monospace, monospace;
+  --font-code: var(--font-geist-mono), ui-monospace, monospace;
   --fw-base: 400;
   --fs-scale: 1;              /* base size / 16 */
   --hs: 1;                    /* heading scale */
@@ -82,6 +88,7 @@
   --destructive: #f87171;
   --success: #4ade80;
   --warning: #fbbf24;
+  --info: #60a5fa;
   --shadow-1: none;
   --shadow-2: 0 8px 24px -12px rgb(0 0 0 / 0.6);
   --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.7), 0 0 0 1px var(--border);
@@ -90,18 +97,88 @@
   --tok-title: #93c5fd; --tok-type: #fcd34d; --tok-attr: #67e8f9; --tok-del: #fca5a5;
 }
 
-/* ═══════════════ EXPRESSIVE STYLE (default) ═══════════════
+/* ═══════════════ STUDIO STYLE (default) ═══════════════
+   Precise, neutral product UI. Hierarchy comes from tone steps + hairlines, not from colour or blur.
+   One accent (Iris by default), Geist type, tight radii, quiet elevation. */
+[data-style="studio"] {
+  --background: #f6f6f7; --surface: #ffffff; --elevated: #ffffff;
+  --border: #e5e5e8; --border-strong: #d3d3d8;
+  --foreground: #0d0d10; --text-2: #55555f; --text-3: #6b6b76;
+  --fill: #f0f0f2; --fill-hover: #e8e8eb;
+  --ring: color-mix(in oklab, var(--primary) 55%, transparent);
+  --shadow-1: 0 1px 2px rgb(16 16 24 / 0.04);
+  --shadow-2: 0 1px 2px rgb(16 16 24 / 0.04), 0 8px 24px -12px rgb(16 16 24 / 0.14);
+  --shadow-pop: 0 0 0 1px rgb(16 16 24 / 0.06), 0 12px 32px -8px rgb(16 16 24 / 0.18), 0 2px 6px -2px rgb(16 16 24 / 0.06);
+}
+[data-style="studio"].dark {
+  --background: #09090b; --surface: #101013; --elevated: #16161a;
+  --border: #222228; --border-strong: #303038;
+  --foreground: #ededf0; --text-2: #a0a0ab; --text-3: #85858f;
+  --fill: #17171b; --fill-hover: #1e1e23;
+  --shadow-1: none;
+  --shadow-2: 0 0 0 1px rgb(255 255 255 / 0.03), 0 10px 28px -12px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.07), 0 16px 40px -10px rgb(0 0 0 / 0.75);
+  --code-bg: #0c0c0f; --code-border: #222228;
+}
+/* accent presets that adapt to the colour scheme (others are inline hex from AppearanceApplier) */
+[data-accent="iris"] { --primary: #5b5bd6; --primary-foreground: #ffffff; }
+[data-accent="iris"].dark { --primary: #8b8cf5; --primary-foreground: #0b0b1a; }
+[data-accent="telegram"] { --primary: #3390ec; --primary-foreground: #ffffff; }
+[data-accent="telegram"].dark { --primary: #8774e1; --primary-foreground: #ffffff; }
+:root { --primary-soft: color-mix(in oklab, var(--primary) 11%, transparent); --primary-text: color-mix(in oklab, var(--primary) 82%, var(--foreground)); }
+
+[data-style="studio"] .card-surface { box-shadow: var(--shadow-1); }
+[data-style="studio"] .glass {
+  background: color-mix(in oklab, var(--elevated) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
+  border-color: var(--border); box-shadow: var(--shadow-pop);
+}
+[data-style="studio"] [data-slot="button"][data-variant="default"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.12); }
+[data-style="studio"] [data-slot="button"][data-variant="default"]:hover { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
+[data-style="studio"] [data-slot="button"][data-variant="secondary"] { background: var(--fill); border: 1px solid var(--border); }
+[data-style="studio"] [data-slot="button"][data-variant="secondary"]:hover { background: var(--fill-hover); }
+[data-style="studio"] .cell-icon { width: 2rem; height: 2rem; border-radius: calc(var(--radius) * 0.85); background: var(--fill); border: 1px solid var(--border); color: var(--text-2); }
+[data-style="studio"] .cell-icon > svg { width: 1rem; height: 1rem; }
+[data-style="studio"] .brand-mark { background: var(--foreground); color: var(--background); }
+/* channel identity: neutral tile, the channel colour survives only as a small top-edge stripe */
+[data-style="studio"] .chan-tile { position: relative; overflow: hidden; background: var(--fill); color: var(--foreground); border-color: var(--border); border-radius: calc(var(--radius) * 0.9); }
+[data-style="studio"] .chan-tile::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--g); }
+[data-style="studio"] .chan-pill { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-2); }
+[data-style="studio"] .chan-pill > i { width: 0.4375rem; height: 0.4375rem; border-radius: 2px; background: var(--g); }
+/* feed: one bordered, divided list reads like an editorial index; rows highlight on hover */
+[data-style="studio"] .post-row { position: relative; transition: background-color .15s; }
+[data-style="studio"] .post-row:hover { background: color-mix(in oklab, var(--fill) 70%, transparent); }
+[data-style="studio"] .post-row::before { content: ""; position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 2px; border-radius: 2px; background: var(--primary); opacity: 0; transform: scaleY(.4); transition: opacity .15s, transform .2s; }
+[data-style="studio"] .post-row:hover::before, [data-style="studio"] .post-row:focus-visible::before { opacity: 1; transform: none; }
+@media (min-width: 768px) {
+  [data-style="studio"] .feed-frame { margin: 0.75rem 1rem 1.5rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.25); background: var(--surface); box-shadow: var(--shadow-1); overflow: clip; }
+  [data-style="studio"] .feed-frame > :last-child .post-row, [data-style="studio"] .feed-frame .post-row:last-child { border-bottom: 0; }
+}
+/* profile cover: the identity gradient, washed into the page so it reads as atmosphere, not decoration */
+.profile-banner { position: relative; background: var(--g); overflow: hidden; }
+[data-style="studio"] .profile-banner::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 0) 0 0 / 14px 14px,
+              linear-gradient(180deg, color-mix(in oklab, var(--background) 10%, transparent), color-mix(in oklab, var(--background) 62%, transparent)); }
+/* kinds: quiet text + dot instead of filled pills */
+[data-style="studio"] [data-slot="badge"][data-kind] { border: 0; background: transparent; padding-inline: 0; gap: 0.375rem; font-weight: 500; color: var(--text-2); }
+[data-style="studio"] [data-slot="badge"][data-kind]::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: currentColor; }
+[data-style="studio"] [data-kind="question"] { color: var(--warning) !important; }
+[data-style="studio"] [data-kind="article"] { color: var(--primary-text) !important; }
+[data-style="studio"] [data-kind="discussion"] { color: var(--info) !important; }
+/* tabs: compact segmented control */
+[data-style="studio"] [data-utabs] > [role="tab"][data-active] { color: var(--foreground); }
+[data-style="studio"] [data-ul] { background: var(--primary) !important; }
+
+/* ═══════════════ EXPRESSIVE STYLE ═══════════════
    Telegram-flavoured: coloured accent, rounded soft surfaces, tinted icon tiles, gradient identity.
    "minimal" simply omits these overrides. */
 [data-style="expressive"] {
-  --primary: #3390ec; --primary-foreground: #ffffff;
   --background: #eeeef3; --surface: #ffffff; --elevated: #ffffff;
   --border: #e3e3ea; --border-strong: #d0d0da;
   --foreground: #0b0b10; --text-2: #5a5a68; --text-3: #666675;
   --fill: #f0f0f6; --fill-hover: #e7e7ef;
 }
 [data-style="expressive"].dark {
-  --primary: #8774e1; --primary-foreground: #ffffff;
   --background: #0e0e13; --surface: #17171e; --elevated: #1f1f28;
   --border: #272731; --border-strong: #363644;
   --foreground: #f5f5f8; --text-2: #a6a6b6; --text-3: #8d8d9e;
@@ -171,6 +248,11 @@
 [data-code-theme="dark"] { --code-bg: #0c0c0e; --code-fg: #e4e4e7; --code-border: #27272a; --tok-comment: #8a8a94; --tok-keyword: #c4b5fd; --tok-string: #86efac; --tok-number: #fdba74; --tok-title: #93c5fd; --tok-type: #fcd34d; --tok-attr: #67e8f9; --tok-del: #fca5a5; }
 [data-code-theme="light"] { --code-bg: #f4f4f5; --code-fg: #18181b; --code-border: #e4e4e7; --tok-comment: #6b6b75; --tok-keyword: #7c3aed; --tok-string: #15803d; --tok-number: #c2410c; --tok-title: #1d4ed8; --tok-type: #a16207; --tok-attr: #0e7490; --tok-del: #dc2626; }
 
+/* ── accessibility ── */
+[data-contrast="high"] { --border: color-mix(in oklab, var(--foreground) 32%, transparent); --border-strong: color-mix(in oklab, var(--foreground) 50%, transparent); --text-2: color-mix(in oklab, var(--foreground) 85%, transparent); --text-3: color-mix(in oklab, var(--foreground) 74%, transparent); --ring: var(--foreground); }
+[data-focus="always"] :is(a, button, [role="button"], [role="tab"], [role="radio"], [role="switch"]):focus { outline: 2px solid var(--ring); outline-offset: 2px; }
+::selection { background: color-mix(in oklab, var(--primary) 26%, transparent); }
+
 /* "solid" background = page uses the surface colour */
 [data-bg="solid"] { --background: var(--surface); }
 
@@ -216,6 +298,8 @@
   --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-info: var(--info);
+  --color-primary-soft: var(--primary-soft);
   --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--border);

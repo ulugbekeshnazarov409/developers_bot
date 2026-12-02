@@ -3,17 +3,20 @@ import Script from "next/script";
 import { Toaster } from "sonner";
 import { AppearanceApplier } from "@/components/appearance-applier";
 import { TelegramProvider } from "@/components/telegram-provider";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Inter, JetBrains_Mono } from "next/font/google";
 import { BOOT_SCRIPT } from "@/lib/boot-script";
 import "./globals.css";
 
-// Only the default UI + code families are preloaded. Everything else is loaded on demand (see lib/font-loader.ts).
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"], display: "swap" });
+// Geist + Geist Mono are the default interface/code families and the only ones preloaded.
+// Inter / JetBrains Mono are declared (CSS variables) but fetched only when selected. Everything else: lib/font-loader.ts.
+const geist = Geist({ variable: "--font-geist", subsets: ["latin", "latin-ext", "cyrillic"], display: "swap" });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext", "cyrillic"], display: "swap" });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"], display: "swap", preload: false });
 // Code font: not preloaded — fetched the first time a code block is actually rendered.
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "latin-ext", "cyrillic"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "DevBot — AI developer assistant",
+  title: { default: "DevBot — developer community", template: "%s · DevBot" },
   description: "Stack'ingiz, darajangiz va uslubingizga moslashadigan AI developer hamkor.",
 };
 
@@ -28,8 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="uz"
       suppressHydrationWarning
-      data-style="expressive"
-      className={`${inter.variable} ${jetbrains.variable} style-nova h-full antialiased`}
+      data-style="studio"
+      className={`${geist.variable} ${geistMono.variable} ${inter.variable} ${jetbrains.variable} style-nova h-full antialiased`}
     >
       <head>
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />

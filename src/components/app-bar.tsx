@@ -1,19 +1,34 @@
 "use client";
-import { ArrowLeft } from "@/components/icons";
+import Link from "next/link";
+import { ArrowLeft, ChevronRight } from "@/components/icons";
+import { HeaderActions } from "@/components/shell/header-actions";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 
-/** Compact 44px sticky top bar. `back` shows a back button (router.back) for detail pages. */
-export function AppBar({ title, leading, actions, back, className }: { title: React.ReactNode; leading?: React.ReactNode; actions?: React.ReactNode; back?: boolean; className?: string }) {
+/**
+ * Context-aware page header. Phones: compact 44px bar. Tablet/desktop: 52px with the global cluster
+ * (⌘K search, notifications, theme, account) and an optional breadcrumb `parent`.
+ */
+export function AppBar({ title, leading, actions, back, parent, className }: { title: React.ReactNode; leading?: React.ReactNode; actions?: React.ReactNode; back?: boolean; parent?: { label: string; href: string }; className?: string }) {
   const router = useRouter();
   const { t } = useT();
   return (
-    <header className={cn("hairline-b relative z-20 flex h-11 shrink-0 items-center gap-1.5 bg-background/80 px-3 backdrop-blur-xl", className)}>
+    <header className={cn("hairline-b relative z-20 flex h-11 shrink-0 items-center gap-1.5 bg-background/80 px-3 backdrop-blur-xl md:h-[52px] md:gap-2 md:px-5", className)}>
       {back && <BarButton label={t("common.back")} onClick={() => router.back()}><ArrowLeft className="size-[18px]" /></BarButton>}
       {leading}
-      <h1 className="heading min-w-0 flex-1 truncate text-[length:calc(0.9375rem*var(--fs-scale)*var(--hs))] font-semibold tracking-tight">{title}</h1>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        {parent && (
+          <>
+            <Link href={parent.href} className="hidden shrink-0 rounded-sm text-[length:calc(0.9375rem*var(--fs-scale))] text-text-2 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:inline">{parent.label}</Link>
+            <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-subtle md:block" />
+          </>
+        )}
+        <h1 className="heading min-w-0 truncate text-[length:calc(0.9375rem*var(--fs-scale)*var(--hs))] font-semibold tracking-tight">{title}</h1>
+      </div>
       <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
+      <span aria-hidden className="mx-1 hidden h-5 w-px bg-border md:block" />
+      <HeaderActions />
     </header>
   );
 }

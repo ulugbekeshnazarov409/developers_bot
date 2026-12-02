@@ -10,6 +10,7 @@ import type { FeedKey } from "@/lib/types";
 import { useUi } from "@/store/ui-store";
 import { PostList } from "./post-list";
 import { RightRail } from "./right-rail";
+import { HomeOverview } from "./home-overview";
 
 const SearchSheet = dynamic(() => import("./search-sheet").then((m) => m.SearchSheet), { ssr: false });
 
@@ -29,7 +30,7 @@ export function HomeView() {
   return (
     <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppBar title={t("nav.home")} actions={<BarButton label={t("common.search")} onClick={() => setSearchOpen(true)}><Search className="size-[18px]" /></BarButton>} />
+        <AppBar title={t("nav.home")} actions={<BarButton className="md:hidden" label={t("common.search")} onClick={() => setSearchOpen(true)}><Search className="size-[18px]" /></BarButton>} />
         <UnderlineTabs layoutId="home-filters" items={FILTERS.map((f) => ({ id: f.id, label: t(f.key) }))} value={feed} onChange={(v) => setFeed(v as FeedKey)} />
         {tag && (
           <div className="hairline-b flex items-center gap-2 px-4 py-2">
@@ -43,6 +44,7 @@ export function HomeView() {
             feed={feed}
             filter={tag ? (p) => p.tags.includes(tag) : undefined}
             onTag={setTag}
+            header={feed === "foryou" && !tag ? <HomeOverview /> : undefined}
             empty={feed === "following" ? t("feed.emptyFollowing") : t("feed.emptyFeed")}
           />
         </div>

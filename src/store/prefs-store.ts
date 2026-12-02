@@ -1,11 +1,11 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { PREF_DEFAULTS, prefsSchema, TYPE_DEFAULTS, TYPE_PRESETS, type PresetId, type Prefs, type TypePrefs } from "@/lib/prefs-schema";
+import { PREF_DEFAULTS, prefsSchema, upgradePrefs, TYPE_DEFAULTS, TYPE_PRESETS, type PresetId, type Prefs, type TypePrefs } from "@/lib/prefs-schema";
 
 type State = Prefs & {
   /** shallow patch of top-level preferences */
-  set: (patch: Partial<Omit<Prefs, "type" | "code" | "v" | "updatedAt">>) => void;
+  set: (patch: Partial<Omit<Prefs, "type" | "code" | "v" | "updatedAt" | "design">>) => void;
   setType: (patch: Partial<TypePrefs>) => void;
   setCode: (patch: Partial<Prefs["code"]>) => void;
   applyPreset: (id: PresetId) => void;
@@ -17,7 +17,7 @@ type State = Prefs & {
 };
 
 const pick = (s: State): Prefs => ({
-  v: 1, updatedAt: s.updatedAt, theme: s.theme, ui: s.ui, accent: s.accent, customAccent: s.customAccent, density: s.density, radius: s.radius,
+  v: 1, updatedAt: s.updatedAt, design: s.design, theme: s.theme, ui: s.ui, sidebar: s.sidebar, contrast: s.contrast, focusRing: s.focusRing, accent: s.accent, customAccent: s.customAccent, density: s.density, radius: s.radius,
   motion: s.motion, layout: s.layout, background: s.background, showMeta: s.showMeta, showAvatars: s.showAvatars, code: s.code, type: s.type,
 });
 
@@ -34,7 +34,7 @@ export const usePrefs = create<State>()(
       resetAll: () => set({ ...PREF_DEFAULTS, updatedAt: Date.now() }),
       hydrateFromServer: (remote) => {
         const parsed = prefsSchema.safeParse(remote);
-        if (parsed.success && parsed.data.updatedAt > get().updatedAt) set({ ...parsed.data });
+        if (parsed.success && parsed.data.updatedAt > get().updatedAt) set({ ...upgradePrefs(parsed.data) });
       },
       snapshot: () => pick(get()),
     }),
@@ -44,7 +44,7 @@ export const usePrefs = create<State>()(
       partialize: (s) => pick(s),
       // forward-compatible merge: unknown/missing keys fall back to defaults
       merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<Prefs>;
+        const p = upgradePrefs((persisted ?? {}) as Partial<Prefs>);
         return { ...current, ...p, code: { ...current.code, ...p.code }, type: { ...current.type, ...p.type } };
       },
     },

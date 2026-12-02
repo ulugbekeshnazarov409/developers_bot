@@ -20,7 +20,7 @@ type FontSlot = "ui" | "heading" | "body" | "code";
 const SLOTS: { id: FontSlot; key: Key; mono?: boolean }[] = [
   { id: "ui", key: "ty.ui" }, { id: "heading", key: "ty.heading" }, { id: "body", key: "ty.body" }, { id: "code", key: "ty.code", mono: true },
 ];
-const PRESETS: PresetId[] = ["swiss", "linear", "editorial", "classic", "geometric", "mono", "reading", "compact"];
+const PRESETS: PresetId[] = ["studio", "swiss", "linear", "editorial", "classic", "geometric", "mono", "reading", "compact"];
 
 const SAMPLE_CODE = `// useDebounce.ts\nexport function useDebounce<T>(value: T, ms = 250) {\n  const [v, setV] = useState(value);\n  useEffect(() => {\n    const id = setTimeout(() => setV(value), ms);\n    return () => clearTimeout(id);\n  }, [value, ms]);\n  return v;\n}`;
 
@@ -84,7 +84,7 @@ export function TypographyStudio() {
 
   return (
     <>
-      <AppBar title={t("ty.title")} back actions={<Button size="sm" variant="ghost" onClick={() => { setPreset(null); resetType(); }}><RotateCcw className="size-4" /> {t("common.reset")}</Button>} />
+      <AppBar title={t("ty.title")} back parent={{ label: t("nav.settings"), href: "/settings" }} actions={<Button size="sm" variant="ghost" onClick={() => { setPreset(null); resetType(); }}><RotateCcw className="size-4" /> {t("common.reset")}</Button>} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 p-4 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-6">
           <div className="space-y-6">

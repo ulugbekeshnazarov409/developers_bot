@@ -131,3 +131,9 @@ export {
   PiCheckCircle as CircleCheckIcon, PiInfo as InfoIcon, PiSpinnerGap as Loader2Icon, PiMinus as MinusIcon, PiDotsThree as MoreHorizontalIcon,
   PiXCircle as OctagonXIcon, PiSidebarSimple as PanelLeftIcon, PiMagnifyingGlass as SearchIcon, PiWarning as TriangleAlertIcon, PiXBold as XIcon,
 } from "react-icons/pi";
+
+/* shell / dashboard */
+export {
+  PiSun as Sun, PiDesktop as Monitor, PiCommand as Command, PiTrendUp as TrendingUp, PiPulse as Activity,
+  PiArrowRight as ArrowRight, PiSidebarSimple as PanelLeft, PiArrowElbowDownLeft as CornerDownLeft,
+} from "react-icons/pi";
