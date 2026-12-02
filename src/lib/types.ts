@@ -32,3 +32,11 @@ export type SearchResults = { posts: Post[]; members: Member[]; channels: Channe
 
 /** Launch payload. Comments are loaded lazily per post; posts are cursor-paginated. */
 export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor: string | null; members: Member[]; events: CommunityEvent[]; unread: number };
+
+export type AdminStats = {
+  totals: { users: number; posts: number; comments: number; likes: number; channels: number; events: number; activeUsers: number };
+  series: { date: string; users: number; posts: number; comments: number }[];
+  kinds: { kind: string; count: number }[];
+  channels: { id: string; name: string; count: number }[];
+  tags: { tag: string; count: number }[];
+};

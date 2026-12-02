@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Bell, Home, Info, LifeBuoy, RotateCcw, Send, Trash2, UserPen, UserPlus, Vibrate } from "@/components/icons";
+import { Bell, Home, Info, LifeBuoy, RotateCcw, Send, ShieldCheck, Trash2, UserPen, UserPlus, Vibrate } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { EditProfileSheet } from "@/components/community/edit-profile-sheet";
 import { useConfirm } from "@/components/confirm-provider";
@@ -64,6 +64,12 @@ export function SettingsHome() {
           )}
 
           <TelegramSection />
+
+          {me?.isAdmin && (
+            <Section title={t("admin.title")}>
+              <Cell icon={<ShieldCheck className={ico} />} title={t("admin.open")} chevron onClick={() => router.push("/admin")} />
+            </Section>
+          )}
 
           <AppearanceSection />
 

@@ -21,7 +21,7 @@ export function DataGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (status !== "ready") return;
     const tick = () => { if (document.visibilityState === "visible") useCommunity.getState().refreshUnread(); };
-    const id = setInterval(tick, 45_000);
+    const id = setInterval(tick, 20_000);
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
   }, [status]);

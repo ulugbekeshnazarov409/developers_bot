@@ -1,13 +1,13 @@
 "use client";
-import { isValidElement, useState, type ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import rehypeHighlight from "rehype-highlight";
-import { Check, Copy } from "@/components/icons";
+import { Check } from "@/components/icons";
+import { CodeBlock as UiCodeBlock, CodeBlockActions, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@/components/ui/code-block";
 import { cn } from "@/lib/utils";
 import { getTg } from "@/lib/telegram";
-import { useT } from "@/i18n";
 
 /** Plain text of a React node tree (used for the code "copy" button). */
 function textOf(node: ReactNode): string {
@@ -19,22 +19,18 @@ function textOf(node: ReactNode): string {
 }
 
 function CodeBlock({ children }: { children?: ReactNode }) {
-  const { t } = useT();
-  const [copied, setCopied] = useState(false);
   const code = isValidElement<{ className?: string; children?: ReactNode }>(children) ? children : null;
   const lang = /language-([\w-]+)/.exec(code?.props.className ?? "")?.[1] ?? "";
   const raw = textOf(children).replace(/\n$/, "");
 
   return (
-    <div className="code-block overflow-hidden rounded-md">
-      <div className="flex items-center justify-between border-b border-[var(--code-border)] px-3 py-1.5 font-mono text-[length:calc(0.6875rem*var(--fs-scale))] text-[var(--tok-comment)]">
-        <span>{lang || "code"}</span>
-        <button onClick={() => { navigator.clipboard?.writeText(raw); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="flex items-center gap-1.5 rounded-sm px-1 transition-colors hover:text-[var(--code-fg)] focus-visible:ring-2 focus-visible:ring-ring">
-          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? t("md.copied") : t("md.copy")}
-        </button>
-      </div>
+    <UiCodeBlock className="code-block my-0">
+      <CodeBlockHeader>
+        <CodeBlockTitle className="font-mono">{lang || "code"}</CodeBlockTitle>
+        <CodeBlockActions><CodeBlockCopyButton value={raw} /></CodeBlockActions>
+      </CodeBlockHeader>
       <pre tabIndex={0} aria-label="code" className="overflow-x-auto p-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">{children}</pre>
-    </div>
+    </UiCodeBlock>
   );
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/app-toaster";
 import { AppearanceApplier } from "@/components/appearance-applier";
 import { TelegramProvider } from "@/components/telegram-provider";
 import { Geist, Geist_Mono, Inter, JetBrains_Mono } from "next/font/google";
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full"><TelegramProvider><AppearanceApplier>{children}</AppearanceApplier></TelegramProvider>
-        <Toaster position="top-center" richColors /></body>
+        <AppToaster /></body>
     </html>
   );
 }

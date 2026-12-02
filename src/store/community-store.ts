@@ -6,7 +6,7 @@ import { tNow } from "@/i18n";
 import type { AppNotification, Bootstrap, Channel, Comment, CommunityEvent, Explore, FeedKey, Me, Member, Post, PostKind } from "@/lib/types";
 
 export type PostInput = { channelId: string; title: string; body: string; tags: string[]; kind: PostKind };
-export type FeedState = { ids: string[]; next: string | null; status: "loading" | "ready" | "error"; loadingMore: boolean };
+export type FeedState = { ids: string[]; next: string | null; status: "loading" | "ready" | "error"; loadingMore: boolean; /** ids from a background refresh that are not shown yet */ fresh?: string[] };
 
 type State = {
   status: "idle" | "loading" | "ready" | "error";
@@ -27,6 +27,10 @@ type State = {
 
   loadFeed: (key: FeedKey | string, force?: boolean) => Promise<void>;
   loadMoreFeed: (key: FeedKey | string) => Promise<void>;
+  /** Background revalidation: refreshes counters of loaded posts and queues unseen ones in `fresh` (no skeleton, no scroll jump). */
+  refreshFeed: (key: FeedKey | string) => Promise<void>;
+  /** Moves queued fresh posts to the top of the feed. */
+  showFresh: (key: FeedKey | string) => void;
   upsertPosts: (items: Post[]) => void;
   loadComments: (postId: string) => Promise<void>;
   loadNotifications: () => Promise<void>;
@@ -113,6 +117,28 @@ export const useCommunity = create<State>()((set, get) => {
         toast.error(msg(e));
       }
     },
+
+    refreshFeed: async (key) => {
+      const cur = get().feeds[key];
+      if (!cur || cur.status !== "ready" || cur.loadingMore) return;
+      try {
+        const r = await api<{ items: Post[]; nextCursor: string | null }>(`/posts?${feedQuery(key)}&take=20`);
+        get().upsertPosts(r.items);
+        set((s) => {
+          const f = s.feeds[key];
+          if (!f || f.status !== "ready") return s;
+          const known = new Set([...f.ids, ...(f.fresh ?? [])]);
+          const fresh = [...(f.fresh ?? []), ...r.items.map((p) => p.id).filter((id) => !known.has(id))];
+          return fresh.length === (f.fresh?.length ?? 0) ? s : { feeds: { ...s.feeds, [key]: { ...f, fresh } } };
+        });
+      } catch { /* silent: the next tick retries */ }
+    },
+
+    showFresh: (key) => set((s) => {
+      const f = s.feeds[key];
+      if (!f?.fresh?.length) return s;
+      return { feeds: { ...s.feeds, [key]: { ...f, ids: [...f.fresh, ...f.ids.filter((id) => !f.fresh!.includes(id))], fresh: [] } } };
+    }),
 
     loadMoreFeed: async (key) => {
       const cur = get().feeds[key];

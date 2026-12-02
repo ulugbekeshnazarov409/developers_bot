@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowUp, Check, Copy, History, Info, MessageSquarePlus, RefreshCw, Square, Trash2 } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
+import { Message, MessageContent, MessageHeader } from "@/components/ui/message";
+import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from "@/components/ui/message-scroller";
 import { Cell, Section } from "@/components/kit/cell";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Markdown } from "@/components/markdown/markdown";
@@ -37,12 +40,19 @@ function MessageRow({ m, last, streaming, onRegenerate, onDelete }: { m: AiMessa
   const [copied, setCopied] = useState(false);
   const user = m.role === "user";
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cn("group", user ? "flex justify-end" : "")}>
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="group">
       {user ? (
-        <div className="selectable max-w-[85%] whitespace-pre-wrap rounded-lg border border-border bg-secondary px-3.5 py-2.5 text-[length:calc(0.9375rem*var(--fs-scale))]">{m.content}</div>
+        <Message align="end">
+          <MessageContent>
+            <Bubble variant="secondary" align="end" className="max-w-[85%]">
+              <BubbleContent className="selectable whitespace-pre-wrap text-[length:calc(0.9375rem*var(--fs-scale))]">{m.content}</BubbleContent>
+            </Bubble>
+          </MessageContent>
+        </Message>
       ) : (
-        <div className="min-w-0">
-          <p className="t-overline mb-1.5">{t("ai.assistant")}</p>
+        <Message>
+          <MessageContent>
+          <MessageHeader className="t-overline px-0">{t("ai.assistant")}</MessageHeader>
           <div className={cn("selectable prose-body max-w-none", streaming && last && "typing-caret")}>{m.content ? <Markdown content={m.content} /> : <span className="t-meta">…</span>}</div>
           {!(streaming && last) && m.content && (
             <div className="-ml-1.5 mt-1.5 flex gap-0.5 text-subtle opacity-70 transition-opacity group-hover:opacity-100">
@@ -51,7 +61,8 @@ function MessageRow({ m, last, streaming, onRegenerate, onDelete }: { m: AiMessa
               <button aria-label={t("ai.delete")} title={t("ai.delete")} onClick={onDelete} className="grid size-8 place-items-center rounded-md hover:bg-secondary hover:text-destructive"><Trash2 className="size-4" /></button>
             </div>
           )}
-        </div>
+          </MessageContent>
+        </Message>
       )}
     </motion.div>
   );
@@ -67,10 +78,8 @@ export function AiView() {
   const [streaming, setStreaming] = useState(false);
   const [history, setHistory] = useState(false);
   const abort = useRef<AbortController | null>(null);
-  const bottom = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { bottom.current?.scrollIntoView({ block: "end" }); }, [conv?.messages]);
   useEffect(() => { const el = area.current; if (el) { el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 160)}px`; } }, [input]);
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -121,23 +130,27 @@ export function AiView() {
           </div>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="mx-auto flex min-h-full w-full max-w-[var(--read-w)] flex-col px-4 py-6">
-            {empty ? (
-              <div className="my-auto">
-                <h2 className="t-display mb-5">{t("ai.emptyTitle")}</h2>
-                <Section>{SUGGESTIONS.map((s) => <Cell key={s.t} title={t(s.t)} subtitle={t(s.p)} chevron onClick={() => send(t(s.p))} />)}</Section>
-              </div>
-            ) : (
-              <div className="space-y-7">
-                <AnimatePresence initial={false}>
-                  {conv!.messages.map((m, i) => <MessageRow key={m.id} m={m} last={i === conv!.messages.length - 1} streaming={streaming} onRegenerate={regenerate} onDelete={() => removeMessage(conv!.id, m.id)} />)}
-                </AnimatePresence>
-                <div ref={bottom} />
-              </div>
-            )}
-          </div>
-        </div>
+        <MessageScrollerProvider>
+          <MessageScroller className="min-h-0 flex-1">
+            <MessageScrollerViewport aria-label={t("ai.title")}>
+              <MessageScrollerContent className="mx-auto w-full max-w-[var(--read-w)] gap-7 px-4 py-6">
+                {empty ? (
+                  <div className="my-auto">
+                    <h2 className="t-display mb-5">{t("ai.emptyTitle")}</h2>
+                    <Section>{SUGGESTIONS.map((s) => <Cell key={s.t} title={t(s.t)} subtitle={t(s.p)} chevron onClick={() => send(t(s.p))} />)}</Section>
+                  </div>
+                ) : (
+                  conv!.messages.map((m, i) => (
+                    <MessageScrollerItem key={m.id} messageId={m.id} scrollAnchor={m.role === "user"}>
+                      <MessageRow m={m} last={i === conv!.messages.length - 1} streaming={streaming} onRegenerate={regenerate} onDelete={() => removeMessage(conv!.id, m.id)} />
+                    </MessageScrollerItem>
+                  ))
+                )}
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton className="bottom-3" />
+          </MessageScroller>
+        </MessageScrollerProvider>
 
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="hairline-t bg-background px-3 py-3">
           <div className="mx-auto flex w-full max-w-[var(--read-w)] items-end gap-2 rounded-lg border border-border bg-surface p-1.5 focus-within:border-foreground/50">

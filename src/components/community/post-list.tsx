@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { AlertCircle, Check } from "@/components/icons";
+import { AlertCircle, ArrowUp, Check } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PullToRefresh } from "@/components/pull-to-refresh";
@@ -12,6 +12,8 @@ import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
 import { PostRow } from "./post-card";
 import { useRouter } from "next/navigation";
+
+const FEED_REFRESH_MS = 20_000;
 
 export function PostSkeleton({ rows = 4 }: { rows?: number }) {
   return (
@@ -32,11 +34,31 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
   const router = useRouter();
   const state = useCommunity((s) => s.feeds[feed]);
   const posts = useCommunity((s) => s.posts);
-  const { loadFeed, loadMoreFeed } = useCommunity.getState();
+  const { loadFeed, loadMoreFeed, refreshFeed, showFresh } = useCommunity.getState();
   const openPost = useUi((s) => s.openPost);
   const sentinel = useRef<HTMLDivElement>(null);
 
   useEffect(() => { loadFeed(feed); }, [feed, loadFeed]);
+
+  // Live feed: revalidate every 20 s while the tab is visible, and right away when it becomes visible/online again.
+  const top = useRef<HTMLDivElement>(null);
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const el = top.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setAtTop(e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible" && navigator.onLine !== false) void refreshFeed(feed); };
+    const id = setInterval(tick, FEED_REFRESH_MS);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("online", tick);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); window.removeEventListener("online", tick); };
+  }, [feed, refreshFeed]);
+  const fresh = state?.fresh?.length ?? 0;
+  useEffect(() => { if (fresh && atTop) showFresh(feed); }, [fresh, atTop, feed, showFresh]); // at the top: insert silently; scrolled down: offer the pill
 
   const list = useMemo(() => {
     const byId = new Map(posts.map((p) => [p.id, p]));
@@ -58,6 +80,14 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
 
   return (
     <PullToRefresh onRefresh={() => loadFeed(feed, true)} className={className ?? "min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
+      <div ref={top} aria-hidden className="h-px" />
+      {fresh > 0 && !atTop && (
+        <div className="pointer-events-none sticky top-2 z-20 flex justify-center">
+          <Button size="sm" className="pointer-events-auto gap-1.5 rounded-full shadow-lg" onClick={() => { showFresh(feed); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <ArrowUp className="size-3.5" />{fresh === 1 ? t("feed.newPostsOne") : t("feed.newPosts", { n: fresh })}
+          </Button>
+        </div>
+      )}
       {header}
       {showSkeleton && <div className="feed-frame"><PostSkeleton /></div>}
       {state?.status === "error" && state.ids.length === 0 && (
