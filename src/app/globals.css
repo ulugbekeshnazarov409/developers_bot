@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 /* Official shadcn/ui (Base UI) style layer: maps the `cn-*` classes used by components in src/components/ui */
 @import "./shadcn-nova.css";
+/* official shadcn variants (data-open, data-checked, data-horizontal, …) used by the Base UI components */
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 /* Sidebar shows labels: "expanded" from tablets up, "auto" from wide screens, never when "collapsed". */
@@ -100,7 +102,7 @@
 /* ═══════════════ STUDIO STYLE (default) ═══════════════
    Precise, neutral product UI. Hierarchy comes from tone steps + hairlines, not from colour or blur.
    One accent (Iris by default), Geist type, tight radii, quiet elevation. */
-[data-style="studio"] {
+:root {
   --background: #f6f6f7; --surface: #ffffff; --elevated: #ffffff;
   --border: #e5e5e8; --border-strong: #d3d3d8;
   --foreground: #0d0d10; --text-2: #55555f; --text-3: #6b6b76;
@@ -110,7 +112,7 @@
   --shadow-2: 0 1px 2px rgb(16 16 24 / 0.04), 0 8px 24px -12px rgb(16 16 24 / 0.14);
   --shadow-pop: 0 0 0 1px rgb(16 16 24 / 0.06), 0 12px 32px -8px rgb(16 16 24 / 0.18), 0 2px 6px -2px rgb(16 16 24 / 0.06);
 }
-[data-style="studio"].dark {
+.dark {
   --background: #09090b; --surface: #101013; --elevated: #16161a;
   --border: #222228; --border-strong: #303038;
   --foreground: #ededf0; --text-2: #a0a0ab; --text-3: #85858f;
@@ -127,123 +129,34 @@
 [data-accent="telegram"].dark { --primary: #8774e1; --primary-foreground: #ffffff; }
 :root { --primary-soft: color-mix(in oklab, var(--primary) 11%, transparent); --primary-text: color-mix(in oklab, var(--primary) 82%, var(--foreground)); }
 
-[data-style="studio"] .card-surface { box-shadow: var(--shadow-1); }
-[data-style="studio"] .glass {
-  background: color-mix(in oklab, var(--elevated) 92%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
-  border-color: var(--border); box-shadow: var(--shadow-pop);
-}
-[data-style="studio"] [data-slot="button"][data-variant="default"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.12); }
-[data-style="studio"] [data-slot="button"][data-variant="default"]:hover { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
-[data-style="studio"] [data-slot="button"][data-variant="secondary"] { background: var(--fill); border: 1px solid var(--border); }
-[data-style="studio"] [data-slot="button"][data-variant="secondary"]:hover { background: var(--fill-hover); }
-[data-style="studio"] .cell-icon { width: 2rem; height: 2rem; border-radius: calc(var(--radius) * 0.85); background: var(--fill); border: 1px solid var(--border); color: var(--text-2); }
-[data-style="studio"] .cell-icon > svg { width: 1rem; height: 1rem; }
-[data-style="studio"] .brand-mark { background: var(--foreground); color: var(--background); }
+.card-surface { box-shadow: var(--shadow-1); }
+.brand-mark { background: var(--foreground); color: var(--background); }
 /* channel identity: neutral tile, the channel colour survives only as a small top-edge stripe */
-[data-style="studio"] .chan-tile { position: relative; overflow: hidden; background: var(--fill); color: var(--foreground); border-color: var(--border); border-radius: calc(var(--radius) * 0.9); }
-[data-style="studio"] .chan-tile::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--g); }
-[data-style="studio"] .chan-pill { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-2); }
-[data-style="studio"] .chan-pill > i { width: 0.4375rem; height: 0.4375rem; border-radius: 2px; background: var(--g); }
+.chan-tile { position: relative; overflow: hidden; background: var(--fill); color: var(--foreground); border-color: var(--border); border-radius: calc(var(--radius) * 0.9); }
+.chan-tile::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--g); }
+.chan-pill { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--text-2); }
+.chan-pill > i { width: 0.4375rem; height: 0.4375rem; border-radius: 2px; background: var(--g); }
 /* feed: one bordered, divided list reads like an editorial index; rows highlight on hover */
-[data-style="studio"] .post-row { position: relative; transition: background-color .15s; }
-[data-style="studio"] .post-row:hover { background: color-mix(in oklab, var(--fill) 70%, transparent); }
-[data-style="studio"] .post-row::before { content: ""; position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 2px; border-radius: 2px; background: var(--primary); opacity: 0; transform: scaleY(.4); transition: opacity .15s, transform .2s; }
-[data-style="studio"] .post-row:hover::before, [data-style="studio"] .post-row:focus-visible::before { opacity: 1; transform: none; }
+.post-row { position: relative; transition: background-color .15s; }
+.post-row:hover { background: color-mix(in oklab, var(--fill) 70%, transparent); }
+.post-row::before { content: ""; position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 2px; border-radius: 2px; background: var(--primary); opacity: 0; transform: scaleY(.4); transition: opacity .15s, transform .2s; }
+.post-row:hover::before, .post-row:focus-visible::before { opacity: 1; transform: none; }
 @media (min-width: 768px) {
-  [data-style="studio"] .feed-frame { margin: 0.75rem 1rem 1.5rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.25); background: var(--surface); box-shadow: var(--shadow-1); overflow: clip; }
-  [data-style="studio"] .feed-frame > :last-child .post-row, [data-style="studio"] .feed-frame .post-row:last-child { border-bottom: 0; }
+  .feed-frame { margin: 0.75rem 1rem 1.5rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.25); background: var(--surface); box-shadow: var(--shadow-1); overflow: clip; }
+  .feed-frame > :last-child .post-row, .feed-frame .post-row:last-child { border-bottom: 0; }
 }
 /* profile cover: the identity gradient, washed into the page so it reads as atmosphere, not decoration */
 .profile-banner { position: relative; background: var(--g); overflow: hidden; }
-[data-style="studio"] .profile-banner::after { content: ""; position: absolute; inset: 0;
+.profile-banner::after { content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 0) 0 0 / 14px 14px,
               linear-gradient(180deg, color-mix(in oklab, var(--background) 10%, transparent), color-mix(in oklab, var(--background) 62%, transparent)); }
 /* kinds: quiet text + dot instead of filled pills */
-[data-style="studio"] [data-slot="badge"][data-kind] { border: 0; background: transparent; padding-inline: 0; gap: 0.375rem; font-weight: 500; color: var(--text-2); }
-[data-style="studio"] [data-slot="badge"][data-kind]::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: currentColor; }
-[data-style="studio"] [data-kind="question"] { color: var(--warning) !important; }
-[data-style="studio"] [data-kind="article"] { color: var(--primary-text) !important; }
-[data-style="studio"] [data-kind="discussion"] { color: var(--info) !important; }
-/* tabs: compact segmented control */
-[data-style="studio"] [data-utabs] > [role="tab"][data-active] { color: var(--foreground); }
-[data-style="studio"] [data-ul] { background: var(--primary) !important; }
+[data-slot="badge"][data-kind] { border: 0; background: transparent; padding-inline: 0; gap: 0.375rem; font-weight: 500; color: var(--text-2); }
+[data-slot="badge"][data-kind]::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 9999px; background: currentColor; }
+[data-kind="question"] { color: var(--warning) !important; }
+[data-kind="article"] { color: var(--primary-text) !important; }
+[data-kind="discussion"] { color: var(--info) !important; }
 
-/* ═══════════════ EXPRESSIVE STYLE ═══════════════
-   Telegram-flavoured: coloured accent, rounded soft surfaces, tinted icon tiles, gradient identity.
-   "minimal" simply omits these overrides. */
-[data-style="expressive"] {
-  --background: #eeeef3; --surface: #ffffff; --elevated: #ffffff;
-  --border: #e3e3ea; --border-strong: #d0d0da;
-  --foreground: #0b0b10; --text-2: #5a5a68; --text-3: #666675;
-  --fill: #f0f0f6; --fill-hover: #e7e7ef;
-}
-[data-style="expressive"].dark {
-  --background: #0e0e13; --surface: #17171e; --elevated: #1f1f28;
-  --border: #272731; --border-strong: #363644;
-  --foreground: #f5f5f8; --text-2: #a6a6b6; --text-3: #8d8d9e;
-  --fill: #1f1f28; --fill-hover: #272732;
-  --code-bg: #0c0c11; --code-border: #272731;
-}
-[data-style="expressive"] .app-frame {
-  background:
-    radial-gradient(55% 38% at 88% -4%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
-    radial-gradient(45% 32% at -6% 34%, color-mix(in oklab, #ec4899 9%, transparent), transparent 70%),
-    var(--background);
-}
-[data-style="expressive"] .card-surface, [data-style="expressive"] .surface {
-  border-color: transparent;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.16);
-}
-[data-style="expressive"].dark .card-surface, [data-style="expressive"].dark .surface {
-  background: linear-gradient(180deg, color-mix(in oklab, #fff 4%, var(--surface)), var(--surface));
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 30px -16px rgb(0 0 0 / 0.7);
-}
-[data-style="expressive"] .glass {
-  background: color-mix(in oklab, var(--elevated) 74%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); transform: translateZ(0);
-  border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 12px 32px -10px rgb(0 0 0 / 0.35);
-}
-[data-style="expressive"] [data-slot="button"][data-variant="default"] {
-  background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 62%, #d946ef));
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.22) inset, 0 6px 18px -6px color-mix(in oklab, var(--primary) 55%, transparent);
-}
-[data-style="expressive"] [data-slot="button"][data-variant="secondary"] { background: color-mix(in oklab, var(--primary) 12%, transparent); border-color: transparent; color: var(--primary); }
-[data-style="expressive"] [data-slot="button"][data-variant="secondary"]:hover { background: color-mix(in oklab, var(--primary) 18%, transparent); }
-/* icon tiles in lists */
-[data-style="expressive"] .cell-icon { width: 2.25rem; height: 2.25rem; border-radius: 0.65rem; background: color-mix(in oklab, var(--primary) 13%, transparent); color: var(--primary); }
-[data-style="expressive"] .cell-icon > svg { width: 1.125rem; height: 1.125rem; }
-/* identity gradient avatars */
-[data-style="expressive"] .avatar-fb { background: linear-gradient(135deg, hsl(var(--h) 72% 58%), hsl(calc(var(--h) + 42) 76% 48%)) !important; color: #fff !important; }
-[data-style="expressive"] .avatar-slot { border-color: transparent; }
-/* pill chips */
-[data-style="expressive"] [data-chip] { border-radius: 9999px; }
-[data-style="expressive"] .t-overline { color: var(--text-2); }
-[data-style="expressive"] .brand-mark { background: linear-gradient(135deg, var(--primary), #d946ef); color: #fff; }
-[data-style="expressive"] .chan-tile { background: var(--g); border-color: transparent; color: #fff; border-radius: 0.8rem; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .5); }
-.brand-mark { background: var(--primary); color: var(--primary-foreground); }
-
-
-/* ── Expressive: feed as soft cards, pill filters, tinted kinds, channel pills ── */
-[data-style="expressive"] .post-row {
-  margin: 0.5rem 0.75rem; border: 0; border-radius: calc(var(--radius) * 1.9); background: var(--surface);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent), 0 10px 26px -16px rgb(0 0 0 / 0.25);
-  padding: 1rem 1rem 0.75rem;
-}
-[data-style="expressive"].dark .post-row { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07), inset 0 1px 0 rgb(255 255 255 / 0.04), 0 14px 28px -18px rgb(0 0 0 / 0.8); }
-[data-style="expressive"] .post-row:hover { background: color-mix(in oklab, var(--primary) 4%, var(--surface)); }
-[data-style="expressive"] .post-row:active { transform: scale(0.992); transition: transform 0.12s; }
-[data-style="expressive"] .chan-pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.55rem 0.2rem 0.4rem; border-radius: 9999px; background: color-mix(in oklab, var(--foreground) 6%, transparent); color: var(--text-2); }
-[data-style="expressive"] .chan-pill > i { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--g); }
-[data-style="expressive"] [data-slot="badge"][data-kind] { border-color: transparent; border-radius: 9999px; padding: 0.25rem 0.6rem; }
-[data-style="expressive"] [data-kind="question"] { background: color-mix(in oklab, #f59e0b 16%, transparent); color: color-mix(in oklab, #f59e0b 75%, var(--foreground)); }
-[data-style="expressive"] [data-kind="article"] { background: color-mix(in oklab, #8b5cf6 16%, transparent); color: color-mix(in oklab, #8b5cf6 70%, var(--foreground)); }
-[data-style="expressive"] [data-kind="discussion"] { background: color-mix(in oklab, #3b82f6 16%, transparent); color: color-mix(in oklab, #3b82f6 70%, var(--foreground)); }
-/* page tabs become pills; the shared-layout underline turns into the sliding pill */
-[data-style="expressive"] [data-utabs] { border: 0; gap: 0.375rem; padding: 0.5rem 0.75rem 0.875rem; }
-[data-style="expressive"] [data-utabs] > [role="tab"] { isolation: isolate; border-radius: 9999px; padding: 0.4rem 0.95rem; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
-[data-style="expressive"] [data-utabs] > [role="tab"][data-active] { color: var(--primary-foreground); background: transparent; }
-[data-style="expressive"] [data-ul] { inset: 0 !important; bottom: 0 !important; height: auto !important; z-index: -1; border-radius: 9999px !important; background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 62%, #d946ef)) !important; box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--primary) 60%, transparent); }
 /* code block theme override (Appearance → Code) */
 [data-code-theme="dark"] { --code-bg: #0c0c0e; --code-fg: #e4e4e7; --code-border: #27272a; --tok-comment: #8a8a94; --tok-keyword: #c4b5fd; --tok-string: #86efac; --tok-number: #fdba74; --tok-title: #93c5fd; --tok-type: #fcd34d; --tok-attr: #67e8f9; --tok-del: #fca5a5; }
 [data-code-theme="light"] { --code-bg: #f4f4f5; --code-fg: #18181b; --code-border: #e4e4e7; --tok-comment: #6b6b75; --tok-keyword: #7c3aed; --tok-string: #15803d; --tok-number: #c2410c; --tok-title: #1d4ed8; --tok-type: #a16207; --tok-attr: #0e7490; --tok-del: #dc2626; }
@@ -369,11 +282,6 @@
 /* ── surfaces: hierarchy via border + tone, not shadows ── */
 .surface { background: var(--surface); border: 1px solid var(--border); }
 .card-surface { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-1); }
-.glass {
-  background: color-mix(in oklab, var(--elevated) 86%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid var(--border); box-shadow: var(--shadow-pop);
-}
 .hairline-b { border-bottom: 1px solid var(--border); }
 .hairline-t { border-top: 1px solid var(--border); }
 .hairline-r { border-right: 1px solid var(--border); }
@@ -423,7 +331,7 @@
 
 /* ───── Rich markdown editor (TipTap/ProseMirror) ───── */
 
-.rich .ProseMirror { outline: none; min-height: 9rem; padding: 0.875rem 1rem; font-family: var(--font-body); font-size: calc(1rem * var(--fs-scale)); line-height: var(--lh); -webkit-user-select: text; user-select: text; }
+.rich .ProseMirror { outline: none; min-height: 7.5rem; max-height: 55vh; overflow-y: auto; padding: 0.75rem 0.875rem; font-family: var(--font-body); font-size: calc(1rem * var(--fs-scale)); line-height: var(--lh); -webkit-user-select: text; user-select: text; }
 .rich .ProseMirror > * + * { margin-top: 0.6rem; }
 .rich .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: var(--text-2); }
 .rich .ProseMirror h1 { font-size: 1.4rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
@@ -471,3 +379,26 @@
   color-scheme: dark;
 }
 .ob-theme { background: #000; color: #fff; }
+
+/* skeleton: a soft light sweep instead of a full-block pulse (reads as "loading", never as "frozen") */
+.skeleton-shimmer { position: relative; overflow: hidden; }
+.skeleton-shimmer::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 7%, transparent), transparent);
+  animation: skeleton-sweep 1.3s ease-in-out infinite;
+}
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skeleton-shimmer::after { animation: none; } }
+[data-motion="minimal"] .skeleton-shimmer::after { animation: none; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* ── performance in Telegram's Android WebView ──
+   backdrop blur under sheets/menus costs a full-screen re-composite every frame on mid-range phones;
+   on touch devices overlays use a plain scrim instead. Long feeds skip layout/paint for off-screen rows. */
+@media (pointer: coarse) {
+  [data-slot$="overlay"], [data-slot$="-content"], [data-slot="sheet-content"], .cn-menu-translucent { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  [data-slot$="overlay"] { background-color: rgb(0 0 0 / 0.4); }
+  .cn-menu-translucent { background-color: var(--popover) !important; }
+  .cn-menu-translucent::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+.post-row { content-visibility: auto; contain-intrinsic-size: auto 9rem; }

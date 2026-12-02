@@ -79,8 +79,8 @@ export function CommandPalette() {
     { id: "light", label: t("cmd.themeLight"), icon: <Sun />, fn: () => setTheme("light") },
     { id: "dark", label: t("cmd.themeDark"), icon: <Moon />, fn: () => setTheme("dark") },
     { id: "system", label: t("cmd.themeSystem"), icon: <Monitor />, fn: () => setTheme("system") },
-    { id: "appearance", label: t("cmd.appearance"), icon: <Palette />, fn: () => router.push("/settings/appearance") },
-    { id: "typography", label: t("cmd.typography"), icon: <Type />, fn: () => router.push("/settings/typography") },
+    { id: "appearance", label: t("cmd.appearance"), icon: <Palette />, fn: () => router.push("/settings") },
+    { id: "typography", label: t("cmd.typography"), icon: <Type />, fn: () => router.push("/settings") },
   ];
   const shownPages = pages.filter((p) => match(p.label));
   const shownActions = actions.filter((a) => match(a.label));

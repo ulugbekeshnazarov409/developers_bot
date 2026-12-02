@@ -1,11 +1,12 @@
 "use client";
+import { ListSkeleton } from "@/components/skeletons";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock, Hash, Search, Users, X } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useChannelText, useT } from "@/i18n";
 import { api } from "@/lib/api";
@@ -64,11 +65,11 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
       <DrawerContent>
         <div className="space-y-4 px-4 pb-4 pt-2">
           <DrawerTitle className="sr-only">{t("search.title")}</DrawerTitle>
-          <label className="card-surface flex h-12 items-center gap-2.5 rounded-2xl px-3.5 text-muted-foreground">
-            <Search className="size-[18px]" />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.ph")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(1.0rem*var(--fs-scale))] text-foreground outline-none placeholder:text-muted-foreground" />
-            {q && <button type="button" aria-label={t("search.clear")} onClick={() => setQ("")} className="grid size-5 place-items-center rounded-full bg-muted-foreground/30 text-background"><X className="size-3" /></button>}
-          </label>
+          <InputGroup className="h-10">
+            <InputGroupAddon><Search /></InputGroupAddon>
+            <InputGroupInput autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.ph")} />
+            {q && <InputGroupAddon align="inline-end"><InputGroupButton size="icon-xs" aria-label={t("search.clear")} onClick={() => setQ("")}><X /></InputGroupButton></InputGroupAddon>}
+          </InputGroup>
 
           {!active && (
             <div>
@@ -88,7 +89,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
             </div>
           )}
 
-          {loading && !data && <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-2xl" />)}</div>}
+          {loading && !data && <ListSkeleton rows={3} className="-mx-4" />}
           {empty && <p className="py-10 text-center text-[length:calc(0.9375rem*var(--fs-scale))] text-muted-foreground">{t("search.empty")}</p>}
 
           <AnimatePresence initial={false}>

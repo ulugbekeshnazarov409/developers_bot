@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { WifiOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { PostSkeleton } from "@/components/community/post-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDelayed } from "@/hooks/use-delayed";
 import { useT, type Key } from "@/i18n";
@@ -39,11 +40,10 @@ export function DataGate({ children }: { children: React.ReactNode }) {
   }
   if (!showSkeleton) return <div className="flex-1" aria-busy="true" />;
   return (
-    <div className="flex-1 space-y-3 px-4 pt-6" aria-busy="true">
-      <Skeleton className="h-9 w-44" />
-      <Skeleton className="h-4 w-60" />
-      <div className="flex gap-2 pt-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-24 rounded-full" />)}</div>
-      {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 w-full rounded-2xl" />)}
+    <div className="flex flex-1 flex-col overflow-hidden" role="status" aria-busy="true" aria-label={t("common.loading")}>
+      <div className="flex h-11 items-center border-b border-border px-4 md:h-[52px]"><Skeleton className="h-4 w-28" /></div>
+      <div className="flex gap-4 border-b border-border px-4 py-3">{[56, 72, 48, 64].map((w) => <Skeleton key={w} className="h-3.5" style={{ width: w }} />)}</div>
+      <div className="mx-auto w-full max-w-[var(--feed-w)]"><PostSkeleton rows={4} /></div>
     </div>
   );
 }

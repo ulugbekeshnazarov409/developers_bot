@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { ArrowRight, Bell, CalendarDays, HelpCircle, Pencil, Users } from "@/components/icons";
+import { ArrowRight, Bell, HelpCircle, Pencil, Users } from "@/components/icons";
+import { HomeDiscover } from "./home-discover";
 import { Avatar } from "@/components/kit/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT, type Key } from "@/i18n";
@@ -31,7 +31,7 @@ function useMyStats(id: string | undefined) {
  * Personal dashboard header above the "For you" feed: greeting, quick actions, the user's own numbers and
  * the latest notifications. Everything shown comes from the API — nothing is estimated or simulated.
  */
-export function HomeOverview() {
+export function HomeOverview({ onTag }: { onTag?: (tag: string) => void }) {
   const { t, lang } = useT();
   const me = useCommunity((s) => s.me);
   const unread = useCommunity((s) => s.unread);
@@ -50,8 +50,7 @@ export function HomeOverview() {
   const actions = [
     { id: "post", label: t("cmd.newPost"), icon: Pencil, onClick: () => openComposer(), primary: true },
     { id: "ask", label: t("dash.ask"), icon: HelpCircle, onClick: () => openComposer("qa") },
-    { id: "people", label: t("dash.findDevs"), icon: Users, href: "/developers" },
-    { id: "events", label: t("nav.events"), icon: CalendarDays, href: "/events" },
+    { id: "people", label: t("dash.findDevs"), icon: Users, href: "/developers", wide: true },
   ];
   const tiles: { key: Key; value: number | undefined; href: string }[] = [
     { key: "dash.reputation", value: stats?.reputation, href: "/profile" },
@@ -76,26 +75,23 @@ export function HomeOverview() {
         </div>
       </div>
 
-      {/* quick actions: horizontal scroller on phones, a row on larger screens */}
-      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 no-scrollbar">
-        {actions.map((a, i) => {
-          const cls = cn("inline-flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-            a.primary ? "border-transparent bg-primary text-primary-foreground hover:brightness-110" : "border-border bg-surface text-foreground hover:border-border-strong hover:bg-fill");
-          const body = <><a.icon className="size-4" />{a.label}</>;
-          return (
-            <motion.span key={a.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03, duration: 0.2 }} className="shrink-0">
-              {a.href ? <Link href={a.href} className={cls}>{body}</Link> : <button type="button" onClick={a.onClick} className={cls}>{body}</button>}
-            </motion.span>
-          );
+      {/* quick actions: two equal buttons on phones, a row on larger screens */}
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
+        {actions.map((a) => {
+          const cls = cn("inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-lg border px-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:h-9 sm:justify-start",
+            a.primary ? "border-transparent bg-primary text-primary-foreground hover:brightness-110" : "border-border bg-card text-foreground hover:bg-muted active:bg-muted",
+            a.wide && "hidden sm:inline-flex");
+          const body = <><a.icon className="size-4 shrink-0" /><span className="truncate">{a.label}</span></>;
+          return a.href ? <Link key={a.id} href={a.href} className={cls}>{body}</Link> : <button key={a.id} type="button" onClick={a.onClick} className={cls}>{body}</button>;
         })}
       </div>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <dl className="grid grid-cols-4 overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)]">
-          {tiles.map((x, i) => (
-            <Link key={x.key} href={x.href} className={cn("group px-3 py-3 outline-none transition-colors hover:bg-fill focus-visible:bg-fill md:px-4", i > 0 && "border-l border-border")}>
-              <dt className="truncate text-[length:calc(0.75rem*var(--fs-scale))] text-text-2">{t(x.key)}</dt>
-              <dd className="mt-1 font-mono text-[length:calc(1.25rem*var(--fs-scale))] font-semibold tabular-nums tracking-tight">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-[var(--shadow-1)] min-[400px]:grid-cols-4">
+          {tiles.map((x) => (
+            <Link key={x.key} href={x.href} className="group min-w-0 bg-surface px-3 py-2.5 outline-none transition-colors hover:bg-fill focus-visible:bg-fill md:px-4 md:py-3">
+              <dt className="truncate text-[11px] text-text-2 md:text-xs">{t(x.key)}</dt>
+              <dd className="mt-1 font-mono text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums tracking-tight">
                 {x.value === undefined ? <Skeleton className="h-6 w-8" /> : x.value.toLocaleString()}
               </dd>
             </Link>
@@ -114,6 +110,7 @@ export function HomeOverview() {
           </ul>
         </div>
       </div>
+      <HomeDiscover onTag={onTag} />
     </section>
   );
 }

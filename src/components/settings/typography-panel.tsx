@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { RotateCcw } from "@/components/icons";
-import { AppBar } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/kit/combobox";
 import { Slider } from "@/components/kit/slider";
@@ -73,61 +72,53 @@ function FontPicker({ slot, label, mono }: { slot: FontSlot; label: string; mono
   );
 }
 
-export function TypographyStudio() {
+/** Typography controls (presets, families, metrics). Embedded in the settings hub's "Fonts & text" sheet. */
+export function TypographyPanel() {
   const { t } = useT();
   const type = usePrefs((s) => s.type);
   const { setType, applyPreset, resetType } = usePrefs.getState();
   const [preset, setPreset] = useState<PresetId | null>(null);
+  const [preview, setPreview] = useState(false);
   const num = (v: number, d = 2) => v.toFixed(d);
-
   const set = (patch: Partial<TypePrefs>) => { setPreset(null); setType(patch); };
 
   return (
-    <>
-      <AppBar title={t("ty.title")} back parent={{ label: t("nav.settings"), href: "/settings" }} actions={<Button size="sm" variant="ghost" onClick={() => { setPreset(null); resetType(); }}><RotateCcw className="size-4" /> {t("common.reset")}</Button>} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 p-4 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-6">
-          <div className="space-y-6">
-            <Group title={t("ty.presets")}>
-              <div className="grid grid-cols-2 gap-px bg-border">
-                {PRESETS.map((id) => {
-                  const p = TYPE_PRESETS[id];
-                  return (
-                    <button key={id} onClick={() => { setPreset(id); applyPreset(id); }} aria-pressed={preset === id} className={cn("bg-surface px-3.5 py-3 text-left outline-none transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", preset === id && "bg-secondary")}>
-                      <span className="block text-[length:calc(0.84375rem*var(--fs-scale))] font-medium">{t(`ty.preset.${id}` as Key)}</span>
-                      <span className="t-meta block truncate">{fontMeta(p.heading!)?.label} / {fontMeta(p.body!)?.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </Group>
-
-            <Group title={t("ty.fonts")}>
-              {SLOTS.map((s) => <FontPicker key={s.id} slot={s.id} label={t(s.key)} mono={s.mono} />)}
-            </Group>
-
-            <Group title={t("ty.metrics")}>
-              <Row label="" stack><Slider label={t("ty.weight")} value={type.weight} min={300} max={700} step={50} onValueChange={(v) => set({ weight: v })} /></Row>
-              <Row label="" stack><Slider label={t("ty.size")} value={type.baseSize} min={13} max={20} step={0.5} onValueChange={(v) => set({ baseSize: v })} format={(v) => `${v}px`} /></Row>
-              <Row label="" stack><Slider label={t("ty.scale")} value={type.headingScale} min={0.85} max={1.4} step={0.05} onValueChange={(v) => set({ headingScale: v })} format={(v) => `×${num(v)}`} /></Row>
-              <Row label="" stack><Slider label={t("ty.lineHeight")} value={type.lineHeight} min={1.25} max={2} step={0.05} onValueChange={(v) => set({ lineHeight: v })} format={(v) => num(v)} /></Row>
-              <Row label="" stack><Slider label={t("ty.tracking")} value={type.letterSpacing} min={-0.04} max={0.08} step={0.005} onValueChange={(v) => set({ letterSpacing: v })} format={(v) => `${num(v, 3)}em`} /></Row>
-              <Row label="" stack><Slider label={t("ty.paraGap")} value={type.paragraphGap} min={0.3} max={1.8} step={0.05} onValueChange={(v) => set({ paragraphGap: v })} format={(v) => `${num(v)}em`} /></Row>
-              <Row label="" stack><Slider label={t("ty.codeSize")} value={type.codeSize} min={11} max={18} step={0.5} onValueChange={(v) => set({ codeSize: v })} format={(v) => `${v}px`} /></Row>
-              <Row label="" stack><Slider label={t("ty.readWidth")} value={type.readWidth} min={480} max={960} step={20} onValueChange={(v) => set({ readWidth: v })} format={(v) => `${v}px`} /></Row>
-              <Row label={t("ty.rendering")} stack>
-                <TabsBar layoutId="ty-render" value={type.rendering} onChange={(v) => set({ rendering: v as TypePrefs["rendering"] })} items={[{ id: "auto", label: t("ty.rendering.auto") }, { id: "antialiased", label: t("ty.rendering.antialiased") }, { id: "legibility", label: t("ty.rendering.legibility") }]} />
-              </Row>
-            </Group>
-            <p className="t-meta px-1 lg:hidden">{t("set.synced")}</p>
-          </div>
-
-          <div className="lg:sticky lg:top-4 lg:self-start">
-            <LivePreview />
-            <p className="t-meta mt-3 hidden px-1 lg:block">{t("set.synced")}</p>
-          </div>
+    <div className="space-y-5">
+      <Group title={t("ty.presets")}>
+        <div className="grid grid-cols-2 gap-px bg-border">
+          {PRESETS.map((id) => {
+            const p = TYPE_PRESETS[id];
+            return (
+              <button key={id} type="button" onClick={() => { setPreset(id); applyPreset(id); }} aria-pressed={preset === id} className={cn("min-w-0 bg-card px-3 py-2.5 text-left outline-none transition-colors active:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring", preset === id && "bg-muted")}>
+                <span className="block truncate text-[length:calc(0.8125rem*var(--fs-scale))] font-medium">{t(`ty.preset.${id}` as Key)}</span>
+                <span className="t-meta block truncate">{fontMeta(p.heading!)?.label} / {fontMeta(p.body!)?.label}</span>
+              </button>
+            );
+          })}
         </div>
+      </Group>
+
+      <Group title={t("ty.fonts")}>
+        {SLOTS.map((s) => <FontPicker key={s.id} slot={s.id} label={t(s.key)} mono={s.mono} />)}
+      </Group>
+
+      <Group title={t("ty.metrics")}>
+        <Row label="" stack><Slider label={t("ty.weight")} value={type.weight} min={300} max={700} step={50} onValueChange={(v) => set({ weight: v })} /></Row>
+        <Row label="" stack><Slider label={t("ty.scale")} value={type.headingScale} min={0.85} max={1.4} step={0.05} onValueChange={(v) => set({ headingScale: v })} format={(v) => `×${num(v)}`} /></Row>
+        <Row label="" stack><Slider label={t("ty.lineHeight")} value={type.lineHeight} min={1.25} max={2} step={0.05} onValueChange={(v) => set({ lineHeight: v })} format={(v) => num(v)} /></Row>
+        <Row label="" stack><Slider label={t("ty.tracking")} value={type.letterSpacing} min={-0.04} max={0.08} step={0.005} onValueChange={(v) => set({ letterSpacing: v })} format={(v) => `${num(v, 3)}em`} /></Row>
+        <Row label="" stack><Slider label={t("ty.paraGap")} value={type.paragraphGap} min={0.3} max={1.8} step={0.05} onValueChange={(v) => set({ paragraphGap: v })} format={(v) => `${num(v)}em`} /></Row>
+        <Row label="" stack><Slider label={t("ty.codeSize")} value={type.codeSize} min={11} max={18} step={0.5} onValueChange={(v) => set({ codeSize: v })} format={(v) => `${v}px`} /></Row>
+        <Row label={t("ty.rendering")} stack>
+          <TabsBar value={type.rendering} onChange={(v) => set({ rendering: v as TypePrefs["rendering"] })} items={[{ id: "auto", label: t("ty.rendering.auto") }, { id: "antialiased", label: t("ty.rendering.antialiased") }, { id: "legibility", label: t("ty.rendering.legibility") }]} />
+        </Row>
+      </Group>
+
+      <div className="flex gap-2">
+        <Button variant="outline" className="flex-1" onClick={() => setPreview((v) => !v)} aria-expanded={preview}>{t("ty.preview")}</Button>
+        <Button variant="ghost" onClick={() => { setPreset(null); resetType(); }}><RotateCcw /> {t("common.reset")}</Button>
       </div>
-    </>
+      {preview && <LivePreview />}
+    </div>
   );
 }

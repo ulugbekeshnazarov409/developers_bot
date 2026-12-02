@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Monitor, Moon, Palette, Search, Settings, Sun, Type, UserRound } from "@/components/icons";
+import { Bell, Monitor, Moon, Palette, Search, Settings, Sun, UserRound } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { Kbd } from "@/components/ui/kbd";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -73,8 +73,7 @@ export function HeaderActions() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => router.push("/profile")}><UserRound />{t("nav.profile")}</DropdownMenuItem>
             <DropdownMenuItem onClick={() => router.push("/settings")}><Settings />{t("nav.settings")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings/appearance")}><Palette />{t("cmd.appearance")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/settings/typography")}><Type />{t("cmd.typography")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/settings")}><Palette />{t("cmd.appearance")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )}

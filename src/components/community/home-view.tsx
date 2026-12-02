@@ -44,7 +44,7 @@ export function HomeView() {
             feed={feed}
             filter={tag ? (p) => p.tags.includes(tag) : undefined}
             onTag={setTag}
-            header={feed === "foryou" && !tag ? <HomeOverview /> : undefined}
+            header={feed === "foryou" && !tag ? <HomeOverview onTag={setTag} /> : undefined}
             empty={feed === "following" ? t("feed.emptyFollowing") : t("feed.emptyFeed")}
           />
         </div>

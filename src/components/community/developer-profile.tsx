@@ -1,10 +1,13 @@
 "use client";
+import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MapPin, Settings, UserPen } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/kit/avatar";
+import { Cell, Section } from "@/components/kit/cell";
+import { NAV } from "@/lib/nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,7 +38,7 @@ function Activity({ id }: { id: string }) {
   const openPost = useUi((s) => s.openPost);
   const [items, setItems] = useState<ActivityItem[] | null>(null);
   useEffect(() => { let live = true; api<ActivityItem[]>(`/members/${id}/activity`).then((r) => live && setItems(r)).catch(() => live && setItems([])); return () => { live = false; }; }, [id]);
-  if (!items) return <div className="space-y-3 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</div>;
+  if (!items) return <ListSkeleton rows={3} media="none" />;
   if (!items.length) return <p className="px-6 py-14 text-center text-text-2">{t("dev.noActivity")}</p>;
   return (
     <ol className="relative px-4 py-3">
@@ -132,6 +135,13 @@ export function DeveloperProfile({ id }: { id?: string }) {
               <Stat label={t("dev.tab.posts")} value={view.posts} />
               {!isMe && <Stat label={t("dev.contributions")} value={view.posts + view.comments} />}
             </div>
+            {isMe && (
+              <Section className="mt-4 md:hidden">
+                {[NAV.bookmarks, NAV.channels, NAV.events, NAV.ai, NAV.settings].map((it) => (
+                  <Cell key={it.id} icon={<it.icon className="size-[18px]" />} title={t(it.key)} chevron onClick={() => router.push(it.href)} />
+                ))}
+              </Section>
+            )}
             </div>
           </header>
 

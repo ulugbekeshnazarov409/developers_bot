@@ -1,4 +1,5 @@
 "use client";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "@/components/icons";
@@ -51,11 +52,11 @@ export function ExploreView() {
     <>
       <AppBar title={t("ex.title")} />
       <div className="hairline-b px-4 py-2.5">
-        <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-subtle focus-within:border-foreground/50">
-          <Search className="size-4" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ex.search")} aria-label={t("ex.search")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.875rem*var(--fs-scale))] text-foreground outline-none placeholder:text-subtle" />
-          {q && <button aria-label={t("search.clear")} onClick={() => setQ("")} className="text-subtle hover:text-foreground"><X className="size-4" /></button>}
-        </label>
+        <InputGroup>
+          <InputGroupAddon><Search /></InputGroupAddon>
+          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ex.search")} aria-label={t("ex.search")} />
+          {q && <InputGroupAddon align="inline-end"><InputGroupButton size="icon-xs" aria-label={t("search.clear")} onClick={() => setQ("")}><X /></InputGroupButton></InputGroupAddon>}
+        </InputGroup>
       </div>
       <UnderlineTabs layoutId="explore-tabs" value={tab} onChange={(v) => setTab(v as Tab)} items={[
         { id: "discussions", label: t("ex.tab.discussions"), count: counts.discussions }, { id: "developers", label: t("ex.tab.developers"), count: counts.developers },

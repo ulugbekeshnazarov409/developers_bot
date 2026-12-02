@@ -1,74 +1,60 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { motion } from "motion/react";
-import { Ellipsis, Plus } from "@/components/icons";
+import { usePathname } from "next/navigation";
+import { Plus } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
-import { BOTTOM_LEFT, NAV, type NavItem } from "@/lib/nav";
-import { usePrefs } from "@/store/prefs-store";
+import { BOTTOM_TABS, type NavItem } from "@/lib/nav";
 import { useUi } from "@/store/ui-store";
-import { MoreSheet } from "./more-sheet";
 import { UnreadDot, markPending, usePendingReset, useIsActive } from "./nav-parts";
 
 /**
- * One tab = one hit area: the icon and its label share a container, so hover, press and the active
- * state affect both together. A pill morphs behind the pair; the icon switches to its filled glyph.
- * Expressive style floats the bar as frosted glass with a raised accent "create" button; minimal docks it.
+ * Phone tab bar: five primary destinations, one hit area per tab (icon + label move together).
+ * Opaque surface (no backdrop blur — expensive in Android WebView); labels never wrap, so large system font
+ * sizes in Telegram still keep one row.
  */
-const tabCls = "group relative flex min-h-[52px] min-w-0 flex-1 items-center justify-center outline-none";
-const innerCls = "relative flex max-w-full flex-col items-center gap-0.5 rounded-[calc(var(--radius)*1.25)] px-2.5 py-1.5 transition-colors duration-150";
-const label = "relative max-w-[4.5rem] truncate whitespace-nowrap text-[length:calc(0.65625rem*var(--fs-scale))] leading-none";
-
-function Tab({ item, floating }: { item: NavItem; floating: boolean }) {
+function Tab({ item }: { item: NavItem }) {
   const { t } = useT();
   const active = useIsActive(item);
   const Icon = active ? item.activeIcon : item.icon;
   return (
-    <Link href={item.href} prefetch aria-current={active ? "page" : undefined} onClick={() => { if (!active) { markPending(item.href); haptic.selection(); } }} className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
-      <span className={cn(innerCls, active ? (floating ? "text-primary" : "text-foreground") : "text-subtle group-hover:bg-secondary group-hover:text-foreground group-active:scale-95")}>
-        {active && <motion.span layoutId="bottom-pill" className={cn("absolute inset-0 rounded-[inherit]", floating ? "bg-primary/14 ring-1 ring-primary/20" : "border border-border bg-secondary")} transition={{ type: "spring", stiffness: 520, damping: 40 }} />}
-        <span className="relative">
-          <Icon className="size-[22px]" />
-          {item.id === "notifications" && <UnreadDot className="absolute -right-2 -top-1.5" />}
-        </span>
-        <span className={cn(label, active ? "font-semibold" : "font-medium")}>{t(item.short ?? item.key)}</span>
+    <Link
+      href={item.href} prefetch aria-current={active ? "page" : undefined}
+      onClick={() => { if (!active) { markPending(item.href); haptic.selection(); } }}
+      className="group relative flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
+    >
+      <span className={cn("relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-150", active ? "bg-primary/12 text-primary" : "text-muted-foreground group-active:bg-muted")}>
+        <Icon className="size-[21px]" />
+        {item.id === "notifications" && <UnreadDot className="absolute -right-0.5 -top-1 ring-2 ring-background" />}
       </span>
+      <span className={cn("max-w-full truncate px-0.5 text-[11px] leading-none", active ? "font-semibold text-foreground" : "font-medium text-muted-foreground")}>{t(item.short ?? item.key)}</span>
     </Link>
   );
 }
 
+/** Routes where writing is the natural next step get a floating "new post" button above the tab bar. */
+const FAB_ROUTES = ["/home", "/discussions", "/channels"];
+
 export function BottomNav() {
   const { t } = useT();
-  const floating = usePrefs((s) => s.ui) === "expressive";
+  const path = usePathname();
   const openComposer = useUi((s) => s.openComposer);
-  const [more, setMore] = useState(false);
   usePendingReset();
+  const fab = FAB_ROUTES.some((r) => path === r || path.startsWith(r + "/"));
   return (
-    <>
-      <div className={cn("relative z-30 shrink-0 md:hidden", floating ? "px-3 pb-[calc(0.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-1" : "hairline-t bg-background/90 pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] backdrop-blur-xl")}>
-        <nav className={cn("flex", floating && "glass rounded-[calc(var(--radius)*2.2)] p-1")} aria-label={t("nav.sections")}>
-          {BOTTOM_LEFT.map((it) => <Tab key={it.id} item={it} floating={floating} />)}
-          <div className="relative flex flex-1 items-center justify-center">
-            <motion.button
-              type="button" aria-label={t("nav.create")} whileTap={{ scale: 0.9 }} onClick={() => { haptic.impact("medium"); openComposer(); }}
-              className={cn("grid place-items-center bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring", floating ? "brand-mark -mt-7 size-14 rounded-full shadow-lg shadow-primary/40 ring-[5px] ring-background" : "size-11 rounded-xl transition-opacity hover:opacity-90")}
-              style={floating ? { background: "linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 60%, #d946ef))" } : undefined}
-            >
-              <Plus className={floating ? "size-6" : "size-5"} />
-            </motion.button>
-          </div>
-          <Tab item={NAV.notifications} floating={floating} />
-          <button type="button" onClick={() => { haptic.selection(); setMore(true); }} aria-label={t("nav.more")} aria-haspopup="dialog" className={cn(tabCls, "focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-ring")}>
-            <span className={cn(innerCls, "text-subtle group-hover:bg-secondary group-hover:text-foreground group-active:scale-95", more && "bg-secondary text-foreground")}>
-              <Ellipsis className="size-[22px]" />
-              <span className={cn(label, "font-medium")}>{t("nav.s.more")}</span>
-            </span>
-          </button>
-        </nav>
-      </div>
-      <MoreSheet open={more} onClose={() => setMore(false)} />
-    </>
+    <div className="relative z-30 shrink-0 md:hidden">
+      {fab && (
+        <button
+          type="button" aria-label={t("nav.create")} onClick={() => { haptic.impact("medium"); openComposer(); }}
+          className="absolute -top-[4.25rem] right-4 grid size-13 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <Plus className="size-6" />
+        </button>
+      )}
+      <nav aria-label={t("nav.sections")} className="flex border-t border-border bg-background pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]">
+        {BOTTOM_TABS.map((it) => <Tab key={it.id} item={it} />)}
+      </nav>
+    </div>
   );
 }

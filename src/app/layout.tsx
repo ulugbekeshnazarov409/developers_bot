@@ -31,7 +31,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="uz"
       suppressHydrationWarning
-      data-style="studio"
       className={`${geist.variable} ${geistMono.variable} ${inter.variable} ${jetbrains.variable} style-nova h-full antialiased`}
     >
       <head>
