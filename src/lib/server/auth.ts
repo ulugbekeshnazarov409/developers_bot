@@ -43,6 +43,6 @@ export async function requireUser(req: Request) {
 export type Viewer = Awaited<ReturnType<typeof requireUser>>;
 
 /** Env names accepted for the admin list (first is canonical); values may be separated by commas, spaces or semicolons. */
-const ADMIN_ENV = ["ADMIN_TELEGRAM_IDS", "ADMIN_TELEGRAM_ID", "ADMIN_IDS", "ADMIN_ID"] as const;
+const ADMIN_ENV = ["ADMIN_TELEGRAM_IDS", "TELEGRAM_ADMIN_IDS", "TELEGRAM_ADMIN_ID", "ADMIN_TELEGRAM_ID", "ADMIN_IDS", "ADMIN_ID"] as const;
 const adminIds = () => new Set(ADMIN_ENV.flatMap((k) => (process.env[k] ?? "").split(/[\s,;]+/)).map((x) => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean));
 export const isAdmin = (v: Viewer) => adminIds().has(String(v.telegramId));
