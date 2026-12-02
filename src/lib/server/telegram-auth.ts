@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const MAX_AGE_SECONDS = 60 * 60 * 24;
+/** Telegram keeps Mini Apps alive in the background for days; a 24h window made every write fail with 401 after that. */
+const MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+const CLOCK_SKEW_SECONDS = 300;
 
 export type TgInitUser = { id: number; first_name: string; last_name?: string; username?: string; language_code?: string; photo_url?: string; is_premium?: boolean };
 
@@ -18,7 +20,7 @@ export function validateInitData(initData: string, botToken: string): TgInitUser
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
 
   const age = Date.now() / 1000 - Number(params.get("auth_date") ?? 0);
-  if (!(age >= 0 && age < MAX_AGE_SECONDS)) return null;
+  if (!(age >= -CLOCK_SKEW_SECONDS && age < MAX_AGE_SECONDS)) return null;
 
   try {
     return JSON.parse(params.get("user") ?? "null") as TgInitUser | null;

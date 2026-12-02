@@ -1,4 +1,5 @@
 "use client";
+import { errorText } from "@/lib/error-text";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
@@ -9,8 +10,7 @@ import { TabsBar } from "@/components/kit/tabs";
 import { MainAction } from "@/components/main-action";
 import { useConfirm } from "@/components/confirm-provider";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
-import { tNow, useT, type Key } from "@/i18n";
-import { ApiError } from "@/lib/api";
+import { useT, type Key } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import { LEVELS, ROLES, STACK } from "@/lib/onboarding-data";
 import type { Me } from "@/lib/types";
@@ -63,7 +63,7 @@ function Form({ me, onClose, onDirty }: { me: Me; onClose: () => void; onDirty: 
   const save = async () => {
     setBusy(true);
     try { await updateMe({ name: name.trim(), bio: bio.trim(), city: city.trim(), role, level, stack }); haptic.notify("success"); toast.success(t("ep.saved")); onDirty(false); onClose(); }
-    catch (e) { haptic.notify("error"); toast.error(e instanceof ApiError ? e.message : tNow("err.network")); }
+    catch (e) { haptic.notify("error"); toast.error(errorText(e)); }
     finally { setBusy(false); }
   };
 

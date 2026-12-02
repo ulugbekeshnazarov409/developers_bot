@@ -1,4 +1,5 @@
 "use client";
+import { errorText } from "@/lib/error-text";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -18,8 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { MainAction } from "@/components/main-action";
 import { useConfirm } from "@/components/confirm-provider";
 import { useTelegram } from "@/components/telegram-provider";
-import { LANGS, tNow, useT, type Key } from "@/i18n";
-import { ApiError, api } from "@/lib/api";
+import { LANGS, useT, type Key } from "@/i18n";
+import { api } from "@/lib/api";
 import { getTg } from "@/lib/telegram";
 import { inviteFriends, openBot } from "@/lib/share";
 import { transitionTheme } from "@/lib/theme";
@@ -31,7 +32,7 @@ import { useUi } from "@/store/ui-store";
 import { ChannelIcon } from "./channel-icon";
 import { PostListSheet } from "./post-list-sheet";
 
-const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : tNow("err.network"));
+const fail = (e: unknown) => toast.error(errorText(e));
 
 function EditProfile({ me, open, onClose }: { me: Me; open: boolean; onClose: () => void }) {
   const { t } = useT();

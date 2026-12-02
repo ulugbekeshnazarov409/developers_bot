@@ -399,6 +399,7 @@ export const uz = {
   "bot.notifNone": "Yangi bildirishnoma yo'q.",
   "bot.postGone": "Bu post topilmadi.",
   "bot.postOpen": "📝 {title}",
+  "err.session": "Sessiya eskirdi — ilovani yopib qayta oching", "err.v.title": "Sarlavha 5–120 belgi bo'lishi kerak", "err.v.body": "Matn kamida 10 belgi bo'lishi kerak", "err.v.tags": "Ko'pi bilan 4 ta teg, har biri 24 belgigacha", "err.validation": "Maydonlarni tekshirib qayta urinib ko'ring", "err.notFound": "Topilmadi — o'chirilgan bo'lishi mumkin", "err.rate": "So'rovlar juda ko'p, biroz kuting", "err.server": "Server xatosi, birozdan keyin urinib ko'ring", "composer.needTitle": "Sarlavha: yana {n} belgi", "composer.needBody": "Matn: yana {n} belgi", "composer.ready": "Nashrga tayyor",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
 } as const;
 

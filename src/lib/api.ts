@@ -1,7 +1,8 @@
 import { getTg } from "@/lib/telegram";
 
+export type ApiIssue = { path: string; message: string };
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public issues: ApiIssue[] = []) { super(message); }
 }
 
 /** Stable per-browser identity used only outside Telegram (the server accepts it in dev / when ALLOW_DEV_AUTH=true). */
@@ -22,8 +23,8 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
 
   const res = await fetch(`/api${path}`, { ...init, headers });
   if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new ApiError(res.status, err.error ?? res.statusText);
+    const err = (await res.json().catch(() => ({}))) as { error?: string; issues?: ApiIssue[] };
+    throw new ApiError(res.status, err.error ?? res.statusText, err.issues ?? []);
   }
   return res.json() as Promise<T>;
 }

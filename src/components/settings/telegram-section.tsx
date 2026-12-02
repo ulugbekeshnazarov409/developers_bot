@@ -1,4 +1,5 @@
 "use client";
+import { errorText } from "@/lib/error-text";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Crosshair, Phone, Trash2 } from "@/components/icons";
@@ -7,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/confirm-provider";
 import { useT } from "@/i18n";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { openBot } from "@/lib/share";
 import { timeAgo } from "@/lib/time";
@@ -31,7 +32,7 @@ export function TelegramSection() {
   const [locating, setLocating] = useState(false);
   const polling = useRef(false);
   if (!me) return null;
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("err.network"));
+  const fail = (e: unknown) => toast.error(errorText(e));
 
   const linkPhone = async () => {
     haptic.impact("light");

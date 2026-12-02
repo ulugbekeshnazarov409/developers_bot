@@ -1,4 +1,5 @@
 "use client";
+import { errorText } from "@/lib/error-text";
 import { useState } from "react";
 import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash2 } from "@/components/icons";
 import { useEffect } from "react";
@@ -8,11 +9,10 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/markdown/markdown";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
-import { ApiError } from "@/lib/api";
 import { DropdownMenu, type MenuEntry } from "@/components/kit/menu";
 import { useConfirm } from "@/components/confirm-provider";
 import { Textarea } from "@/components/ui/textarea";
-import { tNow, useChannelText, useT } from "@/i18n";
+import { useChannelText, useT } from "@/i18n";
 import { postLink, sharePost } from "@/lib/share";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
@@ -22,7 +22,7 @@ import { ActionBar } from "./post-card";
 import { Avatar } from "@/components/kit/avatar";
 import { ComposerSheet } from "./composer-sheet";
 
-const err = (e: unknown) => toast.error(e instanceof ApiError ? e.message : tNow("err.network"));
+const err = (e: unknown) => toast.error(errorText(e));
 
 function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine: boolean; solution: boolean; canSolve: boolean; postId: string }) {
   const { t } = useT();

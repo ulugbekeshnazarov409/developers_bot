@@ -401,5 +401,6 @@ export const en: Dict = {
   "bot.notifNone": "No new notifications.",
   "bot.postGone": "That post could not be found.",
   "bot.postOpen": "📝 {title}",
+  "err.session": "Session expired — close and reopen the app", "err.v.title": "Title must be 5–120 characters", "err.v.body": "Text must be at least 10 characters", "err.v.tags": "Up to 4 tags, 24 characters each", "err.validation": "Check the fields and try again", "err.notFound": "Not found — it may have been deleted", "err.rate": "Too many requests, wait a moment", "err.server": "Server error, try again in a minute", "composer.needTitle": "Title: {n} more characters", "composer.needBody": "Text: {n} more characters", "composer.ready": "Ready to publish",
   "err.network": "Network error", "err.telegram": "Open inside Telegram", "err.load": "Couldn't load", "err.retry": "Try again",
 };

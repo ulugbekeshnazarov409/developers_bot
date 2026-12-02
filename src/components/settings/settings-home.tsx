@@ -1,4 +1,5 @@
 "use client";
+import { errorText } from "@/lib/error-text";
 import { useRouter } from "next/navigation";
 import { Bell, Home, Languages, Palette, RotateCcw, Send, Trash2, UserPen, UserPlus, Vibrate, Type } from "@/components/icons";
 import { toast } from "sonner";
@@ -8,8 +9,8 @@ import { DropdownMenu } from "@/components/kit/menu";
 import { Switch } from "@/components/ui/switch";
 import { useConfirm } from "@/components/confirm-provider";
 import { useTelegram } from "@/components/telegram-provider";
-import { LANGS, tNow, useT } from "@/i18n";
-import { ApiError, api } from "@/lib/api";
+import { LANGS, useT } from "@/i18n";
+import { api } from "@/lib/api";
 import { getTg } from "@/lib/telegram";
 import { TelegramSection } from "./telegram-section";
 import { inviteFriends, openBot } from "@/lib/share";
@@ -26,7 +27,7 @@ export function SettingsHome() {
   const { haptics, setHaptics, setLanguage, resetAll } = useApp();
   const { me, deleteAccount, updateMe } = useCommunity();
   const [home, setHome] = useState(false);
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : tNow("err.network"));
+  const fail = (e: unknown) => toast.error(errorText(e));
 
   const changeLang = (l: string) => { setLanguage(l); api("/me", { method: "PATCH", json: { language: l } }).catch(() => null); };
   const wipe = async () => {

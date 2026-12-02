@@ -1,4 +1,5 @@
 "use client";
+import { errorText } from "@/lib/error-text";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Hash } from "@/components/icons";
@@ -9,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MainAction } from "@/components/main-action";
 import { EmojiPicker } from "@/components/editor/emoji-picker";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
-import { tNow, useT } from "@/i18n";
+import { useT } from "@/i18n";
 import { ApiError } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import type { Channel } from "@/lib/types";
@@ -36,7 +37,7 @@ function Form({ editing, onClose }: { editing?: Channel; onClose: () => void }) 
       onClose();
     } catch (e) {
       haptic.notify("error");
-      toast.error(e instanceof ApiError ? (e.message === "name taken" ? t("chx.taken") : e.message === "channel limit reached" ? t("chx.limit") : e.message) : tNow("err.network"));
+      toast.error(e instanceof ApiError ? (e.message === "name taken" ? t("chx.taken") : e.message === "channel limit reached" ? t("chx.limit") : errorText(e)) : errorText(e));
     } finally { setBusy(false); }
   };
 

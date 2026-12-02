@@ -1,4 +1,6 @@
 "use client";
+import { errorText } from "@/lib/error-text";
+import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
@@ -15,9 +17,8 @@ const RichEditor = dynamic(() => import("@/components/editor/rich-editor").then(
 });
 import { ChannelIcon } from "./channel-icon";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
-import { ApiError } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
-import { tNow, useChannelText, useT } from "@/i18n";
+import { useChannelText, useT } from "@/i18n";
 import type { Post } from "@/lib/types";
 import { TabsBar } from "@/components/kit/tabs";
 import type { PostKind } from "@/lib/types";
@@ -67,11 +68,21 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   const channelItems = [...channels].sort((a, b) => Number(b.joined) - Number(a.joined))
     .map((c) => ({ value: c.id, label: chText.name(c.id, c.name), icon: <ChannelIcon id={c.id} className="size-4" /> }));
 
-  const valid = title.trim().length >= 5 && body.trim().length >= 10;
+  // A preset/draft/default channel may not exist on this server (deleted, different seed) → fall back to a real one.
+  const known = channels.some((c) => c.id === channelId);
+  const targetChannel = known || !channels.length ? channelId : (channels.find((c) => c.joined) ?? channels[0]).id;
+
+  const needTitle = Math.max(0, 5 - title.trim().length);
+  const needBody = Math.max(0, 10 - body.trim().length);
+  const valid = needTitle === 0 && needBody === 0;
+  const hint = needTitle ? t("composer.needTitle", { n: needTitle }) : needBody ? t("composer.needBody", { n: needBody }) : t("composer.ready");
+
   const submit = async () => {
-    if (!valid || busy) return;
+    if (busy) return;
+    // The button stays tappable so it can explain itself instead of silently doing nothing.
+    if (!valid) { haptic.notify("error"); toast.warning(hint); return; }
     setBusy(true);
-    const input = { channelId, title: title.trim(), body: body.trim(), tags, kind };
+    const input = { channelId: targetChannel, title: title.trim(), body: body.trim(), tags, kind };
     try {
       if (editing) await editPost(editing.id, input);
       else {
@@ -83,7 +94,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
       onClose();
     } catch (e) {
       haptic.notify("error");
-      toast.error(e instanceof ApiError ? e.message : tNow("err.network"));
+      toast.error(errorText(e));
     } finally { setBusy(false); }
   };
 
@@ -94,12 +105,13 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
           <DrawerTitle className="text-[length:calc(1.375rem*var(--fs-scale))] font-bold tracking-tight">{editing ? t("composer.edit") : t("composer.new")}</DrawerTitle>
 
           <TabsBar layoutId="kind-pill" aria-label={t("composer.kindHint")} items={[{ id: "discussion", label: t("kind.discussion") }, { id: "question", label: t("kind.question") }, { id: "article", label: t("kind.article") }]} value={kind} onChange={(v) => setKind(v as PostKind)} />
-          <Combobox aria-label={t("composer.channel")} placeholder={t("composer.channelSearch")} items={channelItems} value={channelId} onValueChange={setChannelId} />
+          <Combobox aria-label={t("composer.channel")} placeholder={t("composer.channelSearch")} items={channelItems} value={targetChannel} onValueChange={setChannelId} />
           <Input aria-label={t("composer.title")} placeholder={t("composer.title")} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="text-[length:calc(1.0625rem*var(--fs-scale))] font-semibold" />
           <RichEditor value={body} onChange={setBody} />
+          <p aria-live="polite" className={cn("-mt-2 text-[length:calc(0.8125rem*var(--fs-scale))] transition-colors", valid ? "text-primary" : "text-muted-foreground")}>{hint}</p>
           <TagsCombobox aria-label="Tags" placeholder={t("composer.tags")} empty={t("composer.tagsEmpty")} suggestions={suggestions} value={tags} onValueChange={setTags} />
         </div>
-        {open && <MainAction text={editing ? t("post.save") : t("composer.publish")} disabled={!valid} loading={busy} onClick={submit} />}
+        {open && <MainAction text={editing ? t("post.save") : t("composer.publish")} loading={busy} onClick={submit} />}
       </DrawerContent>
     </Drawer>
   );
