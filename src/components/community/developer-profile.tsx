@@ -1,9 +1,10 @@
 "use client";
+import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPin, Settings, UserPen } from "@/components/icons";
+import { History, MapPin, Settings, UserPen } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
@@ -40,7 +41,7 @@ function Activity({ id }: { id: string }) {
   const [items, setItems] = useState<ActivityItem[] | null>(null);
   useEffect(() => { let live = true; api<ActivityItem[]>(`/members/${id}/activity`).then((r) => live && setItems(r)).catch(() => live && setItems([])); return () => { live = false; }; }, [id]);
   if (!items) return <ListSkeleton rows={3} media="none" />;
-  if (!items.length) return <p className="px-6 py-14 text-center text-text-2">{t("dev.noActivity")}</p>;
+  if (!items.length) return <EmptyState icon={<History />} description={t("dev.noActivity")} />;
   return (
     <div className="space-y-2 px-4 pt-3">
     <ActivityChart items={items} />

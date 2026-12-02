@@ -1,5 +1,6 @@
 "use client";
-import { MoreHorizontal, Pencil, Share2, Users } from "@/components/icons";
+import { EmptyState } from "@/components/kit/empty-state";
+import { Hash, MoreHorizontal, Pencil, Share2, Users } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/kit/menu";
@@ -18,7 +19,7 @@ export function ChannelPage({ id }: { id: string }) {
   const isAdmin = useCommunity((s) => s.me?.isAdmin);
   const toggleJoin = useCommunity((s) => s.toggleJoin);
   const { setChannelEditor, openComposer } = useUi.getState();
-  if (!channel) return <><AppBar title={t("ch.title")} back /><p className="px-6 py-16 text-center text-text-2">{t("chx.empty")}</p></>;
+  if (!channel) return <><AppBar title={t("ch.title")} back /><EmptyState icon={<Hash />} description={t("chx.empty")} /></>;
   const canManage = channel.mine || !!isAdmin;
 
   return (

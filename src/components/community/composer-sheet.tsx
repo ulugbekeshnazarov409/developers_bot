@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
-import { AlertCircle, ArrowLeft, Check, Copy, Ellipsis, Hash, Layers, Loader2 as Loader, Send, Trash2 as Trash, Type } from "@/components/icons";
+import { AlertCircle, ArrowLeft, Check, Copy, Ellipsis, Hash, Layers, Send, Trash2 as Trash, Type } from "@/components/icons";
 import { CategoryPicker } from "@/components/composer/category-picker";
 import { KindSwitch } from "@/components/composer/kind-switch";
 import { ModeTabs, type EditorMode } from "@/components/composer/mode-tabs";
@@ -16,6 +16,7 @@ import { useTelegram } from "@/components/telegram-provider";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useClosingConfirmation } from "@/hooks/use-telegram-extras";
 import { useT } from "@/i18n";
@@ -43,7 +44,7 @@ function SaveIndicator({ status, savedAt, onRetry }: { status: SaveStatus; saved
   const time = savedAt ? new Date(savedAt).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "";
   const map = {
     pending: { icon: <span className="size-1.5 rounded-full bg-text-3" />, text: t("composer.unsaved"), cls: "text-text-3" },
-    saving: { icon: <Loader className="size-3 animate-spin" />, text: t("composer.saving"), cls: "text-text-2" },
+    saving: { icon: <Spinner className="size-3" />, text: t("composer.saving"), cls: "text-text-2" },
     saved: { icon: <Check className="size-3" />, text: t("composer.savedAt", { time }), cls: "text-primary" },
     error: { icon: <AlertCircle className="size-3" />, text: t("composer.saveError"), cls: "text-destructive" },
   }[status];
@@ -225,7 +226,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
             <Button variant="secondary" className="h-11 shrink-0 px-4" onClick={() => void saveDraftNow()} disabled={busy || !hasContent}>{t("composer.draft")}</Button>
           )}
           <Button className="h-11 flex-1 gap-2 text-[15px] font-semibold" onClick={() => void submit()} disabled={busy} aria-disabled={!valid}>
-            {busy ? <Loader className="animate-spin" /> : <Send className="size-4" />}{label}
+            {busy ? <Spinner /> : <Send className="size-4" />}{label}
           </Button>
         </footer>
       </SheetContent>

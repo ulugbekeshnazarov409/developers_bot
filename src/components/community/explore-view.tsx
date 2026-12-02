@@ -3,6 +3,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "@/components/icons";
+import { EmptyState } from "@/components/kit/empty-state";
 import { AppBar } from "@/components/app-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UnderlineTabs } from "@/components/kit/tabs";
@@ -65,7 +66,7 @@ export function ExploreView() {
 
       <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">
         {tab === "discussions" && (active
-          ? <div className="flex-1 overflow-y-auto">{searching && !res && <Skeleton className="m-4 h-24" />}{res?.posts.map((p) => <PostRow key={p.id} post={p} onOpen={openPost} />)}{none(res?.posts.length) && <p className="px-6 py-14 text-center text-text-2">{t("ex.noResults")}</p>}</div>
+          ? <div className="flex-1 overflow-y-auto">{searching && !res && <Skeleton className="m-4 h-24" />}{res?.posts.map((p) => <PostRow key={p.id} post={p} onOpen={openPost} />)}{none(res?.posts.length) && <EmptyState icon={<Search />} description={t("ex.noResults")} />}</div>
           : <>
               {tag && <div className="hairline-b flex items-center gap-2 px-4 py-2"><button onClick={() => setTag(null)} className="inline-flex items-center gap-1 rounded-sm border border-border bg-secondary px-2 py-0.5 font-mono text-[length:calc(0.75rem*var(--fs-scale))]">#{tag}<X className="size-3" /></button></div>}
               <PostList feed="trending" filter={tag ? (p) => p.tags.includes(tag) : undefined} onTag={setTag} empty={t("feed.emptyFeed")} />
@@ -73,7 +74,7 @@ export function ExploreView() {
 
         {tab === "developers" && (
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {active ? <>{res?.members.map((m) => <DeveloperRow key={m.id} m={m} />)}{none(res?.members.length) && <p className="px-6 py-14 text-center text-text-2">{t("ex.noResults")}</p>}</>
+            {active ? <>{res?.members.map((m) => <DeveloperRow key={m.id} m={m} />)}{none(res?.members.length) && <EmptyState icon={<Search />} description={t("ex.noResults")} />}</>
               : <>
                   {explore && explore.contributors.length > 0 && <><h2 className="t-overline px-4 pb-1 pt-4">{t("ex.contributors")}</h2>{explore.contributors.map((m) => <DeveloperRow key={m.id} m={m} />)}</>}
                   {explore && explore.active.length > 0 && <><h2 className="t-overline px-4 pb-1 pt-5">{t("ex.active")}</h2>{explore.active.map((m) => <DeveloperRow key={`a-${m.id}`} m={m} />)}</>}
@@ -85,7 +86,7 @@ export function ExploreView() {
         {tab === "channels" && (
           <div className="min-h-0 flex-1 overflow-y-auto">
             {(active ? res?.channels ?? [] : channels).map((c) => <ChannelRow key={c.id} c={c} />)}
-            {none(res?.channels.length) && <p className="px-6 py-14 text-center text-text-2">{t("ex.noResults")}</p>}
+            {none(res?.channels.length) && <EmptyState icon={<Search />} description={t("ex.noResults")} />}
           </div>
         )}
 
@@ -100,7 +101,7 @@ export function ExploreView() {
                 <span className="t-meta">{t("ex.tagCount", { n: x.count })}</span>
               </button>
             ))}
-            {explore && explore.tags.length === 0 && <p className="px-6 py-14 text-center text-text-2">{t("ex.noResults")}</p>}
+            {explore && explore.tags.length === 0 && <EmptyState icon={<Search />} description={t("ex.noResults")} />}
             <Link href="/channels" className="sr-only">{t("nav.channels")}</Link>
           </div>
         )}

@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { Loader2, ArrowDown } from "@/components/icons";
+import { ArrowDown } from "@/components/icons";
+import { Spinner } from "@/components/ui/spinner";
 import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
 
@@ -45,7 +46,7 @@ export function PullToRefresh({ onRefresh, children, className }: { onRefresh: (
     <div ref={ref} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} className={className}>
       <motion.div style={{ height: y, opacity }} className="flex items-end justify-center overflow-hidden text-[length:calc(0.8125rem*var(--fs-scale))] text-subtle">
         <span className="flex items-center gap-2 pb-2">
-          {state === "loading" ? <Loader2 className="size-4 animate-spin" /> : <motion.span style={{ rotate }}><ArrowDown className="size-4" /></motion.span>}
+          {state === "loading" ? <Spinner /> : <motion.span style={{ rotate }}><ArrowDown className="size-4" /></motion.span>}
           {state === "loading" ? t("feed.refreshing") : state === "ready" ? t("feed.release") : t("feed.pull")}
         </span>
       </motion.div>

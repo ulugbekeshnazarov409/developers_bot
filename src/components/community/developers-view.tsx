@@ -1,8 +1,9 @@
 "use client";
+import { EmptyState } from "@/components/kit/empty-state";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search } from "@/components/icons";
+import { Search, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { TabsBar } from "@/components/kit/tabs";
 import { Button } from "@/components/ui/button";
@@ -51,10 +52,10 @@ export function DevelopersView() {
         <div className="md:hidden">{list.map((m) => <DeveloperRow key={m.id} m={m} />)}</div>
         <div className="mx-auto hidden w-full max-w-6xl grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3 p-5 md:grid">{list.map((m) => <DeveloperCard key={m.id} m={m} />)}</div>
         {list.length === 0 && (
-          <div className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-            <p className="max-w-xs text-text-2">{sort === "nearby" ? t("dev.nearbyEmpty") : members.length === 0 ? t("dev.emptyInvite") : t("mem.empty")}</p>
-            {members.length === 0 && <Button onClick={inviteFriends}><UserPlus className="size-4" /> {t("dev.inviteCta")}</Button>}
-          </div>
+          <EmptyState
+            icon={<Users />} description={sort === "nearby" ? t("dev.nearbyEmpty") : members.length === 0 ? t("dev.emptyInvite") : t("mem.empty")}
+            action={members.length === 0 ? <Button onClick={inviteFriends}><UserPlus className="size-4" /> {t("dev.inviteCta")}</Button> : undefined}
+          />
         )}
       </div>
     </>

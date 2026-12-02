@@ -1,7 +1,8 @@
 "use client";
+import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useState } from "react";
-import { Clock, MapPin, Users } from "@/components/icons";
+import { CalendarDays, Clock, MapPin, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Badge } from "@/components/ui/badge";
 import { gradientCss } from "@/lib/channel-theme";
@@ -67,7 +68,7 @@ export function EventsView() {
             {tab !== "past" && <Button size="sm" className="mt-3 w-full sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
           </div>
         ))}
-        {rows && rows.length === 0 && <p className="px-6 py-16 text-center text-text-2">{t("ev.none")}</p>}
+        {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} />}
       </div>
 
       <Drawer open={!!current} onOpenChange={(o) => !o && setSelected(null)}>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { AlertCircle, Check, Circle, LoaderCircle, RotateCw } from "lucide-react";
+import { AlertCircle, Check, Circle, RotateCw } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Cell, Section } from "@/components/kit/cell";
 import { useT, type Key } from "@/i18n";
@@ -15,7 +16,7 @@ const DONE: Partial<Record<TaskId, Key>> = { recs: "ob.p.recs.done", comms: "ob.
 
 function Status({ s }: { s: TaskState }) {
   if (s.status === "done") return <Check className="size-[18px] text-primary" aria-hidden />;
-  if (s.status === "running") return <LoaderCircle className="size-[18px] animate-spin text-text-2" aria-hidden />;
+  if (s.status === "running") return <Spinner className="size-[18px] text-text-2" />;
   if (s.status === "error") return <AlertCircle className="size-[18px] text-destructive" aria-hidden />;
   return <Circle className="size-[18px] text-border-strong" aria-hidden />;
 }

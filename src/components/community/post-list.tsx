@@ -1,7 +1,8 @@
 "use client";
+import { EmptyState } from "@/components/kit/empty-state";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { AlertCircle, ArrowUp, Check } from "@/components/icons";
+import { AlertCircle, ArrowUp, Check, MessagesSquare } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PullToRefresh } from "@/components/pull-to-refresh";
@@ -101,10 +102,7 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
       {header}
       {showSkeleton && <div className="feed-frame"><PostSkeleton /></div>}
       {state?.status === "error" && state.ids.length === 0 && (
-        <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <AlertCircle className="size-8 text-subtle" /><p className="text-text-2">{t("err.load")}</p>
-          <Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>
-        </div>
+        <EmptyState icon={<AlertCircle />} title={t("err.load")} action={<Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>} />
       )}
       <motion.div initial={false} className={list.length ? "feed-frame" : undefined}>
         {list.map((p) => <div key={p.id} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></div>)}
@@ -112,7 +110,7 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
       <div ref={sentinel} className="py-6 text-center">
         {state?.loadingMore ? <PostSkeleton rows={1} /> : !hasMore && list.length > 0 ? <span className="t-meta inline-flex items-center gap-1"><Check className="size-3.5" /> {t("feed.end")}</span> : null}
       </div>
-      {!loading && state?.status !== "error" && state && list.length === 0 && <div className="px-6 py-16 text-center text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{empty}</div>}
+      {!loading && state?.status !== "error" && state && list.length === 0 && <EmptyState icon={<MessagesSquare />} description={empty} />}
     </PullToRefresh>
   );
 }

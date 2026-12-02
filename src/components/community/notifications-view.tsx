@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -51,7 +52,7 @@ export function NotificationsView() {
       <UnderlineTabs layoutId="nf-tabs" value={scope} onChange={(v) => setScope(v as typeof scope)} items={[{ id: "all", label: t("nf.all") }, { id: "unread", label: t("nf.unreadOnly"), count: unread || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!loaded && <ListSkeleton rows={6} />}
-        {loaded && total === 0 && <div className="flex flex-col items-center gap-2 px-6 py-20 text-subtle"><Bell className="size-7" /><p className="text-text-2">{t("notif.empty")}</p></div>}
+        {loaded && total === 0 && <EmptyState className="py-20" icon={<Bell />} description={t("notif.empty")} />}
         {sections.map(([title, rows]) => rows.length > 0 && (
           <section key={title}>
             <h2 className="t-overline hairline-b bg-secondary/40 px-4 py-2">{title}</h2>

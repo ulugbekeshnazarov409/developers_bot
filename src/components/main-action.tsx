@@ -1,5 +1,5 @@
 "use client";
-import { Loader2 } from "@/components/icons";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { useMainButton } from "@/hooks/use-telegram-buttons";
 
@@ -10,7 +10,7 @@ export function MainAction(props: { text: string; onClick: () => void; disabled?
   return (
     <div className="shrink-0 px-4 pb-[calc(1rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
       <Button size="lg" className="w-full" disabled={props.disabled || props.loading} onClick={props.onClick}>
-        {props.loading && <Loader2 className="animate-spin" />} {props.text}
+        {props.loading && <Spinner />} {props.text}
       </Button>
     </div>
   );

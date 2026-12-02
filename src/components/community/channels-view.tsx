@@ -1,8 +1,9 @@
 "use client";
+import { EmptyState } from "@/components/kit/empty-state";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search, Users } from "@/components/icons";
+import { Hash, Plus, Search, Users } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
 import { TabsBar } from "@/components/kit/tabs";
@@ -75,7 +76,7 @@ export function ChannelsView() {
           </button>
         )}
         {list.map((c) => <ChannelRow key={c.id} c={c} />)}
-        {list.length === 0 && <p className="px-6 py-16 text-center text-text-2">{t("chx.empty")}</p>}
+        {list.length === 0 && <EmptyState icon={<Hash />} description={t("chx.empty")} />}
       </div>
     </>
   );
