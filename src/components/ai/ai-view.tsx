@@ -157,7 +157,7 @@ export function AiView() {
             <textarea
               ref={area} rows={1} value={input} onChange={(e) => setInput(e.target.value)} enterKeyHint="send" aria-label={t("ai.placeholder")} placeholder={t("ai.placeholder")}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !("ontouchstart" in window)) { e.preventDefault(); send(input); } }}
-              className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2.5 py-2 text-[length:calc(0.9375rem*var(--fs-scale))] leading-snug outline-none placeholder:text-subtle"
+              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3.5 py-3 text-[length:calc(0.9375rem*var(--fs-scale))] leading-snug outline-none placeholder:text-subtle"
             />
             {streaming
               ? <Button type="button" size="icon" aria-label={t("ai.stop")} onClick={() => abort.current?.abort()}><Square className="size-3.5 fill-current" /></Button>

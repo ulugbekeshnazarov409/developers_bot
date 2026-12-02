@@ -45,7 +45,7 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
         </p>
         {editing ? (
           <div className="mt-1.5 space-y-2">
-            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="rounded-lg bg-secondary px-3 py-2 text-[length:calc(0.9375rem*var(--fs-scale))] ring-0" />
+            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} className="rounded-xl bg-secondary px-3.5 py-3 text-[length:calc(0.9375rem*var(--fs-scale))] ring-0" />
             <div className="flex gap-2"><Button size="sm" onClick={save}>{t("post.save")}</Button><Button size="sm" variant="ghost" onClick={() => { setEditing(false); setText(c.body); }}>{t("common.cancel")}</Button></div>
           </div>
         ) : (
@@ -138,7 +138,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 pt-1">
               <Input
                 value={text} onChange={(e) => setText(e.target.value)} placeholder={t("comment.ph")} aria-label={t("comment.ph")} enterKeyHint="send" maxLength={2000}
-                className="h-10 flex-1"
+                className="h-11 flex-1"
               />
               <Button type="submit" size="icon-lg" disabled={!text.trim() || sending} noHaptic aria-label={t("comment.send")}><Send className="size-[18px]" /></Button>
             </form>
