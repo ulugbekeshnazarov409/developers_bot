@@ -67,7 +67,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
           <DrawerTitle className="sr-only">{t("search.title")}</DrawerTitle>
           <InputGroup className="h-10">
             <InputGroupAddon><Search /></InputGroupAddon>
-            <InputGroupInput autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.ph")} />
+            <InputGroupInput autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.ph")} aria-label={t("search.ph")} />
             {q && <InputGroupAddon align="inline-end"><InputGroupButton size="icon-xs" aria-label={t("search.clear")} onClick={() => setQ("")}><X /></InputGroupButton></InputGroupAddon>}
           </InputGroup>
 

@@ -48,7 +48,7 @@ export function UrlPopover({ editor, mode, trigger }: { editor: Editor; mode: "l
     >
       {(close) => (
         <form onSubmit={(e) => { e.preventDefault(); apply(close); }} className="flex w-[min(300px,calc(100vw-2rem))] items-center gap-2 p-2.5">
-          <Input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} className="min-w-0 flex-1" />
+          <Input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} aria-label={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} className="min-w-0 flex-1" />
           <Button type="submit" size="sm" noHaptic>{t("ed.apply")}</Button>
         </form>
       )}
@@ -75,7 +75,7 @@ function MorePanel({ editor, close }: { editor: Editor; close: () => void }) {
         onSubmit={(e) => { e.preventDefault(); const href = url.trim(); if (!href) return; c().setImage({ src: /^https?:\/\//i.test(href) ? href : `https://${href}` }).run(); close(); }}
         className="flex w-[min(300px,calc(100vw-2rem))] items-center gap-2 p-2.5"
       >
-        <Input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={t("ed.imageUrl")} className="min-w-0 flex-1" />
+        <Input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={t("ed.imageUrl")} aria-label={t("ed.imageUrl")} className="min-w-0 flex-1" />
         <Button type="submit" size="sm" noHaptic>{t("ed.apply")}</Button>
       </form>
     );

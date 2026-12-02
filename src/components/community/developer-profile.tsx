@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { AnimatedNumber } from "@/components/animated-number";
 import { useT, type Key } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { KNOWN_ROLES } from "@/lib/onboarding-data";
@@ -31,8 +32,8 @@ import { PostRow } from "./post-card";
 type Tab = "overview" | "posts" | "discussions" | "activity" | "about";
 const LEVEL_KEY: Record<string, Key> = { student: "level.student.l", beginner: "level.beginner.l", junior: "level.junior.l", middle: "level.middle.l", senior: "level.senior.l", lead: "level.lead.l" };
 
-function Stat({ label, value }: { label: string; value: number }) {
-  return <div><p className="font-mono text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta">{label}</p></div>;
+function Stat({ label, value, className }: { label: string; value: number; className?: string }) {
+  return <div className={cn("min-w-0 bg-surface px-3 py-2.5", className)}><p className="font-mono text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta truncate" title={label}>{label}</p></div>;
 }
 
 function Activity({ id }: { id: string }) {
@@ -133,13 +134,21 @@ export function DeveloperProfile({ id }: { id?: string }) {
               {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
             {view.bio ? <p className="prose-body mt-4 text-[length:calc(0.9375rem*var(--fs-scale))]">{view.bio}</p> : isMe ? <p className="t-meta mt-4">{t("dev.noBio")}</p> : null}
             {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-text-2">{s}</span>)}</div>}
-            <div className="mt-5 grid auto-cols-fr grid-flow-col divide-x divide-border overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-1)] *:px-3 *:py-2.5">
-              {!isMe && <Stat label={t("dev.reputation")} value={view.reputation} />}
-              {!isMe && <Stat label={t("dev.followers")} value={view.followers} />}
-              <Stat label={t("dev.following")} value={view.followingCount} />
-              <Stat label={t("dev.tab.posts")} value={view.posts} />
-              {!isMe && <Stat label={t("dev.contributions")} value={view.posts + view.comments} />}
-            </div>
+            {(() => {
+              // Rows of up to three: 3+2 for the full set, so long labels ("Kuzatuvchilar") never collide.
+              const stats = [
+                ...(!isMe ? [{ k: "dev.reputation", v: view.reputation }, { k: "dev.followers", v: view.followers }] : []),
+                { k: "dev.following", v: view.followingCount },
+                { k: "dev.tab.posts", v: view.posts },
+                ...(!isMe ? [{ k: "dev.contributions", v: view.posts + view.comments }] : []),
+              ] as { k: Key; v: number }[];
+              const wide = stats.length === 5;
+              return (
+                <div className="mt-5 grid grid-cols-6 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-[var(--shadow-1)]">
+                  {stats.map((x, i) => <Stat key={x.k} label={t(x.k)} value={x.v} className={wide ? (i < 3 ? "col-span-2" : "col-span-3") : "col-span-3"} />)}
+                </div>
+              );
+            })()}
             {isMe && (
               <Section className="mt-4 md:hidden">
                 {[NAV.bookmarks, NAV.channels, NAV.events, NAV.ai, NAV.settings].map((it) => (

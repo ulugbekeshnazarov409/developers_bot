@@ -36,7 +36,7 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
     <div className="w-[min(320px,calc(100vw-2rem))] p-2.5">
       <InputGroup>
         <InputGroupAddon><Search /></InputGroupAddon>
-        <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ed.emojiSearch")} />
+        <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ed.emojiSearch")} aria-label={t("ed.emojiSearch")} />
       </InputGroup>
       {!q && (
         <div className="mt-2 flex justify-between">

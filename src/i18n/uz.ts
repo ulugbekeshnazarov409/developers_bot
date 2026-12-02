@@ -22,7 +22,7 @@ export const uz = {
   "tone.detailed.l": "Batafsil", "tone.detailed.d": "Chuqur izoh va muqobillar",
 
   "feed.title": "Community", "feed.sub": "Developerlar hamjamiyati", "feed.all": "Barchasi",
-  "feed.empty": "Hech narsa topilmadi. Birinchi bo'ling!", "feed.new": "Yangi post", "feed.search": "Postlardan qidirish",
+  "feed.empty": "Hozircha hech narsa topilmadi", "feed.new": "Yangi post", "feed.search": "Postlardan qidirish",
   "sort.new": "Yangi", "sort.top": "Mashhur", "feed.pull": "Yangilash uchun torting", "feed.release": "Qo'yib yuboring", "feed.refreshing": "Yangilanmoqda...",
   "post.edit": "Tahrirlash", "post.delete": "O'chirish", "post.share": "Ulashish", "post.save": "Saqlash",
   "post.delete.title": "Postni o'chirasizmi?", "post.delete.desc": "Post va uning barcha izohlari butunlay o'chadi.", "common.cancel": "Bekor qilish", "common.delete": "O'chirish",
@@ -379,7 +379,7 @@ export const uz = {
   "dev.nearbyEmpty": "Yaqin atrofda hech kim yo'q. Joylashuvingizni Sozlamalar → Telegram'da yoqing.",
   "dev.kmAway": "{n} km",
   "dev.inviteCta": "Do'stlarni taklif qilish",
-  "dev.emptyInvite": "Hozircha boshqa dasturchilar yo'q. Do'stlaringizni taklif qiling!",
+  "dev.emptyInvite": "Hozircha boshqa dasturchilar yo'q. Do'stlaringizni taklif qiling.",
   "chx.created": "Men yaratgan", "chx.joinedTab": "A'zo bo'lganlarim",
   "tg.identity": "Telefon va joylashuv",
   "bot.notifHead": "🔔 O'qilmagan bildirishnomalar: {n}",

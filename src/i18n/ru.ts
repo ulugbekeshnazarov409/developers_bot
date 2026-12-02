@@ -24,7 +24,7 @@ export const ru: Dict = {
   "tone.detailed.l": "Подробно", "tone.detailed.d": "Глубокие объяснения и альтернативы",
 
   "feed.title": "Community", "feed.sub": "Сообщество разработчиков", "feed.all": "Все",
-  "feed.empty": "Ничего не найдено. Будьте первым!", "feed.new": "Новый пост", "feed.search": "Поиск по постам",
+  "feed.empty": "Пока ничего не найдено", "feed.new": "Новый пост", "feed.search": "Поиск по постам",
   "sort.new": "Новые", "sort.top": "Популярные", "feed.pull": "Потяните для обновления", "feed.release": "Отпустите", "feed.refreshing": "Обновление...",
   "post.edit": "Изменить", "post.delete": "Удалить", "post.share": "Поделиться", "post.save": "Сохранить",
   "post.delete.title": "Удалить пост?", "post.delete.desc": "Пост и все комментарии будут удалены навсегда.", "common.cancel": "Отмена", "common.delete": "Удалить",
@@ -381,7 +381,7 @@ export const ru: Dict = {
   "dev.nearbyEmpty": "Рядом никого. Включите геолокацию в Настройки → Telegram.",
   "dev.kmAway": "{n} км",
   "dev.inviteCta": "Пригласить друзей",
-  "dev.emptyInvite": "Пока нет других разработчиков. Пригласите друзей!",
+  "dev.emptyInvite": "Пока нет других разработчиков. Пригласите друзей.",
   "chx.created": "Созданные мной", "chx.joinedTab": "Мои",
   "tg.identity": "Телефон и геолокация",
   "bot.notifHead": "🔔 Непрочитанных уведомлений: {n}",
