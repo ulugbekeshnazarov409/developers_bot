@@ -1,17 +1,18 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { Activity, Hash, Heart, MessageCircle, MessagesSquare, ShieldCheck, Users } from "@/components/icons";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis } from "recharts";
+import { Activity, ArrowDown, ArrowUp, Hash, Heart, MessageCircle, MessagesSquare, ShieldCheck, Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useT, type Key } from "@/i18n";
 import { api } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 import type { AdminStats } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
 
@@ -20,6 +21,26 @@ type Metric = "posts" | "comments" | "users";
 
 const GREEN = "#22c55e", SKY = "#38bdf8", VIOLET = "#a78bfa", AMBER = "#f59e0b";
 const KIND_COLOR: Record<string, string> = { discussion: GREEN, question: SKY, article: VIOLET };
+
+/** Week-over-week change of a daily series: last 7 days vs the 7 before (null when there is nothing to compare). */
+function trend(series: AdminStats["series"] | undefined, key: Metric): { pct: number | null; up: boolean } | null {
+  if (!series || series.length < 14) return null;
+  const sum = (a: typeof series) => a.reduce((n, d) => n + d[key], 0);
+  const cur = sum(series.slice(-7)), prev = sum(series.slice(-14, -7));
+  if (cur === 0 && prev === 0) return null;
+  return prev === 0 ? { pct: null, up: true } : { pct: Math.round(((cur - prev) / prev) * 100), up: cur >= prev };
+}
+
+function TrendBadge({ value }: { value: ReturnType<typeof trend> }) {
+  const { t } = useT();
+  if (!value) return null;
+  const Icon = value.up ? ArrowUp : ArrowDown;
+  return (
+    <Badge variant="secondary" className={cn("h-5 gap-0.5 px-1.5 text-[11px] font-medium tabular-nums", value.up ? "bg-primary/12 text-primary" : "bg-destructive/10 text-destructive")}>
+      <Icon className="size-3" />{value.pct == null ? t("admin.new") : `${Math.abs(value.pct)}%`}
+    </Badge>
+  );
+}
 
 /** Admin overview (gated by ADMIN_TELEGRAM_IDS on the server): live totals plus 14-day activity charts. */
 export function AdminView() {
@@ -52,11 +73,11 @@ export function AdminView() {
     );
   }
 
-  const kpis: { key: Key; icon: React.ReactNode; value?: number }[] = [
-    { key: "admin.users", icon: <Users />, value: data?.totals.users },
+  const kpis: { key: Key; icon: React.ReactNode; value?: number; trend?: ReturnType<typeof trend> }[] = [
+    { key: "admin.users", icon: <Users />, value: data?.totals.users, trend: trend(data?.series, "users") },
     { key: "admin.active", icon: <Activity />, value: data?.totals.activeUsers },
-    { key: "admin.posts", icon: <MessagesSquare />, value: data?.totals.posts },
-    { key: "admin.comments", icon: <MessageCircle />, value: data?.totals.comments },
+    { key: "admin.posts", icon: <MessagesSquare />, value: data?.totals.posts, trend: trend(data?.series, "posts") },
+    { key: "admin.comments", icon: <MessageCircle />, value: data?.totals.comments, trend: trend(data?.series, "comments") },
     { key: "admin.likes", icon: <Heart />, value: data?.totals.likes },
     { key: "admin.channels", icon: <Hash />, value: data?.totals.channels },
   ];
@@ -64,6 +85,7 @@ export function AdminView() {
   const metricCfg: ChartConfig = { [metric]: { label: t(`admin.${metric}` as Key), color: GREEN } };
   const kindCfg: ChartConfig = Object.fromEntries((data?.kinds ?? []).map((k) => [k.kind, { label: t(`kind.${k.kind}` as Key), color: KIND_COLOR[k.kind] ?? AMBER }]));
   const channelCfg: ChartConfig = { count: { label: t("admin.posts"), color: GREEN } };
+  const kindTotal = (data?.kinds ?? []).reduce((n, k) => n + k.count, 0);
   const fmtDay = (d: string) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
   return (
@@ -78,7 +100,7 @@ export function AdminView() {
               <Card key={k.key} size="sm">
                 <CardHeader>
                   <CardDescription className="flex items-center gap-1.5 [&_svg]:size-3.5">{k.icon}{t(k.key)}</CardDescription>
-                  <CardTitle className="text-2xl font-semibold tabular-nums">{k.value == null ? <Skeleton className="h-7 w-14" /> : k.value.toLocaleString()}</CardTitle>
+                  <CardTitle className="flex items-center gap-2 text-2xl font-semibold tabular-nums">{k.value == null ? <Skeleton className="h-7 w-14" /> : <>{k.value.toLocaleString()}<TrendBadge value={k.trend ?? null} /></>}</CardTitle>
                 </CardHeader>
               </Card>
             ))}
@@ -134,15 +156,30 @@ export function AdminView() {
               <CardHeader><CardTitle>{t("admin.kinds")}</CardTitle></CardHeader>
               <CardContent>
                 {!data ? <Skeleton className="h-48 w-full" /> : data.kinds.length === 0 ? <p className="text-sm text-muted-foreground">{t("feed.emptyFeed")}</p> : (
-                  <ChartContainer config={kindCfg} className="mx-auto aspect-auto h-48 w-full">
-                    <PieChart>
-                      <ChartTooltip content={<ChartTooltipContent hideLabel nameKey="kind" />} />
-                      <Pie data={data.kinds.map((k) => ({ ...k, fill: `var(--color-${k.kind})` }))} dataKey="count" nameKey="kind" innerRadius={44} outerRadius={72} strokeWidth={2}>
-                        {data.kinds.map((k) => <Cell key={k.kind} fill={`var(--color-${k.kind})`} />)}
-                      </Pie>
-                      <ChartLegend content={<ChartLegendContent nameKey="kind" />} />
-                    </PieChart>
-                  </ChartContainer>
+                  <div className="flex flex-col gap-4">
+                    <ChartContainer config={kindCfg} className="mx-auto aspect-square h-44">
+                      <PieChart>
+                        <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="kind" />} />
+                        <Pie data={data.kinds} dataKey="count" nameKey="kind" innerRadius={54} outerRadius={78} strokeWidth={3} paddingAngle={2}>
+                          {data.kinds.map((k) => <Cell key={k.kind} fill={`var(--color-${k.kind})`} />)}
+                          <Label content={({ viewBox }) => viewBox && "cx" in viewBox && "cy" in viewBox ? (
+                            <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                              <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) - 8} className="fill-muted-foreground text-xs">{t("admin.total")}</tspan>
+                              <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 14} className="fill-foreground text-xl font-semibold">{kindTotal.toLocaleString()}</tspan>
+                            </text>
+                          ) : null} />
+                        </Pie>
+                      </PieChart>
+                    </ChartContainer>
+                    <ul className="space-y-2">
+                      {data.kinds.map((k) => (
+                        <li key={k.kind} className="flex items-center justify-between gap-2 text-sm">
+                          <span className="flex items-center gap-2"><span aria-hidden className="h-4 w-1 rounded-full" style={{ background: KIND_COLOR[k.kind] ?? AMBER }} />{t(`kind.${k.kind}` as Key)}</span>
+                          <span className="flex items-center gap-1.5 tabular-nums"><span className="font-medium">{k.count.toLocaleString()}</span><span className="text-muted-foreground">{kindTotal ? Math.round((k.count / kindTotal) * 100) : 0}%</span></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </CardContent>
             </Card>
