@@ -7,6 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { useT } from "@/i18n";
 import { BOTTOM_TABS, type NavItem } from "@/lib/nav";
 import { Avatar } from "@/components/kit/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
 import { UnreadDot, markPending, usePendingReset, useIsActive } from "./nav-parts";
@@ -29,7 +30,7 @@ function Tab({ item }: { item: NavItem }) {
       className="group relative flex h-14 min-w-0 flex-1 items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
     >
       <span className={cn("relative grid h-10 w-16 place-items-center rounded-full transition-colors duration-150", active ? "bg-primary/12 text-primary" : "text-muted-foreground group-hover:text-foreground group-active:bg-muted")}>
-        {avatar
+        {item.id === "profile" && !me ? <Skeleton className="size-8 rounded-full" /> : avatar
           ? <Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className={cn("size-8 ring-2 ring-offset-2 ring-offset-background transition-all duration-200 ease-out group-hover:scale-110 group-active:scale-95", active ? "ring-primary" : "ring-transparent")} />
           : <Icon className="size-[28px] transition-transform duration-200 ease-out group-hover:scale-125 group-active:scale-110" />}
         {item.id === "notifications" && <UnreadDot className="absolute right-2 top-1 ring-2 ring-background" />}
