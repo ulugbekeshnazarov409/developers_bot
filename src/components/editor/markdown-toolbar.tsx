@@ -42,7 +42,7 @@ export function MarkdownToolbar({ textarea, onChange }: { textarea: RefObject<HT
   return (
     <div role="toolbar" aria-label={t("ed.markdown")} className="no-scrollbar flex items-center gap-0.5 overflow-x-auto px-1.5 py-1">
       <DropdownMenu
-        side="top" align="start" contentClassName="cmp-theme dark"
+        side="top" align="start"
         trigger={<button type="button" onMouseDown={(e) => e.preventDefault()} aria-label={t("ed.heading")} className={cn(toolBtnCls, "flex w-auto items-center gap-0.5 px-2")}><Heading className="size-[18px]" /><ChevronDown className="size-3 opacity-60" /></button>}
         items={([1, 2, 3] as const).map((l) => ({ label: t(`ed.h${l}` as "ed.h1"), onSelect: () => applyEdit(textarea.current, onChange, (x, s, n) => heading(x, s, n, l)) }))}
       />

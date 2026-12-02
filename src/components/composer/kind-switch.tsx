@@ -10,10 +10,10 @@ const KINDS: PostKind[] = ["discussion", "question", "article"];
 export function KindSwitch({ value, onChange }: { value: PostKind; onChange: (k: PostKind) => void }) {
   const { t } = useT();
   return (
-    <Tabs className="w-full min-w-0" value={value} onValueChange={(v) => { haptic.selection(); onChange(v as PostKind); }}>
-      <TabsList aria-label={t("composer.kindHint")} className="grid h-9 w-full grid-cols-3 gap-0.5 rounded-lg bg-white/[0.05] p-0.5">
+    <Tabs className="min-w-0" value={value} onValueChange={(v) => { haptic.selection(); onChange(v as PostKind); }}>
+      <TabsList aria-label={t("composer.kindHint")} className="h-8 w-auto gap-0.5 rounded-lg bg-muted p-0.5">
         {KINDS.map((k) => (
-          <TabsTrigger key={k} value={k} className="h-full min-w-0 rounded-md px-2 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-text-2 data-active:bg-primary/15 data-active:text-primary data-active:shadow-none">
+          <TabsTrigger key={k} value={k} className="h-full min-w-0 rounded-md px-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-text-2 data-active:bg-primary/15 data-active:text-primary data-active:shadow-none">
             {t(`kind.${k}` as Key)}
           </TabsTrigger>
         ))}
