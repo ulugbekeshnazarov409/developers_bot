@@ -18,6 +18,11 @@ model User {
   language   String   @default("uz")
   stack      String[]
   goals      String[]
+  /// Professional direction(s) picked in onboarding; `role` mirrors the primary (first) one.
+  directions String[]
+  headline   String   @default("")
+  /// Furthest onboarding step reached (resume after closing Telegram).
+  onboardingStep Int  @default(0)
   bio        String   @default("")
   city       String   @default("")
   reputation Int      @default(0)

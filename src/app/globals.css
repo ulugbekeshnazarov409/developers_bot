@@ -366,6 +366,20 @@
   &::-webkit-scrollbar { display: none; }
 }
 
+/* ═══════════════ ONBOARDING THEME ═══════════════
+   Pure black, white type, one green CTA. Scoped to the onboarding frame (`.ob-theme.dark`), so the app theme is untouched. */
+.ob-theme.dark, .ob-theme.dark[data-style] {
+  --background: #000000; --surface: #0a0a0a; --elevated: #111111;
+  --border: #1f1f23; --border-strong: #34343a;
+  --foreground: #ffffff; --text-2: #a1a1aa; --text-3: #8b8b94;
+  --fill: #111111; --fill-hover: #18181b;
+  --primary: #22c55e; --primary-foreground: #03130a;
+  --ring: color-mix(in oklab, #22c55e 60%, transparent);
+  --shadow-1: none; --shadow-2: none;
+  color-scheme: dark;
+}
+.ob-theme { background: #000; color: #fff; }
+
 /* skeleton: a soft light sweep instead of a full-block pulse (reads as "loading", never as "frozen") */
 .skeleton-shimmer { position: relative; overflow: hidden; }
 .skeleton-shimmer::after {

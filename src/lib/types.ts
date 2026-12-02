@@ -3,7 +3,7 @@ export type Author = { id: string; name: string; username: string | null; role: 
 
 export type Me = {
   id: string; name: string; username: string | null; role: string; level: string; tone: string; language: string;
-  stack: string[]; goals: string[]; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean;
+  stack: string[]; goals: string[]; directions: string[]; headline: string; onboardingStep: number; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean;
   preferences: import("@/lib/prefs-schema").Prefs | null; createdAt: number;
   /** Private to the owner. Filled when the user shares their Telegram contact with the bot. */
   phone: string | null; locationAt: number | null; locationShared: boolean;

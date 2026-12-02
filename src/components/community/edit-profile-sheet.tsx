@@ -15,7 +15,7 @@ import { useConfirm } from "@/components/confirm-provider";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT, type Key } from "@/i18n";
 import { haptic } from "@/lib/haptics";
-import { LEVELS, ROLES, STACK } from "@/lib/onboarding-data";
+import { KNOWN_ROLES, LEVELS, ROLES, STACK } from "@/lib/onboarding-data";
 import type { Me } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useCommunity } from "@/store/community-store";
@@ -69,7 +69,7 @@ function Form({ me, onClose, onDirty }: { me: Me; onClose: () => void; onDirty: 
     finally { setBusy(false); }
   };
 
-  const roleLabel = ROLES.find((r) => r.id === role) ? t(`role.${role}.l` as Key) : "";
+  const roleLabel = KNOWN_ROLES.find((r) => r.id === role) ? t(`role.${role}.l` as Key) : "";
 
   return (
     <>

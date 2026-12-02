@@ -1,212 +1,158 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, Check, Loader2, Zap, Code2, ShieldCheck } from "@/components/icons";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { toast } from "sonner";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import { Cell, Section } from "@/components/kit/cell";
 import { AppShell } from "@/components/app-shell";
 import { MainAction } from "@/components/main-action";
 import { useTelegram } from "@/components/telegram-provider";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
-import { Chip } from "./choice";
-import { GOALS, LEVELS, ROLES, STACK } from "@/lib/onboarding-data";
-import { LANGS, useT, type Key } from "@/i18n";
+import { useT } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import { api } from "@/lib/api";
+import type { Me } from "@/lib/types";
 import { emptyProfile, useApp, type Profile } from "@/store/app-store";
-import { TabsBar } from "@/components/kit/tabs";
-import { Logo } from "@/components/logo";
+import { useOnboarding } from "@/store/onboarding-store";
+import { StepProgress } from "./step-progress";
+import { StepWelcome } from "./step-welcome";
+import { StepAbout } from "./step-about";
+import { StepTech } from "./step-tech";
+import { StepExperience } from "./step-experience";
+import { StepPrepare } from "./step-prepare";
 
-const LAST = 4; // 0 welcome · 1 about · 2 stack · 3 level+goals · 4 setup
-const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+const PREPARE = 4; // 0 welcome · 1 about · 2 technologies · 3 experience & goals · 4 preparing
+const STEPS = 4; // progress segments (steps 1–4)
+const SKIPPABLE = new Set([2, 3]);
 
-function Heading({ title, sub }: { title: string; sub: string }) {
-  return (
-    <div className="mb-6 space-y-1.5 px-1">
-      <h1 className="text-balance text-[length:calc(1.75rem*var(--fs-scale))] font-bold leading-[1.15] tracking-tight">{title}</h1>
-      <p className="text-[length:calc(0.9375rem*var(--fs-scale))] leading-snug text-muted-foreground">{sub}</p>
-    </div>
-  );
-}
+/** Fields persisted to the server at the end of each step so progress survives a new device, not just this WebView. */
+const checkpoint = (step: number, d: ReturnType<typeof useOnboarding.getState>["draft"], language: string): Record<string, unknown> =>
+  step === 1 ? { name: d.name.trim(), role: d.directions[0], directions: d.directions, headline: d.headline.trim(), language, onboardingStep: 2 }
+  : step === 2 ? { stack: d.stack, onboardingStep: 3 }
+  : step === 3 ? { level: d.level, goals: d.goals, onboardingStep: 4 }
+  : {};
 
 export function Onboarding() {
   const router = useRouter();
   const { user } = useTelegram();
   const { t, lang } = useT();
-  const setLanguage = useApp((s) => s.setLanguage);
   const complete = useApp((s) => s.completeOnboarding);
-  const opt = (kind: string, id: string, f: "l" | "d") => t(`${kind}.${id}.${f}` as Key);
-  const [step, setStep] = useState(0);
+  const tone = useApp((s) => s.profile.tone);
+  const { step, draft, patch, setStep, seed, clear } = useOnboarding();
+  const hydrated = useSyncExternalStore((cb) => useOnboarding.persist.onFinishHydration(cb), () => useOnboarding.persist.hasHydrated(), () => false);
+
   const [dir, setDir] = useState(1);
-  const [draft, setDraft] = useState<Partial<Profile>>({});
-  const set = (patch: Partial<Profile>) => setDraft((x) => ({ ...x, ...patch }));
+  const [photo, setPhoto] = useState<string | null>(user?.photo_url ?? null);
+  const [prep, setPrep] = useState({ allDone: false, busy: false });
+  const [finishing, setFinishing] = useState(false);
+  const lock = useRef(false);
+  const finishLock = useRef(false);
 
-  // Defaults come from the Telegram profile; user edits (draft) win. Language lives in the app store (drives the UI).
-  const p: Profile = { ...emptyProfile, name: user?.first_name ?? "", ...draft, language: lang };
+  // Resume: server-side progress fills in only when this device has none (new phone / cleared storage).
+  useEffect(() => {
+    if (!hydrated) return;
+    let live = true;
+    api<Me>("/me")
+      .then((me) => {
+        if (!live) return;
+        setPhoto(me.photoUrl ?? user?.photo_url ?? null);
+        const fallbackName = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
+        if (me.onboardingStep > 0) {
+          seed(Math.min(me.onboardingStep, PREPARE), { name: me.name, directions: me.directions.length ? me.directions : me.role ? [me.role] : [], headline: me.headline, stack: me.stack, level: me.level, goals: me.goals });
+        } else if (!useOnboarding.getState().draft.name) {
+          patch({ name: fallbackName });
+        }
+      })
+      .catch(() => { if (live && !useOnboarding.getState().draft.name) patch({ name: [user?.first_name, user?.last_name].filter(Boolean).join(" ") }); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
 
-  const canNext =
-    step === 1 ? p.name.trim().length > 1 && !!p.role :
-    step === 2 ? p.stack.length > 0 :
-    step === 3 ? p.goals.length > 0 : true;
+  const valid = step === 1 ? draft.name.trim().length >= 2 && draft.directions.length > 0 : step === 3 ? !!draft.level : true;
+  const blocking = step === PREPARE && prep.busy;
 
-  const go = (d: number) => { setDir(d); setStep((s) => Math.min(LAST, Math.max(0, s + d))); };
-  const back = step > 0 && step < LAST ? () => go(-1) : null;
+  const go = useCallback((next: number) => {
+    setDir(next > step ? 1 : -1);
+    setStep(Math.min(PREPARE, Math.max(0, next)));
+  }, [step, setStep]);
+
+  const advance = (skipped = false) => {
+    if (lock.current || (!skipped && !valid)) return; // prevent double taps from skipping a step
+    lock.current = true;
+    setTimeout(() => { lock.current = false; }, 400);
+    haptic.impact("light");
+    if (!skipped) void api("/me", { method: "PATCH", json: checkpoint(step, draft, lang) }).catch(() => null); // local draft is the source of truth until the final save
+    else void api("/me", { method: "PATCH", json: { onboardingStep: step + 1 } }).catch(() => null);
+    go(step + 1);
+  };
+
+  const back = step > 0 && !blocking ? () => go(step - 1) : null;
   const nativeBack = useBackButton(back);
 
-  const ctaText = step === 0 ? t("ob.start") : step === 3 ? t("ob.finish") : t("ob.next");
+  const profile: Profile = { ...emptyProfile, ...draft, role: draft.directions[0] ?? "", tone, language: lang };
+
+  const finish = async () => {
+    if (finishLock.current) return;
+    finishLock.current = true; setFinishing(true);
+    try {
+      await api("/me", { method: "PUT", json: { name: profile.name.trim(), role: profile.role, directions: profile.directions, headline: profile.headline.trim(), level: profile.level, tone: profile.tone, language: profile.language, stack: profile.stack, goals: profile.goals, onboardingStep: PREPARE, onboarded: true } });
+      haptic.notify("success");
+      complete(profile);
+      clear();
+      router.replace("/home");
+    } catch {
+      haptic.notify("error");
+      toast.error(t("ob.p.failed"));
+      finishLock.current = false; setFinishing(false);
+    }
+  };
+
+  const onPrepareState = useCallback((s: { allDone: boolean; busy: boolean }) => setPrep((p) => (p.allDone === s.allDone && p.busy === s.busy ? p : s)), []);
+
+  const cta = step === 0 ? t("ob.start") : step === PREPARE ? t("ob.open") : t("ob.next");
+  const ctaDisabled = step === PREPARE ? !prep.allDone : !valid;
+  const ctaAction = step === PREPARE ? finish : () => advance();
+
+  if (!hydrated) return <AppShell className="ob-theme dark" aria-busy="true" />;
 
   return (
-    <AppShell>
-      <div className="mx-auto flex h-full w-full min-w-0 max-w-xl flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-2 px-3">
-        {!nativeBack && (
-          <Button variant="ghost" size="icon" aria-label={t("ob.back")} onClick={() => go(-1)} className={back ? "" : "pointer-events-none opacity-0"}>
-            <ArrowLeft />
-          </Button>
-        )}
-        {step > 0 && step < LAST ? (
-          <div className="flex flex-1 items-center gap-1.5 px-2">
-            {[1, 2, 3].map((i) => (
-              <span key={i} className="h-0.5 flex-1 overflow-hidden rounded-full bg-border">
-                <motion.span className="block h-full rounded-full bg-foreground" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />
-              </span>
-            ))}
+    <AppShell className="ob-theme dark">
+      <MotionConfig reducedMotion="user">
+        <div className="mx-auto flex h-full w-full min-w-0 max-w-xl flex-col">
+          <header className="flex h-14 shrink-0 items-center gap-1 px-2">
+            {!nativeBack && (
+              <Button variant="ghost" size="icon" aria-label={t("ob.back")} disabled={!back} onClick={() => back?.()} className={back ? "" : "pointer-events-none opacity-0"}>
+                <ArrowLeft />
+              </Button>
+            )}
+            {step > 0 ? <StepProgress step={step} total={STEPS} label={t("ob.step", { n: step, total: STEPS })} /> : <div className="flex-1" />}
+            {SKIPPABLE.has(step) ? (
+              <Button variant="ghost" size="sm" className="text-text-2" onClick={() => advance(true)}>{t("ob.skip")}</Button>
+            ) : step > 0 ? <span aria-hidden className="w-14" /> : null}
+          </header>
+
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6 [scrollbar-width:none]">
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, x: dir * 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: dir * -24 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {step === 0 && <StepWelcome />}
+                {step === 1 && <StepAbout draft={draft} photoUrl={photo} onChange={patch} />}
+                {step === 2 && <StepTech stack={draft.stack} onChange={(stack) => patch({ stack })} />}
+                {step === 3 && <StepExperience draft={draft} onChange={patch} />}
+                {step === PREPARE && <StepPrepare profile={profile} onState={onPrepareState} />}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        ) : <div className="flex-1" />}
-        {step > 0 && step < LAST && (
-          <button onClick={() => { haptic.impact("light"); setDir(1); setStep(LAST); }} className="px-2 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-text-2 hover:text-foreground">
-            {t("ob.skip")}
-          </button>
-        )}
-      </header>
 
-      <div className="relative flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
-        <AnimatePresence mode="wait" custom={dir}>
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: dir * 32 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: dir * -32 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {step === 0 && <Welcome lang={lang} onLang={setLanguage} />}
-
-            {step === 1 && (
-              <div>
-                <Heading title={t("ob.about.title")} sub={t("ob.about.sub")} />
-                <div className="space-y-5">
-                  <Section title={t("ob.name")}>
-                    <div className="p-1.5">
-                      <Input autoFocus aria-label={t("ob.name")} placeholder={t("ob.name.ph")} value={p.name} onChange={(e) => set({ name: e.target.value })} className="h-11 ring-0 focus-visible:ring-0" />
-                    </div>
-                  </Section>
-                  <Section title={t("ob.role")}>
-                    {ROLES.map((r) => (
-                      <Cell key={r.id} icon={r.icon && <r.icon className="size-5" />} title={opt("role", r.id, "l")} subtitle={opt("role", r.id, "d")} selectable selected={p.role === r.id} onClick={() => set({ role: r.id })} />
-                    ))}
-                  </Section>
-                </div>
-              </div>
-            )}
-
-            {step === 2 && (
-              <div>
-                <Heading title={t("ob.stack.title")} sub={t("ob.stack.sub")} />
-                <div className="flex flex-wrap gap-2">
-                  {STACK.map((s) => <Chip key={s} label={s} selected={p.stack.includes(s)} onClick={() => set({ stack: toggle(p.stack, s) })} />)}
-                </div>
-                <p className="mt-5 px-1 text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">{t("ob.selected")} <span className="font-semibold text-foreground">{p.stack.length}</span></p>
-              </div>
-            )}
-
-            {step === 3 && (
-              <div>
-                <Heading title={t("ob.level.title")} sub={t("ob.level.sub")} />
-                <div className="space-y-5">
-                  <div>
-                    <TabsBar layoutId="level-pill" items={LEVELS.map((l) => ({ id: l.id, label: opt("level", l.id, "l") }))} value={p.level} onChange={(level) => set({ level })} />
-                    <p className="px-4 pt-1.5 text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">{opt("level", p.level, "d")}</p>
-                  </div>
-                  <Section title={t("ob.goals")}>
-                    {GOALS.map((g) => (
-                      <Cell key={g.id} icon={g.icon && <g.icon className="size-5" />} title={opt("goal", g.id, "l")} subtitle={opt("goal", g.id, "d")} selectable selected={p.goals.includes(g.id)} onClick={() => set({ goals: toggle(p.goals, g.id) })} />
-                    ))}
-                  </Section>
-                </div>
-              </div>
-            )}
-
-            {step === LAST && <Finish profile={p} onDone={async () => { await api("/me", { method: "PUT", json: p }).catch(() => null); complete(p); router.replace("/home"); }} />}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {step < LAST && <MainAction text={ctaText} disabled={!canNext} onClick={() => go(1)} />}
-      </div>
+          <MainAction text={cta} disabled={ctaDisabled} loading={finishing} onClick={ctaAction} />
+        </div>
+      </MotionConfig>
     </AppShell>
-  );
-}
-
-function Welcome({ lang, onLang }: { lang: string; onLang: (l: string) => void }) {
-  const { t } = useT();
-  const feats = [
-    { icon: <Code2 className="size-[18px]" />, t: t("ob.welcome.f1.t"), s: t("ob.welcome.f1.s") },
-    { icon: <Zap className="size-[18px]" />, t: t("ob.welcome.f2.t"), s: t("ob.welcome.f2.s") },
-    { icon: <ShieldCheck className="size-[18px]" />, t: t("ob.welcome.f3.t"), s: t("ob.welcome.f3.s") },
-  ];
-  return (
-    <div className="flex flex-col pt-2">
-      <TabsBar layoutId="lang-pill" className="mb-10 w-full max-w-[300px] self-center" items={LANGS} value={lang} onChange={onLang} />
-      <Logo className="mb-5" />
-      <motion.h1 key={lang} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="t-display text-balance !text-[length:calc(1.875rem*var(--fs-scale)*var(--hs))] leading-[1.1]">{t("ob.welcome.title")}</motion.h1>
-      <p className="mt-3 max-w-[34ch] text-[length:calc(0.9375rem*var(--fs-scale))] text-text-2">{t("ob.welcome.sub")}</p>
-      <Section className="mt-8 w-full">
-        {feats.map((f, i) => (
-          <motion.div key={f.t} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.06 }}>
-            <Cell icon={f.icon} title={f.t} subtitle={f.s} />
-          </motion.div>
-        ))}
-      </Section>
-    </div>
-  );
-}
-
-function Finish({ profile, onDone }: { profile: Profile; onDone: () => void }) {
-  const { t } = useT();
-  const tasks = [t("ob.task1"), t("ob.task2"), t("ob.task3"), t("ob.task4")];
-  const [done, setDone] = useState(0);
-  const ready = done >= tasks.length;
-
-  useEffect(() => {
-    if (ready) { haptic.notify("success"); const id = setTimeout(onDone, 1400); return () => clearTimeout(id); }
-    const id = setTimeout(() => { haptic.impact("soft"); setDone((d) => d + 1); }, 750);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done]);
-
-  return (
-    <div className="flex flex-col items-center pt-12 text-center">
-      <div className="relative mb-6">
-        <motion.div animate={ready ? { scale: [1, 1.12, 1] } : {}} transition={{ duration: 0.45 }} className="grid size-14 place-items-center rounded-lg bg-primary text-primary-foreground">
-          {ready ? <Check className="size-7" /> : <Loader2 className="size-6 animate-spin" />}
-        </motion.div>
-      </div>
-      <h1 className="t-display">{ready ? t("ob.ready", { name: profile.name || "—" }) : t("ob.setting")}</h1>
-      <p className="mt-1.5 text-[length:calc(0.9375rem*var(--fs-scale))] text-muted-foreground">{ready ? t("ob.moving") : t("ob.adapting")}</p>
-      <Progress value={(done / tasks.length) * 100} className="mt-8 max-w-[260px]" />
-      <Section className="mt-8 w-full text-left">
-        {tasks.map((label, i) => (
-          <Cell
-            key={label}
-            title={label}
-            className={i <= done ? "" : "opacity-40"}
-            trailing={i < done ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}><Check className="size-[18px] text-success" /></motion.span> : i === done ? <Loader2 className="size-[18px] animate-spin text-muted-foreground" /> : null}
-          />
-        ))}
-      </Section>
-    </div>
   );
 }
