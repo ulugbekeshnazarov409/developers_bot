@@ -2,13 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Loader2 } from "@/components/icons";
+import { ArrowLeft, Check, FileText, HelpCircle, Loader2, MessagesSquare } from "@/components/icons";
 import { TagInput } from "@/components/composer/tag-input";
 import { Select } from "@/components/kit/select";
-import { TabsBar } from "@/components/kit/tabs";
 import { useTelegram } from "@/components/telegram-provider";
 import { Button } from "@/components/ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMainButton, useBackButton } from "@/hooks/use-telegram-buttons";
@@ -25,7 +23,7 @@ import { ChannelIcon } from "./channel-icon";
 
 const RichEditor = dynamic(() => import("@/components/editor/rich-editor").then((m) => m.RichEditor), {
   ssr: false,
-  loading: () => <Skeleton className="h-56 w-full rounded-lg" />,
+  loading: () => <Skeleton className="mt-3 h-40 w-full" />,
 });
 
 const TITLE_MAX = 120;
@@ -51,6 +49,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   const [kind, setKind] = useState<PostKind>(editing?.kind ?? "discussion");
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<DraftState>("idle");
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
   useBackButton(open ? onClose : null);
 
   // Unsaved text → Telegram asks before closing; drafts sync via Telegram CloudStorage.
@@ -76,7 +75,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   }, [posts]);
 
   const channelItems = [...channels].sort((a, b) => Number(b.joined) - Number(a.joined))
-    .map((c) => ({ value: c.id, label: chText.name(c.id, c.name), icon: <ChannelIcon id={c.id} className="size-5" /> }));
+    .map((c) => ({ value: c.id, label: chText.name(c.id, c.name), icon: <ChannelIcon id={c.id} className="size-4" /> }));
   // A preset/draft/default channel may not exist on this server (deleted, different seed) → fall back to a real one.
   const known = channels.some((c) => c.id === channelId);
   const targetChannel = known || !channels.length ? channelId : (channels.find((c) => c.joined) ?? channels[0]).id;
@@ -107,6 +106,13 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   };
 
   const label = editing ? t("post.save") : t("composer.publish");
+  const kinds = [
+    { value: "discussion", label: t("kind.discussion"), icon: <MessagesSquare /> },
+    { value: "question", label: t("kind.question"), icon: <HelpCircle /> },
+    { value: "article", label: t("kind.article"), icon: <FileText /> },
+  ];
+  const KindIcon = kind === "question" ? HelpCircle : kind === "article" ? FileText : MessagesSquare;
+  const chip = "h-8 rounded-md w-auto min-w-0 max-w-[62%] gap-1.5 border-transparent bg-muted pl-2 pr-1.5 text-[13px] font-medium dark:bg-muted dark:hover:bg-accent";
 
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
@@ -114,14 +120,12 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
         side="bottom" showCloseButton={false}
         className="top-0 h-[var(--tg-vh,100dvh)] gap-0 border-0 bg-background p-0 md:inset-x-auto md:top-[4vh] md:left-1/2 md:h-[92vh] md:w-full md:max-w-2xl md:-translate-x-1/2 md:rounded-t-xl md:border"
       >
-        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2">
-          {!inTelegram && <Button variant="ghost" size="icon" aria-label={t("composer.close")} onClick={onClose}><ArrowLeft /></Button>}
-          <div className={cn("min-w-0 flex-1", inTelegram && "pl-2")}>
-            <SheetTitle className="truncate text-base font-semibold leading-tight">{editing ? t("composer.edit") : t("composer.new")}</SheetTitle>
-            <SheetDescription className="sr-only">{t("composer.kindHint")}</SheetDescription>
-          </div>
+        <header className="flex h-12 shrink-0 items-center gap-2 px-4">
+          {!inTelegram && <Button variant="ghost" size="icon-sm" className="-ml-1.5" aria-label={t("composer.close")} onClick={onClose}><ArrowLeft /></Button>}
+          <SheetTitle className="min-w-0 flex-1 truncate text-[15px] font-semibold">{editing ? t("composer.edit") : t("composer.new")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("composer.kindHint")}</SheetDescription>
           {!editing && draft !== "idle" && (
-            <span aria-live="polite" className="flex shrink-0 items-center gap-1 pr-2 text-xs text-muted-foreground">
+            <span aria-live="polite" className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
               {draft === "saving" ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3" />}
               {draft === "saving" ? t("composer.draftSaving") : t("composer.draftSaved")}
             </span>
@@ -129,34 +133,45 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="mx-auto w-full max-w-2xl space-y-3 px-4 py-3">
-            <TabsBar aria-label={t("composer.kindHint")} items={[{ id: "discussion", label: t("kind.discussion") }, { id: "question", label: t("kind.question") }, { id: "article", label: t("kind.article") }]} value={kind} onChange={(v) => setKind(v as PostKind)} />
+          <div className="mx-auto w-full max-w-2xl px-4 pb-6">
+            {/* where & what: two compact chips instead of stacked full-width fields */}
+            <div className="flex items-center gap-2">
+              <Select aria-label={t("composer.category")} items={channelItems} value={targetChannel} onValueChange={setChannelId} className={chip}
+                leading={<ChannelIcon id={targetChannel} className="size-4" />} />
+              <Select aria-label={t("composer.kindHint")} items={kinds} value={kind} onValueChange={(v) => setKind(v as PostKind)} className={chip}
+                leading={<KindIcon className="size-4 text-muted-foreground" />} />
+            </div>
 
-            <Select
-              aria-label={t("composer.category")} items={channelItems} value={targetChannel} onValueChange={setChannelId}
-              leading={<ChannelIcon id={targetChannel} className="size-5" />}
-            />
-
-            <InputGroup>
-              <InputGroupInput
-                aria-label={t("composer.title")} placeholder={t("composer.titlePh")} value={title} maxLength={TITLE_MAX}
-                onChange={(e) => setTitle(e.target.value)} enterKeyHint="next" className="font-medium"
+            <div className="relative mt-4">
+              <textarea
+                rows={1} aria-label={t("composer.title")} placeholder={t("composer.titlePh")} value={title} maxLength={TITLE_MAX} enterKeyHint="next"
+                onChange={(e) => setTitle(e.target.value.replace(/\n/g, " "))}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.currentTarget.closest("[data-slot=sheet-content]")?.querySelector(".ProseMirror") as HTMLElement | null)?.focus(); } }}
+                className="block w-full resize-none bg-transparent text-[length:calc(1.375rem*var(--fs-scale))] font-semibold leading-snug tracking-[-0.015em] outline-none [field-sizing:content] placeholder:text-muted-foreground/70"
               />
-              <InputGroupAddon align="inline-end"><InputGroupText className={cn("tabular-nums text-xs", title.length > TITLE_MAX - 10 && "text-destructive")}>{title.length}/{TITLE_MAX}</InputGroupText></InputGroupAddon>
-            </InputGroup>
+              {title.length > TITLE_MAX - 30 && <span className={cn("absolute right-0 -bottom-4 text-[11px] tabular-nums text-muted-foreground", title.length >= TITLE_MAX && "text-destructive")}>{title.length}/{TITLE_MAX}</span>}
+            </div>
 
-            <RichEditor value={body} onChange={setBody} />
+            <RichEditor value={body} onChange={setBody} toolbarHost={toolbar} className="mt-3" />
 
-            <TagInput value={tags} onChange={setTags} suggestions={suggestions} />
+            <div className="mt-2 border-t border-border pt-3">
+              <TagInput value={tags} onChange={setTags} suggestions={suggestions} />
+            </div>
           </div>
         </div>
 
+        {/* formatting bar docked above the keyboard / publish area */}
+        <div ref={setToolbar} className="shrink-0 border-t border-border" />
+
         {/* Inside Telegram the native MainButton is the publish action (disabled until the form is valid). */}
         {open && <NativePublish text={label} onClick={submit} disabled={!valid} loading={busy} />}
-        <footer className="shrink-0 border-t border-border bg-background px-4 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-2.5">
-          <p aria-live="polite" className={cn("text-center text-xs", valid ? "text-primary" : "text-muted-foreground", !inTelegram && "mb-2")}>{hint}</p>
+        <footer className={cn("shrink-0 border-t border-border bg-background px-4", inTelegram ? "pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]" : "pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]")}>
+          <div className="flex h-8 items-center justify-between gap-3 text-xs">
+            <p aria-live="polite" className={cn("truncate", valid ? "text-foreground" : "text-muted-foreground")}>{valid && <Check className="mr-1 inline size-3.5 align-[-2px]" />}{hint}</p>
+            <span className={cn("shrink-0 tabular-nums text-muted-foreground", body.length > 7200 && "text-destructive")}>{body.length.toLocaleString()} / 8 000</span>
+          </div>
           {!inTelegram && (
-            <Button size="lg" className="w-full" disabled={!valid || busy} onClick={submit}>
+            <Button size="lg" className="h-11 w-full text-[15px]" disabled={!valid || busy} onClick={submit}>
               {busy && <Loader2 className="animate-spin" />}{label}
             </Button>
           )}

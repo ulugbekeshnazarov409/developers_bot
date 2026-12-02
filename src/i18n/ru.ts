@@ -80,7 +80,7 @@ export const ru: Dict = {
   
 
   "view.list": "Список", "view.grid": "Сетка", "mem.top": "Топ участников", "ch.joinedBadge": "В канале",
-  "ed.write": "Текст", "ed.markdown": "Markdown", "ed.preview": "Просмотр", "ed.placeholder": "Пишите... «/» — команды",
+  "ed.mode": "Режим редактора", "ed.write": "Текст", "ed.markdown": "Markdown", "ed.preview": "Просмотр", "ed.placeholder": "Пишите... «/» — команды",
   "ed.bold": "Жирный", "ed.italic": "Курсив", "ed.strike": "Зачёркнутый", "ed.code": "Код", "ed.link": "Ссылка", "ed.linkUrl": "https://...", "ed.apply": "Применить", "ed.unlink": "Убрать ссылку",
   "ed.image": "Изображение", "ed.imageUrl": "Ссылка на изображение", "ed.quote": "Цитата", "ed.bullet": "Маркированный список", "ed.ordered": "Нумерованный список", "ed.task": "Список задач", "ed.codeblock": "Блок кода",
   "ed.table": "Таблица", "ed.divider": "Разделитель", "ed.emoji": "Эмодзи", "ed.undo": "Отменить", "ed.redo": "Повторить", "ed.heading": "Заголовок", "ed.paragraph": "Обычный текст", "ed.h1": "Заголовок 1", "ed.h2": "Заголовок 2", "ed.h3": "Заголовок 3",

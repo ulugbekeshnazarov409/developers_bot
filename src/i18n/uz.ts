@@ -78,7 +78,7 @@ export const uz = {
   
 
   "view.list": "Ro'yxat", "view.grid": "Panjara", "mem.top": "Top a'zolar", "ch.joinedBadge": "A'zo",
-  "ed.write": "Yozish", "ed.markdown": "Markdown", "ed.preview": "Ko'rinish", "ed.placeholder": "Yozing... «/» — buyruqlar",
+  "ed.mode": "Muharrir rejimi", "ed.write": "Yozish", "ed.markdown": "Markdown", "ed.preview": "Ko'rinish", "ed.placeholder": "Yozing... «/» — buyruqlar",
   "ed.bold": "Qalin", "ed.italic": "Kursiv", "ed.strike": "Chizilgan", "ed.code": "Kod", "ed.link": "Havola", "ed.linkUrl": "https://...", "ed.apply": "Qo'llash", "ed.unlink": "Havolani olib tashlash",
   "ed.image": "Rasm", "ed.imageUrl": "Rasm havolasi (URL)", "ed.quote": "Iqtibos", "ed.bullet": "Nuqtali ro'yxat", "ed.ordered": "Raqamli ro'yxat", "ed.task": "Vazifalar", "ed.codeblock": "Kod bloki",
   "ed.table": "Jadval", "ed.divider": "Ajratgich", "ed.emoji": "Emoji", "ed.undo": "Bekor qilish", "ed.redo": "Qaytarish", "ed.heading": "Sarlavha", "ed.paragraph": "Oddiy matn", "ed.h1": "Sarlavha 1", "ed.h2": "Sarlavha 2", "ed.h3": "Sarlavha 3",

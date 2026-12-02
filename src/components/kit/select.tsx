@@ -17,8 +17,8 @@ export function Select({ items, value, onValueChange, placeholder, className, le
         {leading}
         <SelectValue placeholder={placeholder} className="min-w-0 flex-1 truncate text-left" />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} className="max-h-72">
-        {items.map((it) => <UiSelectItem key={it.value} value={it.value}>{it.icon}{it.label}</UiSelectItem>)}
+      <SelectContent alignItemWithTrigger={false} className="max-h-72 min-w-52">
+        {items.map((it) => <UiSelectItem key={it.value} value={it.value}>{it.icon}<span className="min-w-0 truncate">{it.label}</span></UiSelectItem>)}
       </SelectContent>
     </UiSelect>
   );

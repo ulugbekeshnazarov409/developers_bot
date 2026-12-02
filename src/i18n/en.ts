@@ -80,7 +80,7 @@ export const en: Dict = {
   
 
   "view.list": "List", "view.grid": "Grid", "mem.top": "Top members", "ch.joinedBadge": "Joined",
-  "ed.write": "Write", "ed.markdown": "Markdown", "ed.preview": "Preview", "ed.placeholder": "Write... «/» for commands",
+  "ed.mode": "Editor mode", "ed.write": "Write", "ed.markdown": "Markdown", "ed.preview": "Preview", "ed.placeholder": "Write... «/» for commands",
   "ed.bold": "Bold", "ed.italic": "Italic", "ed.strike": "Strikethrough", "ed.code": "Code", "ed.link": "Link", "ed.linkUrl": "https://...", "ed.apply": "Apply", "ed.unlink": "Remove link",
   "ed.image": "Image", "ed.imageUrl": "Image URL", "ed.quote": "Quote", "ed.bullet": "Bullet list", "ed.ordered": "Numbered list", "ed.task": "Task list", "ed.codeblock": "Code block",
   "ed.table": "Table", "ed.divider": "Divider", "ed.emoji": "Emoji", "ed.undo": "Undo", "ed.redo": "Redo", "ed.heading": "Heading", "ed.paragraph": "Paragraph", "ed.h1": "Heading 1", "ed.h2": "Heading 2", "ed.h3": "Heading 3",
