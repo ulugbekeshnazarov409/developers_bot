@@ -16,19 +16,6 @@ export const uz = {
   "ob.task1": "Profil saqlanmoqda", "ob.task2": "Stack kontekstini yuklash", "ob.task3": "Javob uslubi sozlanmoqda", "ob.task4": "Workspace tayyorlanmoqda",
 
   "role.web.l": "Web developer", "role.web.d": "React, Next.js, frontend va fullstack",
-  "role.mobile.l": "Mobile developer", "role.mobile.d": "React Native, Expo, Swift, Kotlin",
-  "role.backend.l": "Backend developer", "role.backend.d": "API, ma'lumotlar bazasi, realtime",
-  "role.ai.l": "AI engineer", "role.ai.d": "LLM, agentlar, RAG, tool'lar",
-  "role.data.l": "Data / DevOps", "role.data.d": "Pipeline, infra, observability",
-  "role.student.l": "O'rganuvchi", "role.student.d": "Kodlashni o'rganyapman, birinchi loyihalar",
-  "level.junior.l": "Junior", "level.junior.d": "0–2 yil. Tushuntirish va qadamlar kerak",
-  "level.middle.l": "Middle", "level.middle.d": "2–5 yil. Qisqa va aniq javoblar",
-  "level.senior.l": "Senior", "level.senior.d": "5+ yil. Arxitektura va trade-off'lar",
-  "goal.debug.l": "Debug qilish", "goal.debug.d": "Xatolarning root-cause'ini topish",
-  "goal.review.l": "Code review", "goal.review.d": "PR va kodni senior ko'zi bilan ko'rish",
-  "goal.build.l": "Feature yaratish", "goal.build.d": "Noldan production-ready kod",
-  "goal.arch.l": "Arxitektura", "goal.arch.d": "System design va tanlovlar",
-  "goal.learn.l": "O'rganish", "goal.learn.d": "Tushunchalar va best practices",
   "goal.refactor.l": "Refactor", "goal.refactor.d": "Kodni tozalash va optimallashtirish",
   "tone.concise.l": "Qisqa", "tone.concise.d": "Faqat kerakli narsa, kod bilan",
   "tone.balanced.l": "Muvozanatli", "tone.balanced.d": "Qisqa tushuntirish + kod",
@@ -39,8 +26,7 @@ export const uz = {
   "sort.new": "Yangi", "sort.top": "Mashhur", "feed.pull": "Yangilash uchun torting", "feed.release": "Qo'yib yuboring", "feed.refreshing": "Yangilanmoqda...",
   "post.edit": "Tahrirlash", "post.delete": "O'chirish", "post.share": "Ulashish", "post.save": "Saqlash",
   "post.delete.title": "Postni o'chirasizmi?", "post.delete.desc": "Post va uning barcha izohlari butunlay o'chadi.", "common.cancel": "Bekor qilish", "common.delete": "O'chirish",
-  "comments": "Izohlar", "comments.empty": "Birinchi izohni siz yozing.", "comment.ph": "Izoh yozing...", "comment.send": "Yuborish",
-  "composer.new": "Yangi post", "composer.edit": "Postni tahrirlash", "composer.channel": "Kanal", "composer.title": "Sarlavha",
+  "comments": "Izohlar", "comments.empty": "Birinchi izohni siz yozing.", "comment.ph": "Izoh yozing...", "comment.send": "Yuborish", "composer.edit": "Postni tahrirlash", "composer.channel": "Kanal", "composer.title": "Sarlavha",
   "composer.body": "Fikringiz yoki savolingiz... Kod uchun ``` ishlating.", "composer.tags": "Teglar: react, hooks", "composer.publish": "Nashr qilish",
   "time.now": "hozirgina", "time.min": "{n} daqiqa oldin", "time.hour": "{n} soat oldin", "time.day": "{n} kun oldin",
 
@@ -78,7 +64,7 @@ export const uz = {
   
 
   "view.list": "Ro'yxat", "view.grid": "Panjara", "mem.top": "Top a'zolar", "ch.joinedBadge": "A'zo",
-  "ed.mode": "Muharrir rejimi", "ed.write": "Yozish", "ed.markdown": "Markdown", "ed.preview": "Ko'rinish", "ed.placeholder": "Yozing... «/» — buyruqlar",
+  "ed.write": "Yozish", "ed.markdown": "Markdown", "ed.preview": "Ko'rinish",
   "ed.bold": "Qalin", "ed.italic": "Kursiv", "ed.strike": "Chizilgan", "ed.code": "Kod", "ed.link": "Havola", "ed.linkUrl": "https://...", "ed.apply": "Qo'llash", "ed.unlink": "Havolani olib tashlash",
   "ed.image": "Rasm", "ed.imageUrl": "Rasm havolasi (URL)", "ed.quote": "Iqtibos", "ed.bullet": "Nuqtali ro'yxat", "ed.ordered": "Raqamli ro'yxat", "ed.task": "Vazifalar", "ed.codeblock": "Kod bloki",
   "ed.table": "Jadval", "ed.divider": "Ajratgich", "ed.emoji": "Emoji", "ed.undo": "Bekor qilish", "ed.redo": "Qaytarish", "ed.heading": "Sarlavha", "ed.paragraph": "Oddiy matn", "ed.h1": "Sarlavha 1", "ed.h2": "Sarlavha 2", "ed.h3": "Sarlavha 3",
@@ -323,7 +309,7 @@ export const uz = {
   "composer.draftSaved": "Qoralama saqlandi",
   "dash.feed": "Lenta",
   "composer.published": "Post nashr qilindi", "composer.updated": "O'zgarishlar saqlandi",
-  "composer.tagsPh": "Teg yozing va Enter bosing", "composer.tagsFull": "Ko'pi bilan {n} ta teg", "composer.tagRemove": "#{tag} tegini olib tashlash", "composer.tagsSuggested": "Mashhur teglar", "composer.category": "Kategoriya", "composer.titlePh": "Qisqa va aniq sarlavha", "composer.draftSaving": "Saqlanmoqda…", "composer.close": "Yopish",
+  "composer.tagsPh": "Teg yozing va Enter bosing", "composer.tagsFull": "Ko'pi bilan {n} ta teg", "composer.tagRemove": "#{tag} tegini olib tashlash", "composer.tagsSuggested": "Mashhur teglar", "composer.category": "Kategoriya", "composer.draftSaving": "Saqlanmoqda…", "composer.close": "Yopish",
   "menu.account": "Akkaunt",
   "solution.unsolved": "Javobsiz",
   "dev.recent": "So'nggi faollik",
@@ -405,6 +391,8 @@ export const uz = {
   "cmd.title": "Buyruqlar paneli", "cmd.hint": "Sahifaga o'ting, amal bajaring yoki qidiring", "cmd.placeholder": "Post, odam, kanal qidiring yoki buyruq yozing…", "cmd.searchShort": "Qidirish…", "cmd.searching": "Qidirilmoqda…", "cmd.empty": "Hech narsa topilmadi", "cmd.posts": "Postlar", "cmd.people": "Odamlar", "cmd.channels": "Kanallar", "cmd.actions": "Amallar", "cmd.goTo": "O'tish", "cmd.newPost": "Yangi post", "cmd.newChannel": "Yangi kanal", "cmd.themeLight": "Yorug' mavzuga o'tish", "cmd.themeDark": "Qorong'i mavzuga o'tish", "cmd.themeSystem": "Tizim mavzusi", "cmd.appearance": "Ko'rinish", "cmd.typography": "Tipografiya", "cmd.navigate": "tanlash", "cmd.open": "ochish", "cmd.close": "yopish", "cmd.theme": "Mavzu", "cmd.account": "Akkaunt", "cmd.collapse": "Panelni yig'ish", "cmd.expand": "Panelni yoyish",
   "dash.morning": "Xayrli tong", "dash.afternoon": "Xayrli kun", "dash.evening": "Xayrli kech", "dash.night": "Xayrli tun", "dash.unread": "{n} ta yangi bildirishnoma", "dash.caughtUp": "Yangi bildirishnoma yo'q", "dash.going": "{n} ta tadbirga borasiz", "dash.jump": "Tez o'tish", "dash.ask": "Savol berish", "dash.findDevs": "Dasturchilarni topish", "dash.reputation": "Obro'", "dash.posts": "Postlar", "dash.followers": "Obunachilar", "dash.channels": "Kanallar", "dash.activity": "So'nggi faollik", "dash.noActivity": "Hali faollik yo'q — birinchi postingizni yozing", "dash.n.like": "yoqtirdi:", "dash.n.comment": "izoh qoldirdi:", "dash.n.follow": "sizga obuna bo'ldi", "dash.n.solved": "javobingizni qabul qildi:",
   "err.network": "Tarmoq xatosi", "err.telegram": "Telegram ichida oching", "err.load": "Yuklab bo'lmadi", "err.retry": "Qayta urinish",
+  "ob.step": "{n}/{total}-qadam", "ob.headline": "Sarlavha", "ob.headline.ph": "Masalan, React Native ilovalar yarataman", "ob.headline.hint": "Ismingiz ostida boshqalar ko'radigan bir qator.", "ob.dir.hint": "Bir yoki bir nechtasini tanlang. Birinchisi asosiy.", "ob.avatar": "Rasm", "ob.avatar.tg": "Telegram profilingizdan olingan", "ob.avatar.none": "Telegram rasmi mavjud emas", "ob.tech.title": "Texnologiyalaringiz", "ob.tech.sub": "Ishlatadiganlaringizni tanlang. Tavsiyalar uchun ishlatiladi.", "ob.tech.search": "Texnologiya qidirish", "ob.tech.none": "“{q}” topilmadi", "ob.tech.count": "{n} ta tanlandi", "ob.tech.clear": "Tozalash", "ob.cat.frontend": "Frontend", "ob.cat.backend": "Backend", "ob.cat.mobile": "Mobile", "ob.cat.database": "Ma'lumotlar bazasi", "ob.cat.devops": "DevOps", "ob.cat.ai": "AI/ML", "ob.cat.languages": "Tillar", "ob.cat.tools": "Vositalar", "ob.exp.title": "Tajriba va maqsadlar", "ob.exp.sub": "Odamlar va hamjamiyatlarni tavsiya qilish uchun.", "ob.exp": "Tajriba", "ob.goals.hint": "Tarmoqdan nimani xohlaysiz?", "ob.p.title": "Profil tayyorlanmoqda", "ob.p.sub": "Javoblaringiz saqlanmoqda, tarmoq yuklanmoqda.", "ob.p.profile": "Profil saqlanmoqda", "ob.p.stack": "Texnologiyalar saqlanmoqda", "ob.p.recs": "Developer tavsiyalari tayyorlanmoqda", "ob.p.comms": "Mos hamjamiyatlar yuklanmoqda", "ob.p.recs.done": "{n} ta developer topildi", "ob.p.comms.done": "{n} ta hamjamiyat mavjud", "ob.p.failed": "Xatolik yuz berdi", "ob.retry": "Qayta urinish", "ob.open": "DevBot'ni ochish", "ob.p.ready": "Hammasi tayyor, {name}", "ob.saving": "Saqlanmoqda…", "role.frontend.l": "Frontend Developer", "role.frontend.d": "UI, React, dizayn tizimlari", "role.fullstack.l": "Fullstack Developer", "role.fullstack.d": "Frontend, backend va oralig'idagi hammasi", "role.devops.l": "DevOps Engineer", "role.devops.d": "CI/CD, cloud, infratuzilma", "role.backend.l": "Backend Developer", "role.backend.d": "API, ma'lumotlar bazasi, realtime", "role.mobile.l": "Mobile Developer", "role.mobile.d": "React Native, Swift, Kotlin", "role.ai.l": "AI Engineer", "role.ai.d": "LLM, agentlar, RAG, ML", "role.data.l": "Data Engineer", "role.data.d": "Pipeline, ombor, analitika", "role.student.l": "Talaba", "role.student.d": "Kodlashni o'rganyapman, birinchi loyihalar", "level.student.l": "Talaba", "level.student.d": "Hali o'qiyapman", "level.beginner.l": "Boshlovchi", "level.beginner.d": "Endi boshlayapman", "level.junior.l": "Junior", "level.junior.d": "2 yilgacha", "level.middle.l": "Middle", "level.middle.d": "2–5 yil", "level.senior.l": "Senior", "level.senior.d": "5+ yil", "level.lead.l": "Lead", "level.lead.d": "Jamoa yoki arxitekturani boshqaraman", "goal.review.l": "Code review", "goal.review.d": "Kod bo'yicha fikr olish va berish", "goal.debug.l": "Debug qilish", "goal.debug.d": "Xatolarning ildizini topish", "goal.arch.l": "Arxitektura", "goal.arch.d": "System design va tanlovlar", "goal.build.l": "Loyihalar yaratish", "goal.build.d": "Haqiqiy mahsulotlar chiqarish", "goal.learn.l": "O'rganish", "goal.learn.d": "Ko'nikma va tushunchalarni oshirish", "goal.collab.l": "Hamkor topish", "goal.collab.d": "Birga yaratadigan odamlar bilan tanishish", "goal.mentor.l": "Mentorlik", "goal.mentor.d": "Boshqalarga o'sishda yordam berish", "goal.career.l": "Karyera", "goal.career.d": "Ish, o'sish va tanilish",
+  "composer.new": "Post yaratish", "composer.titlePh": "Post sarlavhasi...", "ed.placeholder": "Fikringizni yozishni boshlang...", "ed.mdPlaceholder": "Markdown yozing...", "composer.draft": "Qoralama", "composer.mode": "Muharrir rejimi", "composer.more": "Qo'shimcha", "composer.menu": "Qo'shimcha amallar", "composer.saving": "Saqlanmoqda", "composer.savedAt": "Saqlandi {time}", "composer.unsaved": "Saqlanmagan", "composer.saveError": "Saqlanmadi", "composer.draftRestored": "Qoralama tiklandi", "composer.draftSavedToast": "Qoralama saqlandi", "composer.draftFailed": "Qoralamani saqlab bo'lmadi", "composer.leaveTitle": "Saqlanmagan o'zgarishlar", "composer.leaveDesc": "Chiqsangiz, yozganlaringiz yo'qoladi.", "composer.leaveConfirm": "Chiqish", "composer.discard": "Qoralamani o'chirish", "composer.discardTitle": "Qoralama o'chirilsinmi?", "composer.discardDesc": "Sarlavha, matn va teglar tozalanadi.", "composer.discarded": "Qoralama o'chirildi", "composer.tooLong": "Matn {max} belgidan oshmasligi kerak", "composer.copyMd": "Markdownni nusxalash",
 } as const;
 
 export type Dict = Record<keyof typeof uz, string>;

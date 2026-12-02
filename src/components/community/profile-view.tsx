@@ -24,7 +24,7 @@ import { api } from "@/lib/api";
 import { getTg } from "@/lib/telegram";
 import { inviteFriends, openBot } from "@/lib/share";
 import { transitionTheme } from "@/lib/theme";
-import { ROLES } from "@/lib/onboarding-data";
+import { KNOWN_ROLES, ROLES } from "@/lib/onboarding-data";
 import type { Me } from "@/lib/types";
 import { useApp, type ThemePref } from "@/store/app-store";
 import { useCommunity } from "@/store/community-store";
@@ -86,7 +86,7 @@ export function ProfileView() {
   const joined = channels.filter((c) => c.joined);
   const owned = channels.filter((c) => c.mine);
   const following = members.filter((m) => m.following).length;
-  const role = ROLES.find((r) => r.id === me.role) ? t(`role.${me.role}.l` as Key) : me.role;
+  const role = KNOWN_ROLES.find((r) => r.id === me.role) ? t(`role.${me.role}.l` as Key) : me.role;
   const likes = mine.reduce((n, p) => n + p.likes, 0);
 
   const changeLang = (l: string) => { setLanguage(l); api("/me", { method: "PATCH", json: { language: l } }).catch(() => null); };

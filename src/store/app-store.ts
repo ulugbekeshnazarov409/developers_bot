@@ -10,13 +10,15 @@ export type Profile = {
   stack: string[];
   level: string;
   goals: string[];
+  directions: string[];
+  headline: string;
   tone: string;
   language: string;
 };
 
 
 export const emptyProfile: Profile = {
-  name: "", role: "", stack: [], level: "middle", goals: [], tone: "balanced", language: "uz",
+  name: "", role: "", stack: [], level: "middle", goals: [], directions: [], headline: "", tone: "balanced", language: "uz",
 };
 
 type State = {

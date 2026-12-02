@@ -365,6 +365,20 @@
   &::-webkit-scrollbar { display: none; }
 }
 
+/* ═══════════════ ONBOARDING THEME ═══════════════
+   Pure black, white type, one green CTA. Scoped to the onboarding frame (`.ob-theme.dark`), so the app theme is untouched. */
+.ob-theme.dark, .ob-theme.dark[data-style] {
+  --background: #000000; --surface: #0a0a0a; --elevated: #111111;
+  --border: #1f1f23; --border-strong: #34343a;
+  --foreground: #ffffff; --text-2: #a1a1aa; --text-3: #8b8b94;
+  --fill: #111111; --fill-hover: #18181b;
+  --primary: #22c55e; --primary-foreground: #03130a;
+  --ring: color-mix(in oklab, #22c55e 60%, transparent);
+  --shadow-1: none; --shadow-2: none;
+  color-scheme: dark;
+}
+.ob-theme { background: #000; color: #fff; }
+
 /* skeleton: a soft light sweep instead of a full-block pulse (reads as "loading", never as "frozen") */
 .skeleton-shimmer { position: relative; overflow: hidden; }
 .skeleton-shimmer::after {
@@ -385,3 +399,25 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   [data-slot$="overlay"] { background-color: rgb(0 0 0 / 0.4); }
 }
 .post-row { content-visibility: auto; contain-intrinsic-size: auto 9rem; }
+
+/* ═══════════════ COMPOSER THEME & CANVAS ═══════════════
+   Deep charcoal writing surface with the app's green accent. Scoped to `.cmp-theme.dark` (also put on the portalled
+   popovers/selects that open from the composer, so they match instead of following the app theme). */
+.cmp-theme.dark, .cmp-theme.dark[data-style] {
+  --background: #0c0c0e; --surface: #131316; --elevated: #1a1a1e; --card: #131316;
+  --popover: #1a1a1e; --popover-foreground: #f4f4f5;
+  --border: #232328; --border-strong: #34343a; --input: #232328;
+  --foreground: #f4f4f5; --text-2: #a1a1aa; --text-3: #7c7c86;
+  --fill: #1a1a1e; --fill-hover: #212126; --muted: #1a1a1e; --muted-foreground: #8b8b94;
+  --primary: #22c55e; --primary-foreground: #03130a; --ring: color-mix(in oklab, #22c55e 55%, transparent);
+  --shadow-1: none; --shadow-2: none; color-scheme: dark;
+}
+.cmp-theme { background: var(--background); color: var(--foreground); }
+.font-serif, .rich-canvas .ProseMirror { font-family: Charter, "Iowan Old Style", "Noto Serif", Georgia, "Times New Roman", serif; }
+/* Medium-like reading canvas: no box, comfortable measure, serif body */
+.rich.rich-canvas .ProseMirror { min-height: 40dvh; max-height: none; overflow: visible; padding: 0 0 4rem; font-size: calc(1.0625rem * var(--fs-scale)); line-height: 1.7; }
+.rich.rich-canvas .ProseMirror > * + * { margin-top: 0.85rem; }
+.rich.rich-canvas .ProseMirror h1, .rich.rich-canvas .ProseMirror h2, .rich.rich-canvas .ProseMirror h3 { font-family: var(--font-ui); }
+.rich.rich-canvas .ProseMirror code, .rich.rich-canvas .ProseMirror pre { font-family: var(--font-code); }
+.rich.rich-canvas .ProseMirror a { color: var(--primary); text-decoration-color: color-mix(in oklab, var(--primary) 50%, transparent); }
+.rich.rich-canvas .ProseMirror blockquote { background: transparent; border-left: 2px solid var(--primary); border-radius: 0; padding: 0 0 0 0.9rem; font-style: italic; }

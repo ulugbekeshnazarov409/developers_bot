@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -12,22 +12,24 @@ import Image from "@tiptap/extension-image";
 import { CodeBlockLowlight } from "@tiptap/extension-code-block-lowlight";
 import { common, createLowlight } from "lowlight";
 import { AnimatePresence, motion } from "motion/react";
-import { Bold, ClipboardCopy, Code, Eraser, Eye, FileCode, Italic, Pencil, Quote, Strikethrough, TextSelect, Type, Link2 } from "@/components/icons";
+import { Bold, ClipboardCopy, Code, Eraser, Italic, Quote, Strikethrough, TextSelect, Type, Link2 } from "@/components/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Combobox } from "@/components/kit/combobox";
 import { ContextMenuArea, type MenuEntry } from "@/components/kit/menu";
+import { Textarea } from "@/components/ui/textarea";
 import { Markdown } from "@/components/markdown/markdown";
 import { useT } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import { BLOCK_COMMANDS } from "./commands";
 import { EditorToolbar, ToolButton, UrlPopover } from "./toolbar";
+import { MarkdownToolbar, markdownShortcut } from "./markdown-toolbar";
+import type { EditorMode } from "@/components/composer/mode-tabs";
 
 const lowlight = createLowlight(common);
 const LANGS = ["typescript", "javascript", "tsx", "jsx", "json", "bash", "python", "go", "rust", "sql", "css", "html", "swift", "kotlin", "yaml", "markdown"];
-const MAX = 8000;
-
-type Mode = "write" | "markdown" | "preview";
+export const BODY_MAX = 8000;
+export type BodyHandle = { focus: () => void };
 type Slash = { from: number; query: string; top: number; left: number } | null;
 
 /**
@@ -35,13 +37,13 @@ type Slash = { from: number; query: string; top: number; left: number } | null;
  * Write: formatted view, edit via toolbar / bubble / context / slash menus.
  * Markdown: the raw source (editable, two-way synced). Preview: how readers will see it.
  */
-export function RichEditor({ value, onChange, className, toolbarHost }: {
-  value: string; onChange: (md: string) => void; className?: string;
-  /** where the formatting bar renders (e.g. docked above the keyboard); inline sticky bar when absent */
-  toolbarHost?: HTMLElement | null;
+export function RichEditor({ value, onChange, mode, dock, handle, className }: {
+  value: string; onChange: (md: string) => void; mode: EditorMode;
+  /** Element (outside the scroll area) that receives the formatting toolbar, so it can sit above the keyboard. */
+  dock: HTMLElement | null; handle?: Ref<BodyHandle>; className?: string;
 }) {
   const { t } = useT();
-  const [mode, setMode] = useState<Mode>("write");
+  const mdRef = useRef<HTMLTextAreaElement>(null);
   const [slash, setSlash] = useState<Slash>(null);
   const [slashIndex, setSlashIndex] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
@@ -59,7 +61,7 @@ export function RichEditor({ value, onChange, className, toolbarHost }: {
       StarterKit.configure({ codeBlock: false, heading: { levels: [1, 2, 3] }, link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: "noopener noreferrer nofollow" } } }),
       CodeBlockLowlight.configure({ lowlight }),
       Placeholder.configure({ placeholder: t("ed.placeholder") }),
-      CharacterCount.configure({ limit: MAX }),
+      CharacterCount,
       TaskList, TaskItem.configure({ nested: true }),
       Table.configure({ resizable: false }), TableRow, TableHeader, TableCell,
       Image,
@@ -69,6 +71,8 @@ export function RichEditor({ value, onChange, className, toolbarHost }: {
     contentType: "markdown",
     editorProps: {
       attributes: { class: "rich-content", "aria-label": t("ed.write"), autocapitalize: "sentences" },
+      scrollThreshold: { top: 96, bottom: 120, left: 0, right: 0 },
+      scrollMargin: { top: 96, bottom: 120, left: 0, right: 0 },
       handleKeyDown: (_v, e) => {
         const s = slashRef.current;
         if (!s.slash) return false;
@@ -120,6 +124,8 @@ export function RichEditor({ value, onChange, className, toolbarHost }: {
     if (value !== lastEmitted.current) { editor.commands.setContent(value, { contentType: "markdown", emitUpdate: false }); lastEmitted.current = value; }
   }, [editor, mode, value]);
 
+  useImperativeHandle(handle, () => ({ focus: () => { if (mode === "markdown") mdRef.current?.focus(); else editor?.commands.focus("start"); } }), [editor, mode]);
+
   const inCodeBlock = useEditorState({ editor, selector: ({ editor: e }) => e?.isActive("codeBlock") ?? false });
   const codeLang = useEditorState({ editor, selector: ({ editor: e }) => (e?.getAttributes("codeBlock").language as string | undefined) ?? "" });
 
@@ -139,25 +145,14 @@ export function RichEditor({ value, onChange, className, toolbarHost }: {
     { label: t("ed.copyMd"), icon: <ClipboardCopy className="size-4" />, onSelect: run((e) => { navigator.clipboard?.writeText(e.getMarkdown()); toast.success(t("ed.copied")); }) },
   ] : [];
 
-  const bar = (
-    <div className="flex h-11 items-center bg-background">
-      <div role="group" aria-label={t("ed.mode")} className="flex shrink-0 items-center gap-0.5 pl-1">
-        <ToolButton label={t("ed.write")} active={mode === "write"} onClick={() => setMode("write")}><Pencil className="size-[17px]" /></ToolButton>
-        <ToolButton label={t("ed.markdown")} active={mode === "markdown"} onClick={() => setMode("markdown")}><FileCode className="size-[17px]" /></ToolButton>
-        <ToolButton label={t("ed.preview")} active={mode === "preview"} onClick={() => setMode("preview")}><Eye className="size-[17px]" /></ToolButton>
-      </div>
-      <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-border" />
-      {mode === "write" && editor
-        ? <div className="min-w-0 flex-1"><EditorToolbar editor={editor} /></div>
-        : <p className="min-w-0 flex-1 truncate px-2 text-xs text-muted-foreground">{mode === "markdown" ? t("ed.mdHint") : t("ed.preview")}</p>}
-    </div>
-  );
-
   return (
-    <div className={cn("relative", className)}>
-      <div className="relative">
+    <div className={cn("relative flex min-h-0 flex-1 flex-col", className)}>
+      {dock && mode === "write" && editor && createPortal(<EditorToolbar editor={editor} />, dock)}
+      {dock && mode === "markdown" && createPortal(<MarkdownToolbar textarea={mdRef} onChange={onChange} />, dock)}
+
+      <div className="relative flex min-h-0 flex-1 flex-col">
         {/* Keep the editor mounted (state/undo history) and just hide it outside write mode. */}
-        <div ref={wrap} className={cn("rich relative", mode !== "write" && "hidden")}>
+        <div ref={wrap} className={cn("rich rich-canvas relative flex-1 animate-in fade-in-0 duration-150", mode !== "write" && "hidden")} onClick={(e) => { if (e.target === e.currentTarget) editor?.commands.focus("end"); }}>
           {editor && (
             <ContextMenuArea items={menu}>
               <EditorContent editor={editor} />
@@ -210,22 +205,21 @@ export function RichEditor({ value, onChange, className, toolbarHost }: {
         </div>
 
         {mode === "markdown" && (
-          <div>
-            <textarea
-              value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} maxLength={MAX} aria-label={t("ed.markdown")}
-              className="min-h-[28vh] w-full resize-none bg-transparent py-1 font-mono text-[length:calc(0.84375rem*var(--fs-scale))] leading-relaxed outline-none [field-sizing:content]"
+          <div className="flex-1 animate-in fade-in-0 duration-150">
+            <Textarea
+              ref={mdRef} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => markdownShortcut(e, onChange)}
+              spellCheck={false} autoCapitalize="off" autoCorrect="off" maxLength={BODY_MAX} aria-label={t("ed.markdown")} placeholder={t("ed.mdPlaceholder")}
+              className="min-h-[40dvh] resize-none rounded-none border-0! bg-transparent! p-0! font-mono text-[length:calc(0.875rem*var(--fs-scale))] leading-[1.7] text-foreground shadow-none focus-visible:ring-0! focus-visible:border-0!"
             />
           </div>
         )}
 
         {mode === "preview" && (
-          <div className="selectable min-h-[28vh] py-1">
-            {value.trim() ? <Markdown content={value} /> : <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("ed.previewEmpty")}</p>}
+          <div className="selectable min-h-[40dvh] flex-1 animate-in fade-in-0 duration-150">
+            {value.trim() ? <Markdown content={value} /> : <p className="text-[length:calc(0.9375rem*var(--fs-scale))] text-text-3">{t("ed.previewEmpty")}</p>}
           </div>
         )}
       </div>
-
-      {toolbarHost ? createPortal(bar, toolbarHost) : <div className="sticky bottom-0 border-t border-border">{bar}</div>}
     </div>
   );
 }

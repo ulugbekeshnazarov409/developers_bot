@@ -28,7 +28,7 @@ export function Guard({ mode, children }: { mode: "root" | "onboarding" | "app";
     if (!hydrated || onboarded) return;
     let live = true;
     api<Me>("/me")
-      .then((me) => { if (live && me.onboarded) complete({ name: me.name, role: me.role, stack: me.stack, level: me.level, goals: me.goals, tone: me.tone, language: me.language }); })
+      .then((me) => { if (live && me.onboarded) complete({ name: me.name, role: me.role, stack: me.stack, level: me.level, goals: me.goals, directions: me.directions, headline: me.headline, tone: me.tone, language: me.language }); })
       .then(() => { if (live) { setFailed(false); setRestored(true); } })
       // Network/server error ≠ "new user": keep the user here and offer a retry instead of sending them to onboarding.
       .catch((e) => { if (live) { if (e instanceof ApiError && e.status === 401) setRestored(true); else setFailed(true); } });

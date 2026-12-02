@@ -11,10 +11,13 @@ const split = ({ preferences, ...rest }: { preferences?: unknown } & Record<stri
 const profileSchema = z.object({
   name: z.string().trim().min(2).max(60),
   role: z.string().max(30),
-  level: z.enum(["junior", "middle", "senior"]),
+  level: z.enum(["student", "beginner", "junior", "middle", "senior", "lead"]),
   tone: z.enum(["concise", "balanced", "detailed"]),
   language: z.enum(["uz", "en", "ru"]),
-  stack: z.array(z.string().max(30)).max(30),
+  directions: z.array(z.string().max(30)).max(8),
+  headline: z.string().trim().max(80),
+  onboardingStep: z.number().int().min(0).max(10),
+  stack: z.array(z.string().max(30)).max(60),
   goals: z.array(z.string().max(30)).max(10),
   bio: z.string().max(300).optional(),
   city: z.string().max(60).optional(),
@@ -28,7 +31,7 @@ export const GET = route(async (req) => toMe(await requireUser(req)));
 /** Create/replace profile (onboarding result). */
 export const PUT = route(async (req) => {
   const me = await requireUser(req);
-  const data = await body(req, profileSchema);
+  const data = await body(req, profileSchema.partial({ directions: true, headline: true, onboardingStep: true }));
   const user = await db.user.update({ where: { id: me.id }, data: { ...split(data), onboarded: data.onboarded ?? true } as Prisma.UserUpdateInput });
   // First completed onboarding: join the default channels so "For you" is never empty.
   if (!me.onboarded && user.onboarded) {

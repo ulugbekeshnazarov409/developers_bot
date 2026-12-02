@@ -45,7 +45,7 @@ export function DevelopersView() {
           <InputGroupAddon><Search /></InputGroupAddon>
           <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mem.search")} aria-label={t("mem.search")} />
         </InputGroup>
-        <TabsBar layoutId="dev-sort" className="w-full sm:w-auto" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "reputation", label: t("ex.sort.reputation") }, { id: "followers", label: t("dev.followers") }, { id: "recent", label: t("ex.sort.recent") }, ...(hasLocation ? [{ id: "nearby", label: t("dev.sort.nearby") }] : [])]} />
+        <TabsBar layoutId="dev-sort" className="sm:w-80" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "reputation", label: t("ex.sort.reputation") }, { id: "followers", label: t("dev.followers") }, { id: "recent", label: t("ex.sort.recent") }, ...(hasLocation ? [{ id: "nearby", label: t("dev.sort.nearby") }] : [])]} />
       </div></div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="md:hidden">{list.map((m) => <DeveloperRow key={m.id} m={m} />)}</div>

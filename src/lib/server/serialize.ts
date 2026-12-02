@@ -25,7 +25,7 @@ export const toComment = (c: CommentRow): Comment => ({ id: c.id, postId: c.post
 
 export const toMe = (u: Viewer): Me => ({
   id: u.id, name: u.name, username: u.username, role: u.role, level: u.level, tone: u.tone, language: u.language,
-  stack: u.stack, goals: u.goals, bio: u.bio, city: u.city, onboarded: u.onboarded, isAdmin: isAdmin(u),
+  stack: u.stack, goals: u.goals, directions: u.directions, headline: u.headline, onboardingStep: u.onboardingStep, bio: u.bio, city: u.city, onboarded: u.onboarded, isAdmin: isAdmin(u),
   photoUrl: u.photoUrl, notifyBot: u.notifyBot, isPremium: u.isPremium,
   preferences: (u.preferences as import("@/lib/prefs-schema").Prefs | null) ?? null, createdAt: u.createdAt.getTime(),
   phone: u.phone, locationAt: u.locationAt?.getTime() ?? null, locationShared: u.locationShared,
