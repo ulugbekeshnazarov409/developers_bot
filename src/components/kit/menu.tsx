@@ -1,12 +1,15 @@
 "use client";
-import { useState, type ReactElement, type ReactNode } from "react";
-import { Menu } from "@base-ui/react/menu";
-import { ContextMenu } from "@base-ui/react/context-menu";
-import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronRight } from "@/components/icons";
-import { cn } from "@/lib/utils";
+import type { ReactElement, ReactNode } from "react";
+import {
+  ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut,
+  ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import {
+  DropdownMenu as UiDropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut,
+  DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Check } from "@/components/icons";
 import { haptic } from "@/lib/haptics";
-import { itemBase, popupMotion, popupSurface } from "./motion-popup";
 
 export type MenuEntry =
   | { type?: "item"; label: string; icon?: ReactNode; hint?: string; onSelect: () => void; destructive?: boolean; disabled?: boolean; checked?: boolean }
@@ -14,82 +17,55 @@ export type MenuEntry =
   | { type: "label"; label: string }
   | { type: "submenu"; label: string; icon?: ReactNode; items: MenuEntry[] };
 
-/** Renders a declarative item list; shared by DropdownMenu and ContextMenuArea. */
-function Entries({ items }: { items: MenuEntry[] }) {
+/** One primitive set per menu kind, so a declarative entry list renders as either a dropdown or a context menu. */
+const KITS = {
+  dropdown: { Item: DropdownMenuItem, Label: DropdownMenuLabel, Separator: DropdownMenuSeparator, Shortcut: DropdownMenuShortcut, Sub: DropdownMenuSub, SubTrigger: DropdownMenuSubTrigger, SubContent: DropdownMenuSubContent },
+  context: { Item: ContextMenuItem, Label: ContextMenuLabel, Separator: ContextMenuSeparator, Shortcut: ContextMenuShortcut, Sub: ContextMenuSub, SubTrigger: ContextMenuSubTrigger, SubContent: ContextMenuSubContent },
+} as const;
+
+function Entries({ items, kind }: { items: MenuEntry[]; kind: keyof typeof KITS }) {
+  const K = KITS[kind];
   return items.map((e, i) => {
-    if (e.type === "separator") return <Menu.Separator key={i} className="mx-2 my-1 h-px bg-border" />;
-    if (e.type === "label") return <div key={i} className="px-3 pb-1 pt-2 text-[length:calc(0.75rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{e.label}</div>;
+    if (e.type === "separator") return <K.Separator key={i} />;
+    if (e.type === "label") return <K.Label key={i}>{e.label}</K.Label>;
     if (e.type === "submenu") {
       return (
-        <Menu.SubmenuRoot key={i}>
-          <Menu.SubmenuTrigger className={cn(itemBase, "data-[popup-open]:bg-primary/12")}>
-            {e.icon && <span className="text-muted-foreground">{e.icon}</span>}
-            <span className="flex-1 text-left">{e.label}</span>
-            <ChevronRight className="size-4 text-muted-foreground" />
-          </Menu.SubmenuTrigger>
-          <Menu.Portal>
-            <Menu.Positioner sideOffset={6} alignOffset={-6} className="z-[60] outline-none">
-              <Menu.Popup className={cn(popupSurface, "min-w-44 origin-[var(--transform-origin)] transition-[transform,opacity] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0")}>
-                <Entries items={e.items} />
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        </Menu.SubmenuRoot>
+        <K.Sub key={i}>
+          <K.SubTrigger>{e.icon}{e.label}</K.SubTrigger>
+          <K.SubContent className="min-w-44"><Entries items={e.items} kind={kind} /></K.SubContent>
+        </K.Sub>
       );
     }
     return (
-      <Menu.Item
-        key={i} disabled={e.disabled}
-        onClick={() => { haptic.selection(); e.onSelect(); }}
-        className={cn(itemBase, e.destructive && "text-destructive data-[highlighted]:bg-destructive/12 data-[highlighted]:text-destructive")}
-      >
-        {e.icon && <span className={cn("shrink-0", e.destructive ? "" : "text-muted-foreground")}>{e.icon}</span>}
-        <span className="flex-1 text-left">{e.label}</span>
-        {e.checked && <Check className="size-4 text-primary" />}
-        {e.hint && <span className="text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground">{e.hint}</span>}
-      </Menu.Item>
+      <K.Item key={i} disabled={e.disabled} variant={e.destructive ? "destructive" : "default"} onClick={() => { haptic.selection(); e.onSelect(); }}>
+        {e.icon}
+        <span className="flex-1">{e.label}</span>
+        {e.checked && <Check className="text-primary" />}
+        {e.hint && <K.Shortcut>{e.hint}</K.Shortcut>}
+      </K.Item>
     );
   });
 }
 
-/** Dropdown menu (framer-motion spring in/out). `trigger` is rendered as the menu button. */
+/** Declarative dropdown over shadcn DropdownMenu. `trigger` is rendered as the menu button. */
 export function DropdownMenu({ trigger, items, align = "end", side = "bottom" }: { trigger: ReactElement; items: MenuEntry[]; align?: "start" | "center" | "end"; side?: "top" | "bottom" | "left" | "right" }) {
-  const [open, setOpen] = useState(false);
   return (
-    <Menu.Root open={open} onOpenChange={(o) => { if (o) haptic.impact("light"); setOpen(o); }}>
-      <Menu.Trigger render={trigger} />
-      <AnimatePresence>
-        {open && (
-          <Menu.Portal keepMounted>
-            <Menu.Positioner sideOffset={8} align={align} side={side} className="z-50 outline-none">
-              <Menu.Popup className={cn(popupSurface, "min-w-52")} render={<motion.div {...popupMotion} />}>
-                <Entries items={items} />
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        )}
-      </AnimatePresence>
-    </Menu.Root>
+    <UiDropdownMenu onOpenChange={(o) => { if (o) haptic.impact("light"); }}>
+      <DropdownMenuTrigger render={trigger} />
+      <DropdownMenuContent align={align} side={side} sideOffset={6} className="min-w-52">
+        <Entries items={items} kind="dropdown" />
+      </DropdownMenuContent>
+    </UiDropdownMenu>
   );
 }
 
-/** Wraps children in an area that opens a menu on right-click / long-press (mobile). */
+/** Right-click / long-press menu over shadcn ContextMenu. */
 export function ContextMenuArea({ items, children, className, disabled }: { items: MenuEntry[]; children: ReactNode; className?: string; disabled?: boolean }) {
-  const [open, setOpen] = useState(false);
+  if (disabled) return <div className={className}>{children}</div>;
   return (
-    <ContextMenu.Root open={open} onOpenChange={(o) => { if (o) haptic.impact("medium"); setOpen(o); }}>
-      {disabled ? <div className={className}>{children}</div> : <ContextMenu.Trigger className={className}>{children}</ContextMenu.Trigger>}
-      <AnimatePresence>
-        {open && (
-          <ContextMenu.Portal keepMounted>
-            <ContextMenu.Positioner className="z-50 outline-none">
-              <ContextMenu.Popup className={cn(popupSurface, "min-w-56")} render={<motion.div {...popupMotion} initial={{ opacity: 0, scale: 0.85 }} />}>
-                <Entries items={items} />
-              </ContextMenu.Popup>
-            </ContextMenu.Positioner>
-          </ContextMenu.Portal>
-        )}
-      </AnimatePresence>
-    </ContextMenu.Root>
+    <ContextMenu onOpenChange={(o) => { if (o) haptic.impact("medium"); }}>
+      <ContextMenuTrigger className={className}>{children}</ContextMenuTrigger>
+      <ContextMenuContent className="min-w-56"><Entries items={items} kind="context" /></ContextMenuContent>
+    </ContextMenu>
   );
 }

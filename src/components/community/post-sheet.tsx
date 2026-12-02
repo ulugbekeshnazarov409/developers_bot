@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
 import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash2 } from "@/components/icons";
@@ -38,7 +39,7 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
   return (
     <div className="flex gap-3">
       <Avatar name={c.author.name} id={c.author.id} src={c.author.photoUrl ?? undefined} className="size-8 text-[length:calc(0.8125rem*var(--fs-scale))]" />
-      <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md bg-card px-3.5 py-2.5 ${solution ? "ring-2 ring-emerald-500/60" : ""}`}>
+      <div className={`min-w-0 flex-1 rounded-lg border bg-card px-3.5 py-2.5 ${solution ? "border-emerald-500/60" : ""}`}>
         <p className="flex flex-wrap items-center gap-x-1.5 text-[length:calc(0.84375rem*var(--fs-scale))] font-semibold">{c.author.name} <span className="font-normal text-muted-foreground">· {timeAgo(c.createdAt)}</span>
           {solution && <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[length:calc(0.71875rem*var(--fs-scale))] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("solution.badge")}</span>}
         </p>
@@ -129,15 +130,15 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
 
             <h2 className="text-[length:calc(0.8125rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("comments")} · {post.commentCount}</h2>
             <div className="space-y-3">
-              {cStatus !== "ready" && <div className="space-y-2"><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-12 w-4/5 rounded-2xl" /></div>}
+              {cStatus !== "ready" && <div className="space-y-2"><Skeleton className="h-16 w-full rounded-lg" /><Skeleton className="h-12 w-4/5 rounded-lg" /></div>}
               {cStatus === "ready" && comments.length === 0 && <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("comments.empty")}</p>}
               {cStatus === "ready" && comments.map((c) => <CommentRow key={c.id} c={c} postId={post.id} mine={c.author.id === meId} solution={post.solvedCommentId === c.id} canSolve={mine} />)}
             </div>
 
             <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 pt-1">
-              <input
-                value={text} onChange={(e) => setText(e.target.value)} placeholder={t("comment.ph")} enterKeyHint="send" maxLength={2000}
-                className="h-11 flex-1 rounded-full bg-card px-4 text-[length:calc(1.0rem*var(--fs-scale))] outline-none placeholder:text-muted-foreground"
+              <Input
+                value={text} onChange={(e) => setText(e.target.value)} placeholder={t("comment.ph")} aria-label={t("comment.ph")} enterKeyHint="send" maxLength={2000}
+                className="h-10 flex-1"
               />
               <Button type="submit" size="icon-lg" disabled={!text.trim() || sending} noHaptic aria-label={t("comment.send")}><Send className="size-[18px]" /></Button>
             </form>

@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const RichEditor = dynamic(() => import("@/components/editor/rich-editor").then((m) => m.RichEditor), {
   ssr: false,
-  loading: () => <Skeleton className="h-80 w-full rounded-2xl" />,
+  loading: () => <Skeleton className="h-80 w-full rounded-lg" />,
 });
 import { ChannelIcon } from "./channel-icon";
 import { useBackButton } from "@/hooks/use-telegram-buttons";

@@ -1,4 +1,5 @@
 "use client";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search, Users } from "@/components/icons";
@@ -57,10 +58,10 @@ export function ChannelsView() {
     <>
       <AppBar title={t("ch.title")} actions={<BarButton label={t("chx.new")} onClick={() => setChannelEditor("new")}><Plus className="size-[18px]" /></BarButton>} />
       <div className="hairline-b px-4 py-2.5"><div className="mx-auto w-full max-w-[var(--feed-w)] space-y-2.5">
-        <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-subtle focus-within:border-foreground/50">
-          <Search className="size-4" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("chx.search")} aria-label={t("chx.search")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.875rem*var(--fs-scale))] text-foreground outline-none placeholder:text-subtle" />
-        </label>
+        <InputGroup>
+          <InputGroupAddon><Search /></InputGroupAddon>
+          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("chx.search")} aria-label={t("chx.search")} />
+        </InputGroup>
         <div className="flex flex-wrap gap-2">
           <TabsBar layoutId="ch-scope" className="flex-1 basis-56" value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.joinedTab") }, { id: "owned", label: t("chx.created") }]} />
           <TabsBar layoutId="ch-sort" className="basis-40" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "members", label: t("ex.sort.popular") }, { id: "new", label: t("ex.sort.recent") }]} />

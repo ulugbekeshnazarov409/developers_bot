@@ -1,4 +1,5 @@
 "use client";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Search } from "@/components/icons";
@@ -33,15 +34,15 @@ export function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
 
   return (
     <div className="w-[min(320px,calc(100vw-2rem))] p-2.5">
-      <label className="flex h-10 items-center gap-2 rounded-xl bg-secondary px-3 text-muted-foreground">
-        <Search className="size-4" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ed.emojiSearch")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.9375rem*var(--fs-scale))] text-foreground outline-none placeholder:text-muted-foreground" />
-      </label>
+      <InputGroup>
+        <InputGroupAddon><Search /></InputGroupAddon>
+        <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ed.emojiSearch")} />
+      </InputGroup>
       {!q && (
         <div className="mt-2 flex justify-between">
           {EMOJI_CATEGORIES.map((c) => (
-            <button key={c.id} onClick={() => { haptic.selection(); setCat(c.id); }} className={cn("relative grid size-9 place-items-center rounded-xl text-[length:calc(1.1875rem*var(--fs-scale))] transition-opacity", cat === c.id ? "opacity-100" : "opacity-50")}>
-              {cat === c.id && <motion.span layoutId="emoji-cat" className="absolute inset-0 rounded-xl bg-primary/15" transition={{ type: "spring", stiffness: 500, damping: 34 }} />}
+            <button key={c.id} onClick={() => { haptic.selection(); setCat(c.id); }} className={cn("relative grid size-9 place-items-center rounded-md text-[length:calc(1.1875rem*var(--fs-scale))] transition-opacity", cat === c.id ? "opacity-100" : "opacity-50")}>
+              {cat === c.id && <motion.span layoutId="emoji-cat" className="absolute inset-0 rounded-md bg-muted" transition={{ type: "spring", stiffness: 500, damping: 34 }} />}
               <span className="relative">{c.icon}</span>
             </button>
           ))}

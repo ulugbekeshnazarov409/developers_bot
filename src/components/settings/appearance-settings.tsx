@@ -53,11 +53,6 @@ export function AppearanceSettings() {
               </Row>
             </Group>
 
-            <Group title={t("ap.style")} hint={t("ap.style.hint")}>
-              <Row label="" stack>
-                <TabsBar layoutId="ap-style" value={p.ui} onChange={(v) => set({ ui: v as Prefs["ui"] })} items={[{ id: "studio", label: t("ap.style.studio") }, { id: "expressive", label: t("ap.style.expressive") }, { id: "minimal", label: t("ap.style.minimal") }]} />
-              </Row>
-            </Group>
 
             <Group title={t("ap.accent")}>
               <Row label="" stack>

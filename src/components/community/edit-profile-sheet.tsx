@@ -1,4 +1,7 @@
 "use client";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { errorText } from "@/lib/error-text";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
@@ -30,7 +33,6 @@ function Field({ label, htmlFor, counter, hint, children }: { label: string; htm
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="space-y-3"><h3 className="t-overline hairline-b pb-2">{title}</h3>{children}</section>
 );
-const inputCls = "h-10 w-full rounded-md border border-border bg-surface px-3 text-[length:calc(0.9375rem*var(--fs-scale))] outline-none transition-colors placeholder:text-subtle hover:border-border-strong focus-visible:border-foreground/50 focus-visible:ring-2 focus-visible:ring-ring";
 
 function Form({ me, onClose, onDirty }: { me: Me; onClose: () => void; onDirty: (d: boolean) => void }) {
   const { t } = useT();
@@ -86,15 +88,15 @@ function Form({ me, onClose, onDirty }: { me: Me; onClose: () => void; onDirty: 
 
         <Section title={t("ep.basic")}>
           <Field label={t("prof.name")} htmlFor="ep-name" counter={`${name.length}/60`}>
-            <input id="ep-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" />
+            <Input id="ep-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" />
           </Field>
           {me.username && (
             <Field label={t("ep.username")} hint={t("ep.usernameHint")}>
-              <div className={cn(inputCls, "flex items-center gap-2 bg-secondary text-text-2")}><AtSign className="size-4" />{me.username}</div>
+              <InputGroup data-disabled="true"><InputGroupAddon><AtSign /></InputGroupAddon><InputGroupInput disabled value={me.username} readOnly aria-label={t("ep.username")} /></InputGroup>
             </Field>
           )}
           <Field label={t("prof.city")} htmlFor="ep-city">
-            <div className="relative"><MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" /><input id="ep-city" className={cn(inputCls, "pl-9")} value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder={t("ep.cityPh")} /></div>
+            <InputGroup><InputGroupAddon><MapPin /></InputGroupAddon><InputGroupInput id="ep-city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder={t("ep.cityPh")} /></InputGroup>
           </Field>
         </Section>
 
@@ -120,7 +122,7 @@ function Form({ me, onClose, onDirty }: { me: Me; onClose: () => void; onDirty: 
 
         <Section title={t("ep.aboutSection")}>
           <Field label={t("prof.about")} htmlFor="ep-bio" counter={`${bio.length}/300`} hint={t("ep.bioHint")}>
-            <textarea id="ep-bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} placeholder={t("prof.bio")} className={cn(inputCls, "h-auto resize-none py-2.5 leading-snug")} />
+            <Textarea id="ep-bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} placeholder={t("prof.bio")} className="resize-none" />
           </Field>
         </Section>
 
@@ -135,10 +137,10 @@ function Form({ me, onClose, onDirty }: { me: Me; onClose: () => void; onDirty: 
               ))}
             </div>
           )}
-          <label className="flex h-10 items-center gap-2 rounded-md border border-border bg-surface px-3 text-subtle focus-within:border-foreground/50 focus-within:ring-2 focus-within:ring-ring">
-            <Search className="size-4" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }} placeholder={t("ep.stackSearch")} aria-label={t("ep.stackSearch")} maxLength={30} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.875rem*var(--fs-scale))] text-foreground outline-none placeholder:text-subtle" />
-          </label>
+          <InputGroup>
+            <InputGroupAddon><Search /></InputGroupAddon>
+            <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } }} placeholder={t("ep.stackSearch")} aria-label={t("ep.stackSearch")} maxLength={30} />
+          </InputGroup>
           <div className="flex flex-wrap gap-1.5">
             {options.filter((s) => !stack.includes(s)).slice(0, 24).map((s) => (
               <button key={s} type="button" onClick={() => toggle(s)} className="rounded-sm border border-border px-2 py-1 font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-text-2 outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{s}</button>

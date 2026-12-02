@@ -16,7 +16,7 @@ export function ChannelIcon({ id, className }: { id: string; className?: string 
   return <I className={className} />;
 }
 
-/** Square channel tile: gradient in the expressive style, neutral outline in minimal (via .chan-tile). */
+/** Square channel tile: neutral tile with the channel colour as a top stripe (via .chan-tile). */
 export function ChannelTile({ id, className, iconClass }: { id: string; className?: string; iconClass?: string }) {
   return (
     <span className={cn("chan-tile grid shrink-0 place-items-center rounded-md border border-border bg-secondary text-text-2", className)} style={{ "--g": gradientCss(id) } as React.CSSProperties}>

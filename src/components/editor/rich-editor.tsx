@@ -153,12 +153,12 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
 
           {editor && (
             <BubbleMenu className="z-50" editor={editor} options={{ placement: "top", offset: 8 }} shouldShow={({ editor: e, state }) => e.isEditable && !state.selection.empty && !e.isActive("codeBlock") && !e.isActive("image")}>
-              <motion.div initial={{ opacity: 0, scale: 0.85, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 520, damping: 30 }} className="glass flex items-center gap-0.5 rounded-2xl p-1">
+              <motion.div initial={{ opacity: 0, scale: 0.85, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 520, damping: 30 }} className="flex items-center gap-0.5 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md">
                 <ToolButton label={t("ed.bold")} active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}><Bold className="size-[17px]" /></ToolButton>
                 <ToolButton label={t("ed.italic")} active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}><Italic className="size-[17px]" /></ToolButton>
                 <ToolButton label={t("ed.strike")} active={editor.isActive("strike")} onClick={() => editor.chain().focus().toggleStrike().run()}><Strikethrough className="size-[17px]" /></ToolButton>
                 <ToolButton label={t("ed.code")} active={editor.isActive("code")} onClick={() => editor.chain().focus().toggleCode().run()}><Code className="size-[17px]" /></ToolButton>
-                <UrlPopover editor={editor} mode="link" trigger={<button type="button" aria-label={t("ed.link")} onMouseDown={(e) => e.preventDefault()} className={cn("grid size-10 shrink-0 place-items-center rounded-xl active:bg-secondary", editor.isActive("link") && "bg-primary text-primary-foreground")}><Link2 className="size-[17px]" /></button>} />
+                <UrlPopover editor={editor} mode="link" trigger={<button type="button" aria-label={t("ed.link")} onMouseDown={(e) => e.preventDefault()} className={cn("grid size-9 shrink-0 place-items-center rounded-md hover:bg-muted", editor.isActive("link") && "bg-muted")}><Link2 className="size-[17px]" /></button>} />
                 <ToolButton label={t("ed.quote")} active={editor.isActive("blockquote")} onClick={() => editor.chain().focus().toggleBlockquote().run()}><Quote className="size-[17px]" /></ToolButton>
               </motion.div>
             </BubbleMenu>
@@ -170,16 +170,16 @@ export function RichEditor({ value, onChange, className }: { value: string; onCh
               <motion.div
                 role="listbox" initial={{ opacity: 0, y: -6, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ type: "spring", stiffness: 520, damping: 34 }}
                 style={{ top: slash.top, left: Math.min(slash.left, 120) }}
-                className="glass absolute z-30 max-h-60 w-60 overflow-y-auto rounded-2xl p-1.5"
+                className="absolute z-30 max-h-60 w-60 overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
               >
                 <p className="px-2.5 pb-1 pt-1 text-[length:calc(0.6875rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("ed.blocks")}</p>
                 {slashItems.length === 0 && <p className="px-3 py-2 text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("ed.slashEmpty")}</p>}
                 {slashItems.map((c, i) => (
                   <button
                     key={c.id} role="option" aria-selected={i === slashIndex} onMouseDown={(e) => e.preventDefault()} onClick={() => pickSlash(i)} onMouseEnter={() => setSlashIndex(i)}
-                    className={cn("flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[length:calc(0.9375rem*var(--fs-scale))]", i === slashIndex && "bg-primary/12 text-primary")}
+                    className={cn("flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm", i === slashIndex && "bg-accent text-accent-foreground")}
                   >
-                    <span className="grid size-8 place-items-center rounded-lg bg-secondary text-foreground">{c.icon}</span>{t(c.key)}
+                    <span className="grid size-7 place-items-center rounded-md border bg-background text-foreground">{c.icon}</span>{t(c.key)}
                   </button>
                 ))}
               </motion.div>

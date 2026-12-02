@@ -43,7 +43,7 @@ export function DataGate({ children }: { children: React.ReactNode }) {
       <Skeleton className="h-9 w-44" />
       <Skeleton className="h-4 w-60" />
       <div className="flex gap-2 pt-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-24 rounded-full" />)}</div>
-      {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 w-full rounded-2xl" />)}
+      {[0, 1, 2].map((i) => <Skeleton key={i} className="h-44 w-full rounded-lg" />)}
     </div>
   );
 }

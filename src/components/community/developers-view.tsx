@@ -1,4 +1,5 @@
 "use client";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "@/components/icons";
@@ -40,10 +41,10 @@ export function DevelopersView() {
     <>
       <AppBar title={<>{t("dev.title")} <span className="t-meta font-normal">{members.length}</span></>} />
       <div className="hairline-b"><div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 md:px-5">
-        <label className="flex h-9 min-w-0 flex-1 basis-48 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-subtle focus-within:border-foreground/50">
-          <Search className="size-4" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mem.search")} aria-label={t("mem.search")} className="h-full min-w-0 flex-1 bg-transparent text-[length:calc(0.875rem*var(--fs-scale))] text-foreground outline-none placeholder:text-subtle" />
-        </label>
+        <InputGroup className="min-w-0 flex-1 basis-48">
+          <InputGroupAddon><Search /></InputGroupAddon>
+          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mem.search")} aria-label={t("mem.search")} />
+        </InputGroup>
         <TabsBar layoutId="dev-sort" className="w-full sm:w-auto" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "reputation", label: t("ex.sort.reputation") }, { id: "followers", label: t("dev.followers") }, { id: "recent", label: t("ex.sort.recent") }, ...(hasLocation ? [{ id: "nearby", label: t("dev.sort.nearby") }] : [])]} />
       </div></div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

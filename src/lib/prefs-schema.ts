@@ -22,8 +22,8 @@ export const prefsSchema = z.object({
   theme: z.enum(["dark", "light", "system", "telegram"]),
   /** Design revision the prefs were last upgraded to (see upgradePrefs). */
   design: z.number().default(1),
-  /** studio = precise neutral product UI (default); expressive = colourful Telegram-style; minimal = monochrome */
-  ui: z.enum(["studio", "expressive", "minimal"]).default("studio"),
+  /** Single design language now; legacy "expressive"/"minimal" values from older clients collapse to studio. */
+  ui: z.literal("studio").catch("studio").default("studio"),
   accent: z.enum(["iris", "telegram", "neutral", "blue", "violet", "emerald", "amber", "rose", "custom"]),
   customAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   density: z.enum(["compact", "comfortable", "spacious"]),
@@ -66,7 +66,7 @@ export const DESIGN_REVISION = 2;
 export function upgradePrefs<T extends Partial<Prefs>>(p: T): T {
   if ((p.design ?? 1) >= DESIGN_REVISION) return p;
   const out: Partial<Prefs> = { ...p, design: DESIGN_REVISION };
-  if (!p.ui || p.ui === "expressive") out.ui = "studio";
+  out.ui = "studio";
   if (!p.accent || p.accent === "telegram") out.accent = "iris";
   if (p.type) {
     const t = { ...p.type };

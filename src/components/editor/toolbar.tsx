@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { useEditorState, type Editor } from "@tiptap/react";
-import { motion } from "motion/react";
 import {
   Bold, ChevronDown, Code, Code2, Heading, Image as ImageIcon, Italic, Link2, Link2Off, List, ListChecks, ListOrdered, Minus, Quote, Redo2, Smile, Strikethrough, Table as TableIcon, Undo2,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Toggle } from "@/components/ui/toggle";
 import { DropdownMenu } from "@/components/kit/menu";
 import { Popover } from "@/components/kit/popover";
 import { haptic } from "@/lib/haptics";
@@ -15,14 +16,13 @@ import { EmojiPicker } from "./emoji-picker";
 
 export function ToolButton({ label, active, disabled, onClick, children }: { label: string; active?: boolean; disabled?: boolean; onClick?: () => void; children: React.ReactNode }) {
   return (
-    <motion.button
-      type="button" aria-label={label} aria-pressed={active} disabled={disabled} whileTap={{ scale: 0.82 }}
+    <Toggle
+      aria-label={label} pressed={!!active} disabled={disabled} className="size-9 shrink-0 p-0"
       onMouseDown={(e) => e.preventDefault()} /* keep editor focus + selection */
-      onClick={() => { haptic.selection(); onClick?.(); }}
-      className={cn("grid size-10 shrink-0 place-items-center rounded-xl transition-colors disabled:opacity-30", active ? "bg-primary text-primary-foreground" : "text-foreground active:bg-secondary")}
+      onPressedChange={() => { haptic.selection(); onClick?.(); }}
     >
       {children}
-    </motion.button>
+    </Toggle>
   );
 }
 
@@ -46,7 +46,7 @@ export function UrlPopover({ editor, mode, trigger }: { editor: Editor; mode: "l
     >
       {(close) => (
         <form onSubmit={(e) => { e.preventDefault(); apply(close); }} className="flex w-[min(300px,calc(100vw-2rem))] items-center gap-2 p-2.5">
-          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} className="h-10 min-w-0 flex-1 rounded-xl bg-secondary px-3 text-[length:calc(0.9375rem*var(--fs-scale))] outline-none placeholder:text-muted-foreground" />
+          <Input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" placeholder={mode === "link" ? t("ed.linkUrl") : t("ed.imageUrl")} className="min-w-0 flex-1" />
           <Button type="submit" size="sm" noHaptic>{t("ed.apply")}</Button>
         </form>
       )}
@@ -91,7 +91,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       <ToolButton label={t("ed.code")} active={s.code} onClick={() => c().toggleCode().run()}><Code className="size-[18px]" /></ToolButton>
       {s.link
         ? <ToolButton label={t("ed.unlink")} active onClick={() => c().extendMarkRange("link").unsetLink().run()}><Link2Off className="size-[18px]" /></ToolButton>
-        : <UrlPopover editor={editor} mode="link" trigger={<button type="button" aria-label={t("ed.link")} onMouseDown={(e) => e.preventDefault()} className="grid size-10 shrink-0 place-items-center rounded-xl active:bg-secondary"><Link2 className="size-[18px]" /></button>} />}
+        : <UrlPopover editor={editor} mode="link" trigger={<button type="button" aria-label={t("ed.link")} onMouseDown={(e) => e.preventDefault()} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-muted"><Link2 className="size-[18px]" /></button>} />}
       <Sep />
       <ToolButton label={t("ed.quote")} active={s.quote} onClick={() => c().toggleBlockquote().run()}><Quote className="size-[18px]" /></ToolButton>
       <ToolButton label={t("ed.bullet")} active={s.ul} onClick={() => c().toggleBulletList().run()}><List className="size-[18px]" /></ToolButton>
@@ -100,10 +100,10 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       <Sep />
       <ToolButton label={t("ed.codeblock")} active={s.codeBlock} onClick={() => c().toggleCodeBlock().run()}><Code2 className="size-[18px]" /></ToolButton>
       <ToolButton label={t("ed.table")} onClick={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><TableIcon className="size-[18px]" /></ToolButton>
-      <UrlPopover editor={editor} mode="image" trigger={<button type="button" aria-label={t("ed.image")} onMouseDown={(e) => e.preventDefault()} className="grid size-10 shrink-0 place-items-center rounded-xl active:bg-secondary"><ImageIcon className="size-[18px]" /></button>} />
+      <UrlPopover editor={editor} mode="image" trigger={<button type="button" aria-label={t("ed.image")} onMouseDown={(e) => e.preventDefault()} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-muted"><ImageIcon className="size-[18px]" /></button>} />
       <ToolButton label={t("ed.divider")} onClick={() => c().setHorizontalRule().run()}><Minus className="size-[18px]" /></ToolButton>
       <Popover
-        trigger={<button type="button" aria-label={t("ed.emoji")} onMouseDown={(e) => e.preventDefault()} className="grid size-10 shrink-0 place-items-center rounded-xl active:bg-secondary"><Smile className="size-[18px]" /></button>}
+        trigger={<button type="button" aria-label={t("ed.emoji")} onMouseDown={(e) => e.preventDefault()} className="grid size-9 shrink-0 place-items-center rounded-md hover:bg-muted"><Smile className="size-[18px]" /></button>}
         align="end"
       >
         {(close) => <EmojiPicker onPick={(e) => { c().insertContent(e).run(); close(); }} />}
