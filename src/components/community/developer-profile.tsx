@@ -19,6 +19,7 @@ import { haptic } from "@/lib/haptics";
 import { KNOWN_ROLES } from "@/lib/onboarding-data";
 import { shortDate, timeAgo } from "@/lib/time";
 import type { ActivityItem, Member, Post } from "@/lib/types";
+import { ActivityChart } from "./activity-chart";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
 import { gradientCss } from "@/lib/channel-theme";
@@ -41,7 +42,9 @@ function Activity({ id }: { id: string }) {
   if (!items) return <ListSkeleton rows={3} media="none" />;
   if (!items.length) return <p className="px-6 py-14 text-center text-text-2">{t("dev.noActivity")}</p>;
   return (
-    <ol className="relative px-4 py-3">
+    <div className="space-y-2 px-4 pt-3">
+    <ActivityChart items={items} />
+    <ol className="relative py-3">
       {items.map((a) => (
         <li key={a.id} className="relative pb-5 pl-5 last:pb-0">
           <span aria-hidden className="absolute left-0 top-1.5 size-2 rounded-full border border-border-strong bg-surface" />
@@ -52,6 +55,7 @@ function Activity({ id }: { id: string }) {
         </li>
       ))}
     </ol>
+    </div>
   );
 }
 

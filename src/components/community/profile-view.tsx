@@ -1,4 +1,5 @@
 "use client";
+import { MemberActivityChart } from "./activity-chart";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -126,6 +127,8 @@ export function ProfileView() {
           <Cell icon={<MapPin className="size-[18px]" />} title={t("prof.city")} value={me.city || t("prof.notSet")} chevron onClick={() => setEditing(true)} />
           <Cell icon={<FileText className="size-[18px]" />} title={t("prof.about")} subtitle={me.bio || t("prof.notSet")} chevron onClick={() => setEditing(true)} />
         </Section>
+
+        <MemberActivityChart id={me.id} />
 
         <Section title={t("prof.activity")}>
           <Cell icon={<FileText className="size-[18px]" />} title={t("prof.myPosts")} value={String(mine.length)} chevron onClick={() => setList("mine")} />
