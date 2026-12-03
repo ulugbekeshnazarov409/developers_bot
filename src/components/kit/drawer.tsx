@@ -27,7 +27,7 @@ function DrawerContent({ className, children, readProgress, ...props }: React.Co
       {...props}
     >
       <DrawerSwipeHandle className="pt-2" />
-      {readProgress && <Progress value={pct} aria-hidden className="block h-0.5 shrink-0 [&_[data-slot=progress-track]]:h-0.5 [&_[data-slot=progress-track]]:rounded-none" />}
+      {readProgress && <Progress value={pct} aria-hidden className="block h-0.5 shrink-0 [&_[data-slot=progress-track]]:h-0.5 [&_[data-slot=progress-track]]:rounded-none [&_[data-slot=progress-track]]:bg-transparent" />}
       <div
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         onScroll={readProgress ? (e) => { const el = e.currentTarget; const max = el.scrollHeight - el.clientHeight; setPct(max > 0 ? Math.round((el.scrollTop / max) * 100) : 0); } : undefined}
