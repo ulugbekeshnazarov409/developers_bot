@@ -17,8 +17,8 @@ import { cn } from "@/lib/utils";
 import { usePrefs } from "@/store/prefs-store";
 
 const STEPS = ["theme", "radius", "font"] as const;
-const FONT_CHOICES = ["geist", "inter", "manrope", "onest", "ibm-plex-sans", "system"] as const;
-const FONT_LABEL: Record<string, string> = { geist: "Geist", inter: "Inter", manrope: "Manrope", onest: "Onest", "ibm-plex-sans": "IBM Plex Sans", system: "System" };
+const FONT_CHOICES = ["geist", "google-sans", "inter", "onest", "nunito", "comic-relief", "caveat", "lora", "lobster", "system"] as const;
+const FONT_LABEL: Record<string, string> = { geist: "Geist", "google-sans": "Google Sans", inter: "Inter", onest: "Onest", nunito: "Nunito", "comic-relief": "Comic Relief", caveat: "Caveat", lora: "Lora", lobster: "Lobster", system: "System" };
 
 /** Tiny phone mock painted in the given scheme — shows what each theme looks like before you pick it. */
 function ThemeMock({ dark, split }: { dark?: boolean; split?: boolean }) {

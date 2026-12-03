@@ -51,12 +51,15 @@ const PV = ({ label, children }: { label: string; children: React.ReactNode }) =
   <div className="px-4 py-3.5"><p className="t-overline mb-2 opacity-70">{label}</p>{children}</div>
 );
 
+const CAT_TAG: Partial<Record<FontMeta["category"], string>> = { fun: "Comic", script: "Script", serif: "Serif", display: "Display" };
+
 function FontPicker({ slot, label, mono }: { slot: FontSlot; label: string; mono?: boolean }) {
   const { t } = useT();
   const value = usePrefs((s) => s.type[slot]);
   const setType = usePrefs((s) => s.setType);
   const [loading, setLoading] = useState(false);
-  const items = FONTS.filter((f: FontMeta) => (mono ? f.category === "mono" : f.category !== "mono")).map((f) => ({ value: f.id, label: f.label, hint: f.cyrillic ? "" : "Latin" }));
+  const items = FONTS.filter((f: FontMeta) => (mono ? f.category === "mono" : f.category !== "mono"))
+    .map((f) => ({ value: f.id, label: f.label, hint: [CAT_TAG[f.category] ?? "", f.cyrillic ? "" : "Latin"].filter(Boolean).join(" · ") }));
   const meta = fontMeta(value);
 
   const choose = (id: string) => {
