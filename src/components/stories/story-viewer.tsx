@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { toast } from "sonner";
-import { Check, ChevronUpIcon, Eye, Heart, HeartFill, MoreHorizontal, Pencil, Send, Trash2, Volume2, VolumeX, X } from "@/components/icons";
+import { Check, ChevronUpIcon, Eye, Heart, HeartFill, Link2, MoreHorizontal, Pencil, Send, Star, StarFill, Trash2, Volume2, VolumeX, X } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { StoryRing } from "./story-ring";
 import { storySound, storyVideo } from "./story-video";
@@ -10,15 +10,17 @@ import { useConfirm } from "@/components/confirm-provider";
 import { Spinner } from "@/components/ui/spinner";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT } from "@/i18n";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { errorText } from "@/lib/error-text";
 import { haptic } from "@/lib/haptics";
+import { openExternal } from "@/lib/share";
 import { timeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import type { StoryGroup, StoryViewer as Viewer } from "@/lib/types";
 import { useStories } from "@/store/story-store";
 
 const PHOTO_MS = 5000;
+const linkHost = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
 /** Instagram's cube: the incoming author rotates in around the shared edge. */
 const cube: Variants = {
@@ -30,7 +32,7 @@ const cube: Variants = {
 /** Full-screen Instagram-style viewer: cube transition between authors, segmented progress, hold to pause (chrome hides),
  *  swipe ←/→ between authors, ↓ to close, ↑ for viewers on your own story; reply + ❤️ for others. */
 export function StoryViewer() {
-  const groups = useStories((s) => s.groups);
+  const groups = useStories((s) => s.playlist ?? s.groups);
   const viewing = useStories((s) => s.viewing);
   const dir = useStories((s) => s.dir);
   const close = useCallback(() => useStories.getState().open(null), []);
@@ -67,8 +69,10 @@ export function StoryViewer() {
 function Player({ viewing, group, onClose }: { viewing: number; group: StoryGroup; onClose: () => void }) {
   const { t } = useT();
   const confirm = useConfirm();
-  const { groups, open, markSeen, remove, editCaption, toggleLike, reply } = useStories();
-  const [idx, setIdx] = useState(() => Math.max(0, group.stories.findIndex((s) => !s.viewed)));
+  const { open, markSeen, remove, editCaption, toggleLike, reply, setHighlight } = useStories();
+  const groups = useStories((s) => s.playlist ?? s.groups);
+  const start = useStories((s) => s.start);
+  const [idx, setIdx] = useState(() => start != null ? Math.min(start, group.stories.length - 1) : Math.max(0, group.stories.findIndex((s) => !s.viewed)));
   const [held, setHeld] = useState(false); // finger down → pause + hide chrome
   const [busyUi, setBusyUi] = useState<"menu" | "reply" | "caption" | "viewers" | null>(null);
   const [pct, setPct] = useState(0);
@@ -205,6 +209,10 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
   const saveCaption = async () => {
     try { await editCaption(story.id, caption); haptic.notify("success"); setBusyUi(null); } catch (e) { toast.error(errorText(e)); }
   };
+  const toggleHighlight = async () => {
+    try { await setHighlight(story.id, !story.highlight); haptic.notify("success"); toast.success(t(story.highlight ? "storyh.removed" : "storyh.added")); setBusyUi(null); }
+    catch (e) { toast.error(e instanceof ApiError && e.status === 409 ? t("storyh.limit") : errorText(e)); }
+  };
   const askDelete = async () => {
     setBusyUi("menu");
     const ok = await confirm({ title: t("story.delete.title"), description: t("story.delete.desc"), confirmLabel: t("common.delete") });
@@ -295,10 +303,16 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
           </div>
         </div>
 
-        {/* caption */}
-        {story.caption && busyUi !== "caption" && (
-          <div className={cn("pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-5 text-center", chrome)}>
-            <p className="mx-auto inline-block max-w-full rounded-xl bg-black/45 px-3 py-1.5 text-[0.9375rem] leading-snug backdrop-blur-sm">{story.caption}</p>
+        {/* link sticker + caption */}
+        {(story.link || story.caption) && busyUi !== "caption" && (
+          <div className={cn("pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2.5 px-4 pb-5 text-center", chrome)}>
+            {story.link && (
+              <button type="button" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); haptic.impact("light"); openExternal(story.link!.url); }}
+                className="pointer-events-auto flex max-w-[85%] items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-[0.9375rem] font-semibold text-[#2481cc] shadow-lg outline-none transition active:scale-95 focus-visible:ring-2 focus-visible:ring-white/70">
+                <Link2 className="size-4 shrink-0" /><span className="truncate">{story.link.label || linkHost(story.link.url)}</span>
+              </button>
+            )}
+            {story.caption && <p className="mx-auto inline-block max-w-full rounded-xl bg-black/45 px-3 py-1.5 text-[0.9375rem] leading-snug backdrop-blur-sm">{story.caption}</p>}
           </div>
         )}
       </motion.div>
@@ -352,6 +366,9 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
           <Sheet onClose={() => setBusyUi(null)}>
             <div className="divide-y divide-white/10 overflow-hidden rounded-2xl bg-neutral-800">
               <button type="button" onClick={() => { setCaption(story.caption); setBusyUi("caption"); }} className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[0.9375rem] active:bg-white/10"><Pencil className="size-5" />{t("story.editCaption")}</button>
+              <button type="button" onClick={toggleHighlight} className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[0.9375rem] active:bg-white/10">
+                {story.highlight ? <StarFill className="size-5 text-amber-400" /> : <Star className="size-5" />}{t(story.highlight ? "storyh.remove" : "storyh.add")}
+              </button>
               <button type="button" onClick={askDelete} className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[0.9375rem] text-[#ff453a] active:bg-white/10"><Trash2 className="size-5" />{t("common.delete")}</button>
             </div>
             <button type="button" onClick={() => setBusyUi(null)} className="mt-2 h-12 w-full rounded-2xl bg-neutral-800 text-[0.9375rem] font-semibold active:bg-neutral-700">{t("common.cancel")}</button>

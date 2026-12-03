@@ -9,6 +9,7 @@ import { QrSheet } from "@/components/qr/qr-sheet";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
 import { GithubCard } from "@/components/github/github-card";
+import { HighlightsRow } from "@/components/stories/highlights-row";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
 import { NAV } from "@/lib/nav";
@@ -178,6 +179,8 @@ export function DeveloperProfile({ id }: { id?: string }) {
             </div>
             </Card>
           </header>
+
+          {targetId && <HighlightsRow key={targetId} author={{ id: targetId, name: view.name, photoUrl: view.photoUrl ?? null }} isMe={isMe} />}
 
           <ChipRow items={tabs} value={tab} onChange={(v) => setTab(v as Tab)} label={t("nav.profile")} />
 

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { ArrowRight, Check, Image as ImageIcon, Pencil, RefreshCw, Smile, Trash2, Type, Undo2, X } from "@/components/icons";
+import { ArrowRight, Check, Image as ImageIcon, Link2, Pencil, RefreshCw, Smile, Trash2, Type, Undo2, X } from "@/components/icons";
 import { Spinner } from "@/components/ui/spinner";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT } from "@/i18n";
@@ -20,7 +20,11 @@ type Stroke = { color: string; width: number; pts: Pt[] }; // width: fraction of
 type TextStyle = "plain" | "pill" | "outline";
 type Layer = { id: string; text: string; emoji: boolean; color: string; style: TextStyle; font: number; x: number; y: number; size: number; rot: number; scale: number };
 type Source = { kind: "photo"; url: string; img: HTMLImageElement } | { kind: "video"; url: string; file: File } | { kind: "canvas"; url: string };
-type Mode = "idle" | "draw" | "text" | "sticker";
+type Mode = "idle" | "draw" | "text" | "sticker" | "link";
+
+const LINK_RE = /^https:\/\/[^\s/$.?#][^\s]*\.[^\s]{2,}$/i;
+const withScheme = (u: string) => (/^https?:\/\//i.test(u) ? u.replace(/^http:/i, "https:") : `https://${u}`);
+const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
 const COLORS = ["#ffffff", "#000000", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#00c7be", "#007aff", "#af52de", "#ff2d55"];
 const FONTS = [
@@ -311,6 +315,8 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
   const [brush, setBrush] = useState({ color: "#ffffff", width: 0.012 });
   const [draft, setDraft] = useState<{ id?: string; text: string; color: string; style: TextStyle; font: number } | null>(null);
   const [caption, setCaption] = useState("");
+  const [link, setLink] = useState<{ url: string; label: string } | null>(null);
+  const [linkDraft, setLinkDraft] = useState({ url: "", label: "" });
   const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<{ k: "opt" | "up"; p: number } | null>(null);
   const [vinfo, setVinfo] = useState<VideoInfo | null>(null);
@@ -422,7 +428,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
         }
       } else file = await renderStory(source.kind === "photo" ? source.img : null, bg, strokes, layers);
       setPhase({ k: "up", p: 0 });
-      await publish(await uploadMedia(file, (p) => setPhase({ k: "up", p }), { maxEdge: 2560 }), caption.trim());
+      await publish(await uploadMedia(file, (p) => setPhase({ k: "up", p }), { maxEdge: 2560 }), caption.trim(), link);
       haptic.notify("success");
       toast.success(t("story.published"));
       onDone();
@@ -486,6 +492,8 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
           {mode === "idle" && (
             <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
               <RoundBtn label={t("common.back")} onClick={onBack}><X className="size-6" /></RoundBtn>
+              <div className="flex gap-2">
+                <RoundBtn label={t("storyl.add")} active={!!link} onClick={() => { setLinkDraft(link ?? { url: "", label: "" }); setMode("link"); }}><Link2 className="size-5" /></RoundBtn>
               {photo && (
                 <div className="flex gap-2">
                   {strokes.length > 0 && <RoundBtn label={t("storyx.undo")} onClick={() => setStrokes((s) => s.slice(0, -1))}><Undo2 className="size-5" /></RoundBtn>}
@@ -497,6 +505,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
                   <RoundBtn label={t("storyx.draw")} onClick={() => setMode("draw")}><Pencil className="size-5" /></RoundBtn>
                 </div>
               )}
+              </div>
             </div>
           )}
 
@@ -516,6 +525,14 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
               </div>
               <div className="pointer-events-auto absolute inset-x-0 bottom-3"><Palette value={brush.color} onChange={(color) => setBrush((b) => ({ ...b, color }))} /></div>
             </>
+          )}
+
+          {/* link sticker preview (same spot the viewer renders it) */}
+          {link && mode === "idle" && (
+            <button type="button" onClick={() => { setLinkDraft(link); setMode("link"); }}
+              className="absolute bottom-5 left-1/2 flex max-w-[80%] -translate-x-1/2 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-[0.9375rem] font-semibold text-[#2481cc] shadow-lg">
+              <Link2 className="size-4 shrink-0" /><span className="truncate">{link.label || hostOf(link.url)}</span>
+            </button>
           )}
 
           {/* bin while dragging a layer */}
@@ -541,6 +558,36 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
           {!busy && <ArrowRight className="size-4" />}
         </button>
       </div>
+
+      {/* link sticker editor */}
+      <AnimatePresence>
+        {mode === "link" && (() => {
+          const url = withScheme(linkDraft.url.trim());
+          const ok = LINK_RE.test(url);
+          const save = () => { if (!ok) return; setLink({ url, label: linkDraft.label.trim() }); haptic.selection(); setMode("idle"); };
+          return (
+            <motion.form key="link" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onSubmit={(e) => { e.preventDefault(); save(); }}
+              className="absolute inset-0 z-10 flex flex-col bg-black/75 px-4 pt-[calc(0.75rem+var(--sat))] backdrop-blur-sm">
+              <div className="flex items-center justify-between">
+                {link ? <button type="button" onClick={() => { setLink(null); setMode("idle"); }} className="h-10 rounded-pill px-3 text-sm font-semibold text-[#ff453a]">{t("storyl.remove")}</button> : <span />}
+                <button type="submit" disabled={!ok} className="flex h-10 items-center gap-1.5 rounded-pill bg-white px-4 text-sm font-semibold text-black disabled:opacity-50"><Check className="size-4" />{t("common.done")}</button>
+              </div>
+              <div className="mx-auto mt-[18vh] w-full max-w-sm space-y-3">
+                <p className="text-center text-lg font-semibold">{t("storyl.title")}</p>
+                <input autoFocus value={linkDraft.url} onChange={(e) => setLinkDraft((d) => ({ ...d, url: e.target.value }))} inputMode="url" type="url" autoCapitalize="none" autoCorrect="off" placeholder="https://" aria-label={t("storyl.url")} maxLength={500}
+                  className="h-12 w-full rounded-xl bg-white/12 px-4 text-[0.9375rem] text-white outline-none placeholder:text-white/45 focus-visible:ring-2 focus-visible:ring-white/60" />
+                <input value={linkDraft.label} onChange={(e) => setLinkDraft((d) => ({ ...d, label: e.target.value }))} maxLength={40} placeholder={t("storyl.labelPh")} aria-label={t("storyl.label")}
+                  className="h-12 w-full rounded-xl bg-white/12 px-4 text-[0.9375rem] text-white outline-none placeholder:text-white/45 focus-visible:ring-2 focus-visible:ring-white/60" />
+                {ok && (
+                  <div className="flex justify-center pt-2">
+                    <span className="flex max-w-full items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-[0.9375rem] font-semibold text-[#2481cc]"><Link2 className="size-4 shrink-0" /><span className="truncate">{linkDraft.label.trim() || hostOf(url)}</span></span>
+                  </div>
+                )}
+              </div>
+            </motion.form>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* text editor overlay */}
       <AnimatePresence>

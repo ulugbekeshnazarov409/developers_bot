@@ -236,6 +236,11 @@ model Story {
   authorId  String
   mediaId   String      @unique
   caption   String      @default("")
+  /// link sticker: https URL + optional label shown as a tappable pill
+  linkUrl   String?
+  linkLabel String?
+  /// kept on the author's profile after the 24h window
+  highlight Boolean     @default(false)
   createdAt DateTime    @default(now())
   expiresAt DateTime
   author    User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -244,6 +249,7 @@ model Story {
 
   @@index([expiresAt])
   @@index([authorId, createdAt(sort: Desc)])
+  @@index([authorId, highlight])
 }
 
 model StoryView {

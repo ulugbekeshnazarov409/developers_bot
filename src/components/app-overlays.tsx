@@ -12,6 +12,7 @@ import { ChannelEditorSheet } from "@/components/community/channel-editor-sheet"
 import { PrefsSync } from "@/components/settings/prefs-sync";
 import { ChannelSheet } from "@/components/community/channel-sheet";
 import { CommandPalette } from "@/components/shell/command-palette";
+import { StoryViewer } from "@/components/stories/story-viewer";
 
 const PostSheet = dynamic(() => import("@/components/community/post-sheet").then((m) => m.PostSheet), { ssr: false });
 const GlobalComposer = dynamic(() => import("@/components/community/composer-sheet").then((m) => m.GlobalComposer), { ssr: false });
@@ -53,6 +54,7 @@ export function AppOverlays() {
       {postMounted && <PostSheet postId={postId} onClose={() => openPost(null)} />}
       {composerMounted && <GlobalComposer />}
       <ChannelSheet />
+      <StoryViewer />
       <ChannelEditorSheet />
       <PrefsSync />
       <CommandPalette />

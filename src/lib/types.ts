@@ -53,7 +53,8 @@ export type AdminUsers = {
 };
 
 /** One 24-hour story. `views` is only filled for the author's own stories. */
-export type Story = { id: string; media: PostMedia; caption: string; createdAt: number; expiresAt: number; viewed: boolean; liked: boolean; views: number | null; viewers: { id: string; name: string; photoUrl: string | null }[] | null };
+export type StoryLink = { url: string; label: string };
+export type Story = { id: string; media: PostMedia; caption: string; link: StoryLink | null; highlight: boolean; createdAt: number; expiresAt: number; viewed: boolean; liked: boolean; views: number | null; viewers: { id: string; name: string; photoUrl: string | null }[] | null };
 export type StoryViewer = { id: string; name: string; username: string | null; photoUrl: string | null; liked: boolean; at: number };
 export type StoryGroup = { author: { id: string; name: string; photoUrl: string | null }; mine: boolean; seen: boolean; stories: Story[] };
 

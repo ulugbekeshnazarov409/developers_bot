@@ -5,7 +5,6 @@ import { AppBar } from "@/components/app-bar";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { FeedPill } from "./feed-pill";
 import { StoriesRow } from "@/components/stories/stories-row";
-import { StoryViewer } from "@/components/stories/story-viewer";
 import { AppearanceTour } from "@/components/onboarding/appearance-tour";
 import { ChipRow } from "@/components/kit/chip-row";
 import { useT, type Key } from "@/i18n";
@@ -64,7 +63,6 @@ export function HomeView() {
         </div>
         </div>
       </div>
-      <StoryViewer />
       <AppearanceTour />
       <RightRail onTag={setTag} />
     </div>
