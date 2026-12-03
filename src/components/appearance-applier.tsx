@@ -12,7 +12,7 @@ import { usePrefs } from "@/store/prefs-store";
  */
 export function AppearanceApplier({ children }: { children: React.ReactNode }) {
   const p = usePrefs();
-  const { theme, accent, customAccent, density, radius, radiusPx, motion, layout, background, sidebar, contrast, focusRing, showMeta, showAvatars, code, type } = p;
+  const { theme, accent, customAccent, density, radius, radiusPx, borderBeam, motion, layout, background, sidebar, contrast, focusRing, showMeta, showAvatars, code, type } = p;
 
   // colour scheme (+ live OS / Telegram theme changes)
   useEffect(() => {
@@ -51,7 +51,8 @@ export function AppearanceApplier({ children }: { children: React.ReactNode }) {
     d.meta = showMeta ? "on" : "off"; d.avatars = showAvatars ? "on" : "off";
     d.codeTheme = code.theme; d.codeWrap = code.wrap ? "on" : "off"; d.codeLines = code.lineNumbers ? "on" : "off";
     d.rendering = type.rendering;
-  }, [density, radius, layout, background, motion, sidebar, contrast, focusRing, showMeta, showAvatars, code, type.rendering]);
+    d.beam = borderBeam === false ? "off" : "on";
+  }, [density, radius, layout, background, motion, sidebar, contrast, focusRing, showMeta, showAvatars, code, type.rendering, borderBeam]);
 
   // typography metrics (instant)
   useEffect(() => {

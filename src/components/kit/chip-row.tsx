@@ -18,7 +18,7 @@ export function ChipRow({ items, value, onChange, label, toggle, className }: { 
         const on = value === c.id;
         return (
           <button
-            key={c.id} type="button" aria-pressed={on}
+            key={c.id} type="button" aria-pressed={on} data-beam-edge={on ? "fill" : undefined}
             onClick={() => { haptic.selection(); onChange(on && toggle ? "" : c.id); }}
             className={cn("relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-pill border px-4 text-[length:calc(0.875rem*var(--fs-scale))] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
               on ? "border-transparent text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground active:bg-muted")}

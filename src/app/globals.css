@@ -299,6 +299,40 @@
 [data-meta="off"] .meta { display: none !important; }
 [data-avatars="off"] .avatar-slot { display: none !important; }
 
+/* ── border beam: a soft light travelling around cards, buttons and tab bars (Appearance → Animated borders) ──
+   Drawn by ::before as a 1.5px ring (mask exclude), so layouts and backgrounds are untouched. The angle is an
+   animatable @property; unsupported browsers just don't animate. Off with reduced / minimal motion. */
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes beam-spin { to { --beam: 360deg; } }
+@layer base {
+  :root[data-beam="on"] :is([data-slot="card"], [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]), [data-slot="tabs-list"][data-variant="default"], [data-beam-edge]) { position: relative; }
+}
+:root[data-beam="on"] :is([data-slot="card"], [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]), [data-slot="tabs-list"][data-variant="default"], [data-beam-edge])::before {
+  content: ""; position: absolute; inset: var(--beam-inset, 0); z-index: 2; pointer-events: none;
+  border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from var(--beam), transparent 0deg 220deg, var(--beam-a) 290deg, var(--beam-b) 335deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam-spin var(--beam-dur, 7s) linear infinite;
+  --beam-a: color-mix(in oklab, var(--primary) 55%, transparent);
+  --beam-b: color-mix(in oklab, var(--primary) 70%, white);
+}
+/* bordered chrome: ride on top of the 1px border instead of inside it */
+:root[data-beam="on"] [data-beam-edge]:not([data-beam-edge="fill"])::before { --beam-inset: -1px; }
+/* on filled surfaces the beam is a white glint */
+:root[data-beam="on"] :is([data-slot="button"][data-variant="default"], [data-slot="button"][data-variant="destructive"], [data-beam-edge="fill"])::before {
+  --beam-a: color-mix(in oklab, white 25%, transparent); --beam-b: color-mix(in oklab, white 85%, transparent); --beam-dur: 4.5s;
+}
+/* desynchronise neighbours so a list doesn't pulse in lockstep */
+:root[data-beam="on"] :nth-child(3n + 2) > [data-slot="card"]::before, :root[data-beam="on"] [data-slot="card"]:nth-child(3n + 2)::before { animation-delay: -2.3s; }
+:root[data-beam="on"] :nth-child(3n) > [data-slot="card"]::before, :root[data-beam="on"] [data-slot="card"]:nth-child(3n)::before { animation-delay: -4.6s; }
+:root[data-beam="on"] [data-slot="button"]:nth-child(2n)::before { animation-delay: -1.7s; }
+/* no beam at all (rather than a frozen arc) when motion is reduced */
+:root[data-beam="on"]:is([data-motion="reduced"], [data-motion="minimal"]) :is([data-slot="card"], [data-slot="button"], [data-slot="tabs-list"], [data-beam-edge])::before { content: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-beam="on"] :is([data-slot="card"], [data-slot="button"], [data-slot="tabs-list"], [data-beam-edge])::before { content: none; }
+}
+
 /* ── motion preference ── */
 [data-motion="minimal"] *, [data-motion="minimal"] *::before, [data-motion="minimal"] *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) {

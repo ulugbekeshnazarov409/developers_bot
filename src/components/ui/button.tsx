@@ -51,6 +51,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
+      data-variant={variant}
       className={cn(buttonVariants({ variant, size, className }))}
       onClick={(e) => { if (!noHaptic) haptic.impact("light"); onClick?.(e) }}
       {...props}

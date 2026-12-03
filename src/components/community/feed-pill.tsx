@@ -14,7 +14,7 @@ type Item = { id: string; label: string };
 export function FeedPill({ items, value, onChange, label, className }: { items: Item[]; value: string; onChange: (id: string) => void; label: string; className?: string }) {
   const lid = useId();
   return (
-    <div role="tablist" aria-label={label} className={cn("pointer-events-auto flex h-11 items-center rounded-pill border border-border bg-card p-1 shadow-lg shadow-black/10", className)}>
+    <div role="tablist" aria-label={label} data-beam-edge className={cn("pointer-events-auto flex h-11 items-center rounded-pill border border-border bg-card p-1 shadow-lg shadow-black/10", className)}>
       {items.map((it) => {
         const on = it.id === value;
         return (

@@ -32,6 +32,8 @@ export const prefsSchema = z.object({
   radiusPx: z.number().min(0).max(28).optional(),
   /** First-run appearance tour (theme · corners · font) finished or skipped. */
   tourDone: z.boolean().optional(),
+  /** Animated light beam travelling around cards, buttons and tab bars (on unless switched off). */
+  borderBeam: z.boolean().optional(),
   motion: z.enum(["full", "reduced", "minimal"]),
   layout: z.enum(["standard", "wide", "compact"]),
   background: z.enum(["solid", "contrast"]),

@@ -19,6 +19,7 @@ type State = Prefs & {
 const pick = (s: State): Prefs => ({
   v: 1, updatedAt: s.updatedAt, design: s.design, theme: s.theme, ui: s.ui, sidebar: s.sidebar, contrast: s.contrast, focusRing: s.focusRing, accent: s.accent, customAccent: s.customAccent, density: s.density, radius: s.radius,
   motion: s.motion, layout: s.layout, background: s.background, showMeta: s.showMeta, showAvatars: s.showAvatars, code: s.code, type: s.type,
+  radiusPx: s.radiusPx, tourDone: s.tourDone, borderBeam: s.borderBeam,
 });
 
 /** Local-first preference store (persisted); synced to the user profile by <PrefsSync/>. */

@@ -110,6 +110,7 @@ export function AppearanceSection() {
           <Group>
             <Row label={t("ap.density")} stack><Seg prop="density" options={[{ id: "compact", key: "ap.density.compact" }, { id: "comfortable", key: "ap.density.comfortable" }, { id: "spacious", key: "ap.density.spacious" }]} /></Row>
             <Row label={t("ap.motion")} hint={t("ap.motion.hint")} stack><Seg prop="motion" options={[{ id: "full", key: "ap.motion.full" }, { id: "reduced", key: "ap.motion.reduced" }, { id: "minimal", key: "ap.motion.minimal" }]} /></Row>
+            <Row label={t("ap.beam")} hint={t("ap.beam.hint")}><Switch checked={p.borderBeam !== false} onCheckedChange={(v) => set({ borderBeam: v })} aria-label={t("ap.beam")} /></Row>
             <Row label={t("ap.showMeta")}><Switch checked={p.showMeta} onCheckedChange={(v) => set({ showMeta: v })} aria-label={t("ap.showMeta")} /></Row>
             <Row label={t("ap.showAvatars")}><Switch checked={p.showAvatars} onCheckedChange={(v) => set({ showAvatars: v })} aria-label={t("ap.showAvatars")} /></Row>
           </Group>

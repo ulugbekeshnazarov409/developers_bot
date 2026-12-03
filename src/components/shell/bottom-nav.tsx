@@ -55,13 +55,13 @@ export function BottomNav() {
     <div className="relative z-30 shrink-0 px-3 pb-[calc(0.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] md:hidden">
       {fab && (
         <button
-          type="button" aria-label={t("nav.create")} onClick={() => { haptic.impact("medium"); openComposer(); }}
+          type="button" aria-label={t("nav.create")} data-beam-edge="fill" onClick={() => { haptic.impact("medium"); openComposer(); }}
           className="absolute -top-[4.25rem] right-7 grid size-13 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Plus className="size-6" />
         </button>
       )}
-      <nav aria-label={t("nav.sections")} className="flex rounded-pill border border-border bg-card p-1 shadow-lg shadow-black/10">
+      <nav aria-label={t("nav.sections")} data-beam-edge className="flex rounded-pill border border-border bg-card p-1 shadow-lg shadow-black/10">
         {BOTTOM_TABS.map((it) => <Tab key={it.id} item={it} />)}
       </nav>
     </div>
