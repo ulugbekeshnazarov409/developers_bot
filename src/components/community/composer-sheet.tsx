@@ -8,6 +8,7 @@ import { CategoryPicker } from "@/components/composer/category-picker";
 import { KindSwitch } from "@/components/composer/kind-switch";
 import { ModeTabs, type EditorMode } from "@/components/composer/mode-tabs";
 import { TagInput } from "@/components/composer/tag-input";
+import { AiTagButton } from "@/components/ai/ai-tag-button";
 import { TitleField } from "@/components/composer/title-field";
 import { useDraftAutosave, type SaveStatus } from "@/components/composer/use-draft-autosave";
 import { useTyping, useVisualViewport } from "@/components/composer/use-viewport";
@@ -208,7 +209,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
             <div className="divide-y divide-border/60 border-y border-border/60">
               <Prop icon={<Type />} label={t("composer.propType")}><KindSwitch value={kind} onChange={setKind} /></Prop>
               <Prop icon={<Layers />} label={t("composer.propChannel")}><CategoryPicker channels={channels} value={targetChannel} onChange={setChannelId} /></Prop>
-              <Prop icon={<Hash />} label={t("composer.propTags")}><TagInput value={tags} onChange={setTags} suggestions={suggestions} /></Prop>
+              <Prop icon={<Hash />} label={t("composer.propTags")}><TagInput value={tags} onChange={setTags} suggestions={suggestions} extra={<AiTagButton title={title} body={body} known={suggestions} tags={tags} onAdd={setTags} />} /></Prop>
               {!editing && <Prop icon={<Paperclip />} label={t("composer.propMedia")}><MediaPicker value={media} onChange={setMedia} /></Prop>}
             </div>
 

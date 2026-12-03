@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/server/auth";
+import { aiEnabled } from "@/lib/server/ai";
 import { ensureBaseChannels } from "@/lib/server/base-data";
 import { route } from "@/lib/server/http";
 import { channelInclude, eventInclude, memberSelect, postInclude, toChannel, toEvent, toMe, toMember, toPost } from "@/lib/server/serialize";
@@ -27,5 +28,6 @@ export const GET = route(async (req): Promise<Bootstrap> => {
     members: members.map((m) => toMember(m)),
     events: events.map((e) => toEvent(e, me.id)),
     unread,
+    ai: aiEnabled(),
   };
 });

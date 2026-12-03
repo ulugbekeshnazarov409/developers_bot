@@ -12,10 +12,12 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { Markdown } from "@/components/markdown/markdown";
 import { useT, type Key } from "@/i18n";
 import { getProvider, type AiMessage } from "@/lib/ai/provider";
+import { ApiError } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { aiId, useAi } from "@/store/ai-store";
 import { useApp } from "@/store/app-store";
+import { useCommunity } from "@/store/community-store";
 
 const SUGGESTIONS: { t: Key; p: Key }[] = [1, 2, 3, 4].map((n) => ({ t: `ai.s${n}.t` as Key, p: `ai.s${n}.p` as Key }));
 
@@ -73,7 +75,7 @@ export function AiView() {
   const lang = useApp((s) => s.profile.language);
   const { conversations, activeId, newConversation, append, patch, removeMessage, truncateAfter } = useAi();
   const conv = conversations.find((c) => c.id === activeId);
-  const provider = getProvider();
+  const provider = getProvider(useCommunity((s) => s.aiLive));
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [history, setHistory] = useState(false);
@@ -91,8 +93,13 @@ export function AiView() {
     let text = "";
     try {
       for await (const delta of provider.stream(history, { lang, signal: ctl.signal })) { text += delta; patch(convId, id, text); }
+    } catch (e) {
+      if (!ctl.signal.aborted) {
+        const key: Key = e instanceof ApiError && e.status === 429 ? "ai.err.limit" : "ai.err.generic";
+        patch(convId, id, `${text}${text ? "\n\n" : ""}> ⚠️ ${t(key)}`);
+      }
     } finally { setStreaming(false); abort.current = null; haptic.notify("success"); }
-  }, [append, patch, provider, lang]);
+  }, [append, patch, provider, lang, t]);
 
   const send = useCallback((raw: string) => {
     const text = raw.trim();

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { X } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ export const normalizeTag = (raw: string) => raw.trim().replace(/^#+/, "").toLow
  * Tag field: type and press Enter (or comma/space) to add; Backspace on an empty field removes the last tag.
  * Duplicates are ignored and the server's maximum is enforced. Popular tags are offered as one-tap chips.
  */
-export function TagInput({ value, onChange, suggestions = [], max = 4 }: { value: string[]; onChange: (v: string[]) => void; suggestions?: string[]; max?: number }) {
+export function TagInput({ value, onChange, suggestions = [], max = 4, extra }: { value: string[]; onChange: (v: string[]) => void; suggestions?: string[]; max?: number; /** leading item in the suggestion row (e.g. the AI button) */ extra?: ReactNode }) {
   const { t } = useT();
   const [draft, setDraft] = useState("");
   const full = value.length >= max;
@@ -51,8 +51,9 @@ export function TagInput({ value, onChange, suggestions = [], max = 4 }: { value
         />
         <span className="ml-auto text-[11px] tabular-nums text-text-3">{value.length}/{max}</span>
       </div>
-      {!full && offer.length > 0 && (
+      {!full && (offer.length > 0 || extra) && (
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto" aria-label={t("composer.tagsSuggested")}>
+          {extra}
           {offer.map((s) => (
             <button key={s} type="button" onClick={() => add(s)} className="h-7 shrink-0 rounded-md bg-muted px-2.5 font-mono text-xs text-text-2 outline-none active:bg-muted focus-visible:ring-2 focus-visible:ring-ring">+ {s}</button>
           ))}

@@ -14,11 +14,17 @@ function devId(): string {
   } catch { return "anonymous"; }
 }
 
-export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
-  const headers = new Headers(init.headers);
+/** Auth headers for raw `fetch` calls (streaming) that can't go through `api()`. */
+export function authHeaders(init?: HeadersInit): Headers {
+  const headers = new Headers(init);
   const initData = getTg()?.initData;
   if (initData) headers.set("x-telegram-init-data", initData);
   else headers.set("x-dev-user", devId());
+  return headers;
+}
+
+export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const headers = authHeaders(init.headers);
   if (init.json !== undefined) { headers.set("content-type", "application/json"); init.body = JSON.stringify(init.json); }
 
   const res = await fetch(`/api${path}`, { ...init, headers });

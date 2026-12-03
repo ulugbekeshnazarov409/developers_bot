@@ -1,10 +1,11 @@
 import { translate } from "@/i18n/translate";
+import { ApiError, authHeaders } from "@/lib/api";
 
 export type AiMessage = { id: string; role: "user" | "assistant"; content: string };
 
 /**
- * Provider boundary. The UI only knows this interface, so a real model (route handler streaming
- * from Anthropic/OpenAI/…) can be plugged in by returning a different provider from `getProvider()`.
+ * Provider boundary. The UI only knows this interface: `liveProvider` streams Claude through our
+ * `/api/ai/chat` route, `demoProvider` is the offline fallback when the server has no API key.
  * `stream` yields text deltas and must stop when `signal` aborts.
  */
 export interface AiProvider {
@@ -29,4 +30,29 @@ export const demoProvider: AiProvider = {
   },
 };
 
-export const getProvider = (): AiProvider => demoProvider;
+/** Claude via the server. Keeps the last 40 non-empty turns; the server enforces the rest. */
+export const liveProvider: AiProvider = {
+  id: "claude",
+  live: true,
+  async *stream(messages, { lang, signal }) {
+    const turns = messages.filter((m) => m.content.trim()).slice(-40).map(({ role, content }) => ({ role, content }));
+    const res = await fetch("/api/ai/chat", {
+      method: "POST", signal, body: JSON.stringify({ lang, messages: turns }),
+      headers: authHeaders({ "content-type": "application/json" }),
+    });
+    if (!res.ok || !res.body) {
+      const err = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new ApiError(res.status, err.error ?? res.statusText);
+    }
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return;
+        if (value) yield value;
+      }
+    } finally { reader.releaseLock(); }
+  },
+};
+
+export const getProvider = (live: boolean): AiProvider => (live ? liveProvider : demoProvider);

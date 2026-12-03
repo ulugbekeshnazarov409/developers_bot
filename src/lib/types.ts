@@ -34,7 +34,10 @@ export type AppNotification = { id: string; type: NotificationType; actor: Autho
 export type SearchResults = { posts: Post[]; members: Member[]; channels: Channel[] };
 
 /** Launch payload. Comments are loaded lazily per post; posts are cursor-paginated. */
-export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor: string | null; members: Member[]; events: CommunityEvent[]; unread: number };
+export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor: string | null; members: Member[]; events: CommunityEvent[]; unread: number; /** Claude is configured server-side */ ai: boolean };
+
+export type ThreadSummary = { tldr: string; points: string[]; answer: string | null };
+export type CodeReview = { verdict: string; issues: { severity: "high" | "medium" | "low"; title: string; detail: string }[]; improved: string | null };
 
 export type AdminStats = {
   totals: { users: number; posts: number; comments: number; likes: number; channels: number; events: number; activeUsers: number };
