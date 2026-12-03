@@ -103,7 +103,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
 
   return (
     <Drawer open={!!postId} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DrawerContent>
+      <DrawerContent readProgress>
         {post && (
           <div className="selectable space-y-4 px-4 pb-4 pt-2">
             <div className="flex items-center gap-3">

@@ -102,6 +102,13 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
         </div>
       )}
       {header}
+      {!atTop && fresh === 0 && (
+        <div className="pointer-events-none sticky top-2 z-20 flex justify-center">
+          <Button size="icon" variant="secondary" aria-label={t("feed.top")} className="pointer-events-auto size-9 rounded-full shadow-lg" onClick={() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            <ArrowUp className="size-4" />
+          </Button>
+        </div>
+      )}
       {showSkeleton && <PostSkeleton />}
       {state?.status === "error" && state.ids.length === 0 && (
         <EmptyState icon={<AlertCircle />} title={t("err.load")} action={<Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>} />
