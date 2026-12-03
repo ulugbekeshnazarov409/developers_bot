@@ -11,8 +11,9 @@ import { Cell, Section } from "@/components/kit/cell";
 import { NAV } from "@/lib/nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { UnderlineTabs } from "@/components/kit/tabs";
+import { ChipRow } from "@/components/kit/chip-row";
 import { AnimatedNumber } from "@/components/animated-number";
 import { useT, type Key } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ type Tab = "overview" | "posts" | "discussions" | "activity" | "about";
 const LEVEL_KEY: Record<string, Key> = { student: "level.student.l", beginner: "level.beginner.l", junior: "level.junior.l", middle: "level.middle.l", senior: "level.senior.l", lead: "level.lead.l" };
 
 function Stat({ label, value, className }: { label: string; value: number; className?: string }) {
-  return <div className={cn("min-w-0 bg-surface px-3 py-2.5", className)}><p className="font-mono text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta truncate" title={label}>{label}</p></div>;
+  return <div className={cn("min-w-0 bg-card px-3 py-3 text-center", className)}><p className="text-[length:calc(1.125rem*var(--fs-scale))] font-semibold tabular-nums"><AnimatedNumber value={value} /></p><p className="t-meta truncate" title={label}>{label}</p></div>;
 }
 
 function Activity({ id }: { id: string }) {
@@ -117,14 +118,15 @@ export function DeveloperProfile({ id }: { id?: string }) {
       />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[var(--feed-w)]">
-          <header className="pb-4">
-            <div className="profile-banner h-24 sm:h-32 md:mx-4 md:mt-4 md:rounded-lg" style={{ "--g": gradientCss(view.id ?? "me", 135) } as React.CSSProperties} aria-hidden />
-            <div className="px-4">
-              <div className="relative -mt-9 flex items-end justify-between gap-3 md:px-4">
-                <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-[72px] text-2xl ring-4 ring-background" />
+          <header className="px-3 pb-3 pt-3">
+            <Card className="gap-0 overflow-hidden p-0">
+            <div className="profile-banner h-28 sm:h-36" style={{ "--g": gradientCss(view.id ?? "me", 135) } as React.CSSProperties} aria-hidden />
+            <div className="px-4 pb-4">
+              <div className="relative -mt-10 flex items-end justify-between gap-3">
+                <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-20 text-2xl ring-4 ring-card" />
                 {isMe
-                  ? <Button size="sm" variant="secondary" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
-                  : <Button size="sm" variant={view.following ? "secondary" : "default"} onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
+                  ? <Button size="sm" variant="secondary" className="rounded-full px-4" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
+                  : <Button size="sm" variant={view.following ? "secondary" : "default"} className="rounded-full px-4" onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
               </div>
               <h2 className="t-display mt-3 break-words">{view.name}</h2>
               <p className="t-meta mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -133,7 +135,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               </p>
               {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
             {view.bio ? <p className="prose-body mt-4 text-[length:calc(0.9375rem*var(--fs-scale))]">{view.bio}</p> : isMe ? <p className="t-meta mt-4">{t("dev.noBio")}</p> : null}
-            {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-text-2">{s}</span>)}</div>}
+            {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <Badge key={s} variant="secondary" className="rounded-full">{s}</Badge>)}</div>}
             {(() => {
               // Rows of up to three: 3+2 for the full set, so long labels ("Kuzatuvchilar") never collide.
               const stats = [
@@ -144,7 +146,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               ] as { k: Key; v: number }[];
               const wide = stats.length === 5;
               return (
-                <div className="mt-5 grid grid-cols-6 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-[var(--shadow-1)]">
+                <div className="mt-5 grid grid-cols-6 gap-px overflow-hidden rounded-2xl border border-border bg-border">
                   {stats.map((x, i) => <Stat key={x.k} label={t(x.k)} value={x.v} className={wide ? (i < 3 ? "col-span-2" : "col-span-3") : "col-span-3"} />)}
                 </div>
               );
@@ -157,9 +159,10 @@ export function DeveloperProfile({ id }: { id?: string }) {
               </Section>
             )}
             </div>
+            </Card>
           </header>
 
-          <UnderlineTabs layoutId="profile-tabs" items={tabs} value={tab} onChange={(v) => setTab(v as Tab)} />
+          <ChipRow items={tabs} value={tab} onChange={(v) => setTab(v as Tab)} label={t("nav.profile")} />
 
           {tab === "overview" && (
             <div>
@@ -168,7 +171,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               {owned.length > 0 && (
                 <div className="px-4 py-4">
                   <h3 className="t-overline pb-2">{t("prof.myChannels")}</h3>
-                  <div className="flex flex-wrap gap-2">{owned.map((c) => <Link key={c.id} href={`/channels/${c.id}`} className="rounded-sm border border-border px-2 py-1 text-[length:calc(0.8125rem*var(--fs-scale))] hover:bg-secondary">{c.name}</Link>)}</div>
+                  <div className="flex flex-wrap gap-2">{owned.map((c) => <Link key={c.id} href={`/channels/${c.id}`} className="rounded-full border border-border bg-card px-3 py-1.5 text-[length:calc(0.8125rem*var(--fs-scale))] hover:bg-secondary">{c.name}</Link>)}</div>
                 </div>
               )}
             </div>
@@ -177,7 +180,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
           {tab === "discussions" && targetId && <div className="flex min-h-[60vh] flex-col"><PostList feed={`author:${targetId}`} filter={(p) => p.kind !== "article"} empty={t("dev.noActivity")} className="flex-1" /></div>}
           {tab === "activity" && targetId && <Activity id={targetId} />}
           {tab === "about" && (
-            <dl className="divide-y divide-border px-4">
+            <dl className="mx-3 mb-4 divide-y divide-border rounded-2xl border border-border bg-card px-4">
               {[
                 [t("dev.location"), view.city || t("prof.notSet")], [t("ob.role"), role || t("prof.notSet")], [t("dev.level"), LEVEL_KEY[view.level] ? t(LEVEL_KEY[view.level]) : view.level],
                 [t("dev.stack"), view.stack.join(", ") || t("prof.notSet")], [t("dev.interests"), view.goals.map((g) => t(`goal.${g}.l` as Key)).join(", ") || t("prof.notSet")], [t("dev.joined", { date }), ""],
