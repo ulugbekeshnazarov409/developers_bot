@@ -224,7 +224,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
 
         {/* Formatting toolbar mounts here (portal from the editor); hidden in preview mode. */}
         <div ref={setDock} className="shrink-0 border-t border-border bg-background empty:hidden" />
-        <footer className={cn("flex shrink-0 items-center gap-2 bg-background px-4 pt-2", typing ? "pb-2" : "pb-[calc(0.625rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]", !dock?.childElementCount && "border-t border-border")}>
+        <footer className={cn("flex shrink-0 items-center gap-2 bg-background px-4 pt-2", typing ? "pb-2" : "pb-[calc(0.625rem+var(--sab))]", !dock?.childElementCount && "border-t border-border")}>
           {!editing && (
             <Button variant="secondary" className="h-11 shrink-0 px-4" onClick={() => void saveDraftNow()} disabled={busy || !hasContent}>{t("composer.draft")}</Button>
           )}

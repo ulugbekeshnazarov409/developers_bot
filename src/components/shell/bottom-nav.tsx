@@ -74,7 +74,7 @@ export function BottomNav() {
   usePendingReset();
   const fab = FAB_ROUTES.some((r) => path === r || path.startsWith(r + "/"));
   return (
-    <div className="relative z-30 shrink-0 px-3 pb-[calc(0.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] md:hidden">
+    <div className="relative z-30 shrink-0 px-3 pb-[calc(0.5rem+var(--sab))] md:hidden">
       {fab && (
         <button
           type="button" aria-label={t("nav.create")} data-beam-edge="fill" onClick={() => { haptic.impact("medium"); openComposer(); }}

@@ -42,7 +42,7 @@ export function HomeView() {
     <div className="flex min-h-0 flex-1">
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Phones: stories sit above the floating feed pill. Desktop keeps the classic header + tabs. */}
-        <StoriesRow className="shrink-0 pt-[calc(0.5rem+var(--tg-safe-top,0px))] md:hidden" />
+        <StoriesRow className="shrink-0 pt-2 md:hidden" />
         <div className="hidden md:block">
           <AppBar title={t("nav.home")} />
           <StoriesRow className="border-b border-border py-3" />

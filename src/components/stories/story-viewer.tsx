@@ -213,8 +213,8 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
   };
 
   const chrome = cn("transition-opacity duration-200", held && "pointer-events-none opacity-0");
-  const safeTop = "pt-[calc(0.5rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]";
-  const safeBottom = "pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]";
+  const safeTop = "pt-[calc(0.5rem+var(--sat))]";
+  const safeBottom = "pb-[calc(0.75rem+var(--sab))]";
 
   return (
     <div className="flex h-full flex-col bg-black">
@@ -245,7 +245,7 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
         {!loaded && <div className="absolute inset-0 grid place-items-center"><Spinner className="size-7 text-white/80" /></div>}
         {isVideo && soundBlocked && (
           <button type="button" onClick={toggleSound} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
-            className={cn("absolute left-1/2 top-[calc(5.5rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))] z-10 flex -translate-x-1/2 items-center gap-2 rounded-pill bg-black/55 px-4 py-2 text-[0.875rem] font-semibold backdrop-blur-md", chrome)}>
+            className={cn("absolute left-1/2 top-[calc(5.5rem+var(--sat))] z-10 flex -translate-x-1/2 items-center gap-2 rounded-pill bg-black/55 px-4 py-2 text-[0.875rem] font-semibold backdrop-blur-md", chrome)}>
             <VolumeX className="size-4" />{t("storyv.tapSound")}
           </button>
         )}
@@ -370,7 +370,7 @@ function Sheet({ onClose, children, className }: { onClose: () => void; children
       <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 32, stiffness: 330 }}
         drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.8 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}
         onClick={(e) => e.stopPropagation()}
-        className={cn("rounded-t-3xl bg-neutral-900 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-2.5", className)}>
+        className={cn("rounded-t-3xl bg-neutral-900 px-3 pb-[calc(0.75rem+var(--sab))] pt-2.5", className)}>
         <div className="mx-auto mb-3 h-1 w-10 rounded-pill bg-white/25" />
         {children}
       </motion.div>

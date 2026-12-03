@@ -103,7 +103,7 @@ function QrScreen({ onClose, person }: { onClose: () => void; person: QrPerson }
     <motion.div
       role="dialog" aria-modal="true" aria-label={t("qr.title")}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25, ease: EASE }}
-      className="fixed inset-0 z-[75] flex flex-col overflow-hidden pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-[calc(var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))] text-white"
+      className="fixed inset-0 z-[75] flex flex-col overflow-hidden pb-[calc(var(--sab))] pt-[calc(var(--sat))] text-white"
     >
       {/* backdrop: two-stop gradient + a soft radial glow; cross-fades between themes */}
       <AnimatePresence initial={false}>

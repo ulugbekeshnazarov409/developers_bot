@@ -70,6 +70,10 @@
   --tok-title: #1d4ed8; --tok-type: #a16207; --tok-attr: #0e7490; --tok-del: #dc2626;
 
   --tg-vh: 100dvh;
+  /* Safe insets. Telegram reports device + its own header/controls (full-screen mode) in --tg-safe-*, and the
+     WebView may report the device part again through env(): take the larger, never the sum. */
+  --sat: max(var(--tg-safe-top, 0px), env(safe-area-inset-top, 0px));
+  --sab: max(var(--tg-safe-bottom, 0px), env(safe-area-inset-bottom, 0px));
 }
 
 .dark {
@@ -275,7 +279,7 @@
   display: flex; flex-direction: row;
   width: 100%; height: var(--tg-vh); overflow: hidden;
   background: var(--background);
-  padding-top: calc(var(--tg-safe-top, 0px) + env(safe-area-inset-top, 0px));
+  padding-top: var(--sat);
 }
 
 /* ── surfaces: hierarchy via border + tone, not shadows ── */

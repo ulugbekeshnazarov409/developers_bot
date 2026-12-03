@@ -84,7 +84,10 @@ export const isInTelegram = () => !!getTg()?.initData;
 
 export function applyTelegramViewport(tg: TgWebApp) {
   const root = document.documentElement;
-  root.style.setProperty("--tg-vh", `${tg.viewportHeight}px`);
+  // never taller than the WebView itself: in full-screen mode some clients report a height that ignores the
+  // system bars, which pushed the tab bar off-screen
+  const h = Math.min(tg.viewportHeight || window.innerHeight, window.innerHeight || tg.viewportHeight);
+  root.style.setProperty("--tg-vh", `${h}px`);
   const s = tg.safeAreaInset, c = tg.contentSafeAreaInset;
   root.style.setProperty("--tg-safe-top", `${(s?.top ?? 0) + (c?.top ?? 0)}px`);
   root.style.setProperty("--tg-safe-bottom", `${(s?.bottom ?? 0) + (c?.bottom ?? 0)}px`);

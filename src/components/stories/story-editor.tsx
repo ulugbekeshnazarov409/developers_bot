@@ -270,7 +270,7 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
           </div>
         )}
         <AnimatePresence>{flash && <motion.div initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(0.75rem+var(--sat))]">
           <RoundBtn label={t("common.close")} onClick={onClose}><X className="size-6" /></RoundBtn>
           {rec
             ? <span className="flex items-center gap-1.5 rounded-pill bg-red-500 px-3 py-1.5 text-sm font-semibold tabular-nums text-white"><span className="size-2 animate-pulse rounded-full bg-white" />{clock(rec.elapsed)} / {clock(STORY_VIDEO_SEC)}</span>
@@ -278,7 +278,7 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
           <RoundBtn label={t("storyx.textStory")} onClick={onText}><span className="text-base font-bold">Aa</span></RoundBtn>
         </div>
       </div>
-      <div className="flex shrink-0 items-center justify-around px-6 pb-[calc(1.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-5">
+      <div className="flex shrink-0 items-center justify-around px-6 pb-[calc(1.5rem+var(--sab))] pt-5">
         <button type="button" aria-label={t("media.gallery")} onClick={onPick} className="grid size-12 place-items-center rounded-xl border-2 border-white/80 bg-white/10 text-white active:scale-90"><ImageIcon className="size-5" /></button>
         <div className="relative flex flex-col items-center">
           <button type="button" aria-label={t("storyx.shoot")} disabled={state !== "live"}
@@ -444,7 +444,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
   return (
     <div className="relative flex h-full flex-col">
       {/* 9:16 canvas */}
-      <div className="relative min-h-0 flex-1 px-0 pt-[calc(var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
+      <div className="relative min-h-0 flex-1 px-0 pt-[calc(var(--sat))]">
         <div ref={frame} className="relative mx-auto aspect-[9/16] h-full max-w-full overflow-hidden rounded-3xl bg-neutral-900 [container-type:inline-size]" {...drawHandlers}
           style={{ touchAction: "none", background: bg >= 0 ? gradientCss(bg) : undefined }}
           onClick={source.kind === "canvas" && mode === "idle" && !layers.length && !strokes.length ? () => { setDraft({ text: "", color: "#ffffff", style: "plain", font: 0 }); setMode("text"); } : undefined}>
@@ -531,7 +531,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
       </div>
 
       {/* caption + share */}
-      <div className="flex shrink-0 items-center gap-2 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
+      <div className="flex shrink-0 items-center gap-2 px-3 pb-[calc(0.75rem+var(--sab))] pt-3">
         <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} placeholder={t("story.captionPh")} aria-label={t("story.caption")}
           className="h-12 min-w-0 flex-1 rounded-pill bg-white/12 px-5 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white/60" />
         <button type="button" onClick={share} disabled={busy || mode !== "idle" || (source.kind === "canvas" && !layers.length && !strokes.length)}
@@ -546,7 +546,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
       <AnimatePresence>
         {mode === "text" && draft && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 flex flex-col bg-black/70 backdrop-blur-[2px]">
-            <div className="flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
+            <div className="flex items-center justify-between p-3 pt-[calc(0.75rem+var(--sat))]">
               <div className="flex gap-2">
                 <RoundBtn label={t("storyx.style")} onClick={() => setDraft((d) => d && { ...d, style: d.style === "plain" ? "pill" : d.style === "pill" ? "outline" : "plain" })}>
                   <span className={cn("grid size-6 place-items-center rounded-md text-sm font-bold", draft.style === "pill" ? "bg-white text-black" : draft.style === "outline" ? "border border-white" : "")}>A</span>
@@ -561,7 +561,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
                 className="w-full resize-none bg-transparent text-center outline-none placeholder:text-white/40"
                 style={{ ...textCss(draft), whiteSpace: "pre-wrap", fontSize: "9cqw", background: "transparent", padding: 0, color: draft.style === "pill" ? draft.color : draft.color }} />
             </div>
-            <div className="pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]"><Palette value={draft.color} onChange={(color) => setDraft((d) => d && { ...d, color })} /></div>
+            <div className="pb-[calc(0.75rem+var(--sab))]"><Palette value={draft.color} onChange={(color) => setDraft((d) => d && { ...d, color })} /></div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -571,7 +571,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
         {mode === "sticker" && (
           <motion.div className="absolute inset-0 z-10 flex flex-col justify-end bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMode("idle")}>
             <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 320 }}
-              onClick={(e) => e.stopPropagation()} className="max-h-[60%] overflow-y-auto rounded-t-3xl bg-neutral-900 px-3 pb-[calc(1rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
+              onClick={(e) => e.stopPropagation()} className="max-h-[60%] overflow-y-auto rounded-t-3xl bg-neutral-900 px-3 pb-[calc(1rem+var(--sab))] pt-3">
               <div className="mx-auto mb-3 h-1 w-10 rounded-pill bg-white/25" />
               <div className="grid grid-cols-6 gap-1">
                 {STICKERS.map((s) => (

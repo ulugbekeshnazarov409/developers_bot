@@ -21,7 +21,7 @@ function DrawerContent({ className, children, readProgress, footer, ...props }: 
   return (
     <UiDrawerContent
       className={cn(
-        "mx-auto w-full max-w-[480px] [--drawer-content-max-height:calc(var(--tg-vh,100dvh)*0.9)] pb-[calc(var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]",
+        "mx-auto w-full max-w-[480px] [--drawer-content-max-height:calc(var(--tg-vh,100dvh)*0.9)] pb-[calc(var(--sab))]",
         className as string,
       )}
       {...props}

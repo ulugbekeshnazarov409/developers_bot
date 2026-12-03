@@ -37,6 +37,7 @@ export function TelegramProvider({ children }: { children: React.ReactNode }) {
     const events: [string, () => void][] = [["viewportChanged", viewport], ["safeAreaChanged", viewport], ["contentSafeAreaChanged", viewport], ["fullscreenChanged", viewport]];
     if (fullscreenPref() && canFullscreen(tg) && !tg.isFullscreen) tg.requestFullscreen?.();
     events.forEach(([e, cb]) => tg.onEvent(e, cb));
+    window.addEventListener("resize", viewport);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with an external system (Telegram SDK)
     setCtx({ tg, inTelegram, user: tg.initDataUnsafe.user, verified: null });
 
@@ -45,7 +46,7 @@ export function TelegramProvider({ children }: { children: React.ReactNode }) {
         .then((r) => setCtx((c) => ({ ...c, verified: r.ok })))
         .catch(() => setCtx((c) => ({ ...c, verified: false })));
     }
-    return () => events.forEach(([e, cb]) => tg.offEvent(e, cb));
+    return () => { events.forEach(([e, cb]) => tg.offEvent(e, cb)); window.removeEventListener("resize", viewport); };
   }, []);
 
   const value = useMemo(() => ctx, [ctx]);
