@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type Item = { id: string; label: string };
 
 /**
- * Telegram-style floating switch: a rounded pill that hovers over the feed (For you / Following).
+ * Telegram-style floating switch: a rounded-xs pill that hovers over the feed (For you / Following).
  * Opaque surface (no backdrop blur — costly in Android WebView), so posts scrolling beneath never hurt legibility.
  * `value` may be outside `items` (e.g. a filter chip is active): then no segment is highlighted.
  */

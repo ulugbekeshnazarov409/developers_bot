@@ -59,7 +59,7 @@ export function SettingsHome() {
                 <p className="truncate font-semibold leading-tight">{me.name}</p>
                 <p className="t-meta truncate">{me.username ? `@${me.username}` : t("menu.account")}</p>
               </div>
-              <Button size="sm" variant="outline" className="shrink-0 rounded-full" onClick={() => setEditing(true)} aria-label={t("dev.edit")}><UserPen /><span className="hidden min-[400px]:inline">{t("dev.edit")}</span></Button>
+              <Button size="sm" variant="outline" className="shrink-0 rounded-pill" onClick={() => setEditing(true)} aria-label={t("dev.edit")}><UserPen /><span className="hidden min-[400px]:inline">{t("dev.edit")}</span></Button>
             </section>
           )}
 

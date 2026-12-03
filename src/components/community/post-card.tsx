@@ -24,7 +24,7 @@ function Action({ label, active, onClick, children, count, tone }: { label: stri
     <Button
       type="button" variant="ghost" size="sm" aria-label={label} aria-pressed={onClick ? active : undefined}
       onClick={onClick ? (e) => { e.stopPropagation(); onClick(); } : undefined}
-      className={cn("h-9 gap-1.5 rounded-full px-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium tabular-nums text-muted-foreground active:scale-95", !onClick && "pointer-events-none",
+      className={cn("h-9 gap-1.5 rounded-pill px-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium tabular-nums text-muted-foreground active:scale-95", !onClick && "pointer-events-none",
         active && tone === "like" && "text-destructive", active && tone === "accent" && "text-primary")}
     >
       {children}
@@ -76,7 +76,7 @@ function ClippedBody({ body, onOpen }: { body: string; onOpen: () => void }) {
         <Markdown content={body} className="leading-[1.5] [&>*+*]:mt-2" />
       </div>
       {overflow && (
-        <button type="button" onClick={(e) => { e.stopPropagation(); haptic.impact("light"); onOpen(); }} className="mx-auto mt-1 block rounded-full px-4 py-1.5 text-center text-[length:calc(0.9375rem*var(--fs-scale))] font-medium text-primary outline-none active:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" onClick={(e) => { e.stopPropagation(); haptic.impact("light"); onOpen(); }} className="mx-auto mt-1 block rounded-pill px-4 py-1.5 text-center text-[length:calc(0.9375rem*var(--fs-scale))] font-medium text-primary outline-none active:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
           {t("post.showMore")}
         </button>
       )}

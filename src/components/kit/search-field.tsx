@@ -3,7 +3,7 @@ import { Search, X } from "@/components/icons";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-/** Filled, fully rounded search input (Telegram style) with a built-in clear button. */
+/** Filled, fully rounded-xs search input (Telegram style) with a built-in clear button. */
 export function SearchField({ value, onChange, placeholder, className, autoFocus }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string; autoFocus?: boolean }) {
   const { t } = useT();
   return (

@@ -6,7 +6,7 @@ export function StepProgress({ step, total, label }: { step: number; total: numb
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-valuetext={label} className="flex min-w-0 flex-1 items-center gap-1.5 px-1">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cn("h-1 flex-1 rounded-full transition-colors duration-300", i + 1 < step ? "bg-foreground" : i + 1 === step ? "bg-primary" : "bg-foreground/20")} />
+        <span key={i} className={cn("h-1 flex-1 rounded-pill transition-colors duration-300", i + 1 < step ? "bg-foreground" : i + 1 === step ? "bg-primary" : "bg-foreground/20")} />
       ))}
     </div>
   );

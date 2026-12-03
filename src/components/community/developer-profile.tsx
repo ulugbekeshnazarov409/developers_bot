@@ -125,8 +125,8 @@ export function DeveloperProfile({ id }: { id?: string }) {
               <div className="relative -mt-10 flex items-end justify-between gap-3">
                 <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-20 text-2xl ring-4 ring-card" />
                 {isMe
-                  ? <Button size="sm" variant="secondary" className="rounded-full px-4" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
-                  : <Button size="sm" variant={view.following ? "secondary" : "default"} className="rounded-full px-4" onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
+                  ? <Button size="sm" variant="secondary" className="rounded-pill px-4" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
+                  : <Button size="sm" variant={view.following ? "secondary" : "default"} className="rounded-pill px-4" onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
               </div>
               <h2 className="t-display mt-3 break-words">{view.name}</h2>
               <p className="t-meta mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -135,7 +135,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               </p>
               {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
             {view.bio ? <p className="prose-body mt-4 text-[length:calc(0.9375rem*var(--fs-scale))]">{view.bio}</p> : isMe ? <p className="t-meta mt-4">{t("dev.noBio")}</p> : null}
-            {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <Badge key={s} variant="secondary" className="rounded-full">{s}</Badge>)}</div>}
+            {view.stack.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{view.stack.map((s) => <Badge key={s} variant="secondary" className="rounded-pill">{s}</Badge>)}</div>}
             {(() => {
               // Rows of up to three: 3+2 for the full set, so long labels ("Kuzatuvchilar") never collide.
               const stats = [
@@ -171,7 +171,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               {owned.length > 0 && (
                 <div className="px-4 py-4">
                   <h3 className="t-overline pb-2">{t("prof.myChannels")}</h3>
-                  <div className="flex flex-wrap gap-2">{owned.map((c) => <Link key={c.id} href={`/channels/${c.id}`} className="rounded-full border border-border bg-card px-3 py-1.5 text-[length:calc(0.8125rem*var(--fs-scale))] hover:bg-secondary">{c.name}</Link>)}</div>
+                  <div className="flex flex-wrap gap-2">{owned.map((c) => <Link key={c.id} href={`/channels/${c.id}`} className="rounded-pill border border-border bg-card px-3 py-1.5 text-[length:calc(0.8125rem*var(--fs-scale))] hover:bg-secondary">{c.name}</Link>)}</div>
                 </div>
               )}
             </div>

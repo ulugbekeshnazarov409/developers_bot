@@ -41,7 +41,7 @@ export function RadiusControl() {
   return (
     <div className="space-y-4">
       <TabsBar value={preset} onChange={(v) => set({ radius: v as Prefs["radius"], radiusPx: undefined })}
-        items={[{ id: "sharp", label: t("ap.radius.sharp") }, { id: "subtle", label: t("ap.radius.subtle") }, { id: "rounded", label: t("ap.radius.rounded") }]} />
+        items={[{ id: "sharp", label: t("ap.radius.sharp") }, { id: "subtle", label: t("ap.radius.subtle") }, { id: "rounded-xs", label: t("ap.radius.rounded") }]} />
       <Slider label={t("ap.radius.fine")} value={px} min={0} max={28} step={1} onValueChange={(v) => set({ radiusPx: v })} format={(v) => `${v}px`} />
       <div aria-hidden className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 transition-[border-radius]">
         <div className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/12 text-lg transition-[border-radius]">🚀</div>

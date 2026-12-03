@@ -81,7 +81,7 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
           <span key={m.id} className="group relative size-12 overflow-hidden rounded-lg border border-border">
             <Thumb m={m} />
             <button type="button" aria-label={t("media.remove")} onClick={() => onChange(value.filter((x) => x.id !== m.id))}
-              className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-background/90 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="size-3" /></button>
+              className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-pill bg-background/90 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="size-3" /></button>
           </span>
         ))}
         {value.length < MAX_ATTACH && (
@@ -96,7 +96,7 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
           <div className="space-y-3 px-4 pb-4 pt-1">
             <DrawerTitle className="t-display">{t("media.title")}</DrawerTitle>
             <input ref={input} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => upload(e.target.files)} />
-            <Button type="button" variant="secondary" className="h-11 w-full gap-2 rounded-full" disabled={busy || value.length >= MAX_ATTACH} onClick={() => { haptic.selection(); input.current?.click(); }}>
+            <Button type="button" variant="secondary" className="h-11 w-full gap-2 rounded-pill" disabled={busy || value.length >= MAX_ATTACH} onClick={() => { haptic.selection(); input.current?.click(); }}>
               <ImageIcon className="size-4" />{busy ? t("media.uploading") : t("media.gallery")}
             </Button>
             <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{t("media.hint")}</p>
@@ -110,10 +110,10 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
                       <button type="button" onClick={() => toggle(m)} aria-pressed={selected.has(m.id)}
                         className={cn("relative aspect-square w-full overflow-hidden rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring", selected.has(m.id) ? "border-primary ring-2 ring-primary" : "border-border")}>
                         <Thumb m={m} />
-                        {selected.has(m.id) && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
+                        {selected.has(m.id) && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-pill bg-primary text-primary-foreground"><Check className="size-3" /></span>}
                       </button>
                       <button type="button" aria-label={t("media.delete")} onClick={() => discard(m)}
-                        className="absolute bottom-1 right-1 grid size-7 place-items-center rounded-full bg-background/90 text-destructive shadow outline-none focus-visible:ring-2 focus-visible:ring-ring"><Trash2 className="size-3.5" /></button>
+                        className="absolute bottom-1 right-1 grid size-7 place-items-center rounded-pill bg-background/90 text-destructive shadow outline-none focus-visible:ring-2 focus-visible:ring-ring"><Trash2 className="size-3.5" /></button>
                     </li>
                   ))}
                 </ul>

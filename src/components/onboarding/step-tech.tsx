@@ -10,7 +10,7 @@ import { useT, type Key } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { StepHeading } from "./shared";
 
-const chipCls = "h-9 rounded-full border border-border-strong bg-transparent px-3.5 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-foreground transition-colors hover:bg-fill-hover data-[pressed]:border-white! data-[pressed]:bg-white! data-[pressed]:text-black! data-[pressed]:hover:bg-white/90!";
+const chipCls = "h-9 rounded-pill border border-border-strong bg-transparent px-3.5 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-foreground transition-colors hover:bg-fill-hover data-[pressed]:border-white! data-[pressed]:bg-white! data-[pressed]:text-black! data-[pressed]:hover:bg-white/90!";
 
 function Chip({ label, on, onToggle }: { label: string; on: boolean; onToggle: () => void }) {
   return <Toggle pressed={on} onPressedChange={() => { haptic.selection(); onToggle(); }} className={chipCls}>{label}</Toggle>;
@@ -45,7 +45,7 @@ export function StepTech({ stack, onChange }: { stack: string[]; onChange: (next
           <Input type="search" enterKeyHint="search" aria-label={t("ob.tech.search")} placeholder={t("ob.tech.search")} value={q} onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && canAdd) { e.preventDefault(); add(); } }}
             className="h-11 bg-surface pl-10! pr-10! text-base" />
-          {q && <button type="button" aria-label={t("ob.tech.clear")} onClick={() => setQ("")} className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-text-2 hover:text-foreground"><X className="size-4" /></button>}
+          {q && <button type="button" aria-label={t("ob.tech.clear")} onClick={() => setQ("")} className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-pill text-text-2 hover:text-foreground"><X className="size-4" /></button>}
         </div>
         <div className="mt-2.5 flex h-6 items-center justify-between px-0.5">
           <p aria-live="polite" className="t-meta">{t("ob.tech.count", { n: stack.length })}</p>
@@ -55,7 +55,7 @@ export function StepTech({ stack, onChange }: { stack: string[]; onChange: (next
 
       <div className="space-y-6 pb-4 pt-2">
         {canAdd && (
-          <Button variant="outline" onClick={add} className="h-9 rounded-full border-dashed px-3.5"><Plus className="size-4" />{query}</Button>
+          <Button variant="outline" onClick={add} className="h-9 rounded-pill border-dashed px-3.5"><Plus className="size-4" />{query}</Button>
         )}
         {groups.map((g) => (
           <section key={g.id} aria-label={g.label}>

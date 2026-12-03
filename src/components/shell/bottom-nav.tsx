@@ -30,7 +30,7 @@ function Tab({ item }: { item: NavItem }) {
       onClick={() => { if (!active) { markPending(item.href); haptic.selection(); } }}
       className="group relative flex h-14 min-w-0 flex-1 items-center justify-center px-0.5 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
     >
-      {/* Telegram-style: icons only; the active tab gets a soft rounded highlight. */}
+      {/* Telegram-style: icons only; the active tab gets a soft rounded-xs highlight. */}
       <span className={cn("relative flex h-12 w-full max-w-[4.5rem] items-center justify-center rounded-pill transition-colors duration-150", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground group-active:bg-muted")}>
         {active && <motion.span layoutId="bottom-nav-active" transition={{ type: "spring", stiffness: 420, damping: 36, mass: 0.9 }} className="absolute inset-0 rounded-pill bg-primary/12" />}
         {item.id === "profile" && !me ? <Skeleton className="relative size-6 rounded-full" /> : avatar

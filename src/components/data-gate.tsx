@@ -42,7 +42,7 @@ export function DataGate({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden" role="status" aria-busy="true" aria-label={t("common.loading")}>
       <div className="flex h-11 items-center gap-3 border-b border-border px-4 md:h-[52px]"><Skeleton className="h-4 w-24" /><Skeleton className="ml-auto size-8 rounded-md" /></div>
-      <div className="flex gap-4 border-b border-border px-4 py-3">{[56, 72, 48, 64].map((w) => <Skeleton key={w} className="h-6 rounded-full" style={{ width: w }} />)}</div>
+      <div className="flex gap-4 border-b border-border px-4 py-3">{[56, 72, 48, 64].map((w) => <Skeleton key={w} className="h-6 rounded-pill" style={{ width: w }} />)}</div>
       <div className="mx-auto w-full max-w-[var(--feed-w)]"><PostSkeleton rows={4} /></div>
     </div>
   );

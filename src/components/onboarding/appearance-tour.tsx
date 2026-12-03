@@ -24,11 +24,11 @@ const FONT_LABEL: Record<string, string> = { geist: "Geist", "google-sans": "Goo
 function ThemeMock({ dark, split }: { dark?: boolean; split?: boolean }) {
   const pane = (d: boolean) => (
     <div className={cn("flex h-full flex-1 flex-col gap-1.5 p-2", d ? "bg-[#0b0b0f]" : "bg-[#f4f4f6]")}>
-      <div className={cn("h-2 w-1/2 rounded-full", d ? "bg-white/25" : "bg-black/15")} />
+      <div className={cn("h-2 w-1/2 rounded-pill", d ? "bg-white/25" : "bg-black/15")} />
       <div className={cn("flex-1 rounded-md p-1.5", d ? "bg-[#1a1a22]" : "bg-white shadow-sm")}>
         <div className="mb-1 flex items-center gap-1"><span className="size-2.5 rounded-full bg-primary/70" /><span className={cn("h-1.5 w-8 rounded-full", d ? "bg-white/30" : "bg-black/20")} /></div>
-        <div className={cn("mb-1 h-1.5 w-full rounded-full", d ? "bg-white/15" : "bg-black/10")} />
-        <div className={cn("h-1.5 w-2/3 rounded-full", d ? "bg-white/15" : "bg-black/10")} />
+        <div className={cn("mb-1 h-1.5 w-full rounded-pill", d ? "bg-white/15" : "bg-black/10")} />
+        <div className={cn("h-1.5 w-2/3 rounded-pill", d ? "bg-white/15" : "bg-black/10")} />
       </div>
       <div className="h-2.5 w-2/3 self-center rounded-full bg-primary/70" />
     </div>
@@ -54,7 +54,7 @@ function ThemeStep() {
             className={cn("relative flex flex-col gap-2 rounded-2xl border-2 p-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", on ? "border-primary bg-primary/5" : "border-transparent bg-secondary/60")}>
             {o.mock}
             <span className="flex items-center gap-1.5 px-0.5 text-[length:calc(0.8125rem*var(--fs-scale))] font-semibold">{o.icon}{t(o.key)}</span>
-            {on && <motion.span layoutId="tour-theme-check" className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></motion.span>}
+            {on && <motion.span layoutId="tour-theme-check" className="absolute right-3 top-3 grid size-5 place-items-center rounded-pill bg-primary text-primary-foreground"><Check className="size-3" /></motion.span>}
           </button>
         );
       })}
@@ -123,9 +123,9 @@ export function AppearanceTour() {
         <div className="px-4 pb-4 pt-1">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex gap-1.5" aria-hidden>
-              {STEPS.map((s, i) => <span key={s} className={cn("h-1.5 rounded-full transition-all duration-300", i === step ? "w-6 bg-primary" : i < step ? "w-1.5 bg-primary/50" : "w-1.5 bg-border")} />)}
+              {STEPS.map((s, i) => <span key={s} className={cn("h-1.5 rounded-pill transition-all duration-300", i === step ? "w-6 bg-primary" : i < step ? "w-1.5 bg-primary/50" : "w-1.5 bg-border")} />)}
             </div>
-            <button type="button" onClick={() => finish(true)} className="rounded-full px-2 py-1 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{t("ob.skip")}</button>
+            <button type="button" onClick={() => finish(true)} className="rounded-pill px-2 py-1 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{t("ob.skip")}</button>
           </div>
 
           <AnimatePresence mode="wait" initial={false} custom={dir}>

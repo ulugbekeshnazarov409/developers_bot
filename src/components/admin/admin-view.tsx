@@ -109,7 +109,7 @@ export function AdminView() {
                       <TrendBadge value={k.trend ?? null} />
                     </div>
                   </div>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground [&_svg]:size-4">{k.icon}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-pill border border-border text-muted-foreground [&_svg]:size-4">{k.icon}</span>
                 </div>
               ))}
             </CardContent>
@@ -120,7 +120,7 @@ export function AdminView() {
               <CardTitle>{t("admin.activity")}</CardTitle>
               <CardDescription>{t("admin.activityHint")}</CardDescription>
               <ToggleGroup aria-label={t("admin.activity")} value={[metric]} onValueChange={(v) => { if (v[0]) { haptic.selection(); setMetric(v[0] as Metric); } }} variant="outline" size="sm" spacing={1} className="pt-1">
-                {(["posts", "comments", "users"] as const).map((m) => <ToggleGroupItem key={m} value={m} className="rounded-full px-3">{t(`admin.${m}` as Key)}</ToggleGroupItem>)}
+                {(["posts", "comments", "users"] as const).map((m) => <ToggleGroupItem key={m} value={m} className="rounded-pill px-3">{t(`admin.${m}` as Key)}</ToggleGroupItem>)}
               </ToggleGroup>
             </CardHeader>
             <CardContent>
@@ -155,7 +155,7 @@ export function AdminView() {
                         <li key={c.id}>
                           {i > 0 && <Separator className="my-3" />}
                           <div className="flex items-center gap-3">
-                            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/12 text-xs font-semibold text-primary">{i + 1}</span>
+                            <span className="grid size-8 shrink-0 place-items-center rounded-pill bg-primary/12 text-xs font-semibold text-primary">{i + 1}</span>
                             <div className="min-w-0 flex-1 space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="truncate text-sm font-medium">{c.name}</span>

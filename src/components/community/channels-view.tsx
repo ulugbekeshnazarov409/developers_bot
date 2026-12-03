@@ -30,7 +30,7 @@ export function ChannelRow({ c }: { c: Channel }) {
           <span className="t-meta mt-0.5 flex items-center gap-2"><span className="inline-flex items-center gap-1"><Users className="size-3" />{c.members}</span><span>{t("chx.posts", { n: c.posts })}</span></span>
         </span>
       </button>
-      <Button size="sm" className="h-8 rounded-full px-4" variant={c.joined ? "secondary" : "default"} onClick={() => { haptic.selection(); toggleJoin(c.id); }}>{c.joined ? t("ch.joined") : t("ch.join")}</Button>
+      <Button size="sm" className="h-8 rounded-pill px-4" variant={c.joined ? "secondary" : "default"} onClick={() => { haptic.selection(); toggleJoin(c.id); }}>{c.joined ? t("ch.joined") : t("ch.join")}</Button>
     </div>
   );
 }

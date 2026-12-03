@@ -12,13 +12,13 @@ export function MediaPreview({ media }: { media: PostMedia[] }) {
         <div className="relative overflow-hidden rounded-xl bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element -- signed same-origin stream */}
           <img src={cover.url} alt="" loading="lazy" decoding="async" className="max-h-72 w-full object-cover" />
-          {media.length > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-background/85 px-2 py-0.5 text-xs font-medium tabular-nums">+{media.length - 1}</span>}
+          {media.length > 1 && <span className="absolute bottom-2 right-2 rounded-pill bg-background/85 px-2 py-0.5 text-xs font-medium tabular-nums">+{media.length - 1}</span>}
         </div>
       )}
       {(videos > 0 || voices > 0 || (!cover && media.length === 0)) && (
         <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-          {videos > 0 && <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5"><Video className="size-3.5" />{videos}<Play className="size-3" /></span>}
-          {voices > 0 && <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5"><Mic className="size-3.5" />{voices}</span>}
+          {videos > 0 && <span className="inline-flex items-center gap-1 rounded-pill border border-border px-2 py-0.5"><Video className="size-3.5" />{videos}<Play className="size-3" /></span>}
+          {voices > 0 && <span className="inline-flex items-center gap-1 rounded-pill border border-border px-2 py-0.5"><Mic className="size-3.5" />{voices}</span>}
           {!cover && videos + voices === 0 && <ImageIcon className="size-3.5" />}
         </div>
       )}

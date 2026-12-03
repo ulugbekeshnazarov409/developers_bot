@@ -28,13 +28,13 @@ export function PostSkeleton({ rows = 4 }: { rows?: number }) {
             <div className="flex items-center gap-3 px-4">
               <Skeleton className="size-10 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-3.5 w-32" /><Skeleton className="h-2.5 w-20" /></div>
-              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-5 w-16 rounded-pill" />
             </div>
             <div className="space-y-2 px-4">
               <Skeleton className="h-4 w-11/12" />
               <Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" />
             </div>
-            <div className="mx-4 flex items-center justify-between border-t border-border pt-3"><Skeleton className="h-6 w-12 rounded-full" /><Skeleton className="h-6 w-12 rounded-full" /><Skeleton className="h-6 w-8 rounded-full" /><Skeleton className="h-6 w-8 rounded-full" /></div>
+            <div className="mx-4 flex items-center justify-between border-t border-border pt-3"><Skeleton className="h-6 w-12 rounded-pill" /><Skeleton className="h-6 w-12 rounded-pill" /><Skeleton className="h-6 w-8 rounded-pill" /><Skeleton className="h-6 w-8 rounded-pill" /></div>
           </Card>
         </div>
       ))}
@@ -97,7 +97,7 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
       <div ref={top} aria-hidden className="h-px" />
       {fresh > 0 && !atTop && (
         <div className="pointer-events-none sticky top-2 z-20 flex justify-center">
-          <Button size="sm" className="pointer-events-auto gap-1.5 rounded-full shadow-lg" onClick={() => { showFresh(feed); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+          <Button size="sm" className="pointer-events-auto gap-1.5 rounded-pill shadow-lg" onClick={() => { showFresh(feed); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
             <ArrowUp className="size-3.5" />{fresh === 1 ? t("feed.newPostsOne") : t("feed.newPosts", { n: fresh })}
           </Button>
         </div>
@@ -105,7 +105,7 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
       {header}
       {!atTop && fresh === 0 && (
         <div className="pointer-events-none sticky top-2 z-20 flex justify-center">
-          <Button size="icon" variant="secondary" aria-label={t("feed.top")} className="pointer-events-auto size-9 rounded-full shadow-lg" onClick={() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+          <Button size="icon" variant="secondary" aria-label={t("feed.top")} className="pointer-events-auto size-9 rounded-pill shadow-lg" onClick={() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             <ArrowUp className="size-4" />
           </Button>
         </div>

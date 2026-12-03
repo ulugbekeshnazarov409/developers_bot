@@ -61,7 +61,7 @@ export function DeveloperRow({ m }: { m: Member }) {
         <span className="t-meta mt-0.5 block truncate">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""}{m.distanceKm != null ? ` · ${t("dev.kmAway", { n: m.distanceKm })}` : ""} · {t("dev.reputation").toLowerCase()} {m.reputation}</span>
         {m.stack.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1">{m.stack.slice(0, 4).map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.6875rem*var(--fs-scale))] text-text-2">{s}</span>)}</span>}
       </Link>
-      <Button size="sm" className="h-8 rounded-full px-4" variant={m.following ? "secondary" : "default"} aria-pressed={m.following} onClick={() => { haptic.selection(); toggleFollow(m.id); }}>{m.following ? t("mem.following") : t("mem.follow")}</Button>
+      <Button size="sm" className="h-8 rounded-pill px-4" variant={m.following ? "secondary" : "default"} aria-pressed={m.following} onClick={() => { haptic.selection(); toggleFollow(m.id); }}>{m.following ? t("mem.following") : t("mem.follow")}</Button>
     </div>
   );
 }

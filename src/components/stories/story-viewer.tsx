@@ -224,16 +224,16 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
             <p className="shrink-0 text-[0.8125rem] text-white/70">{timeAgo(story.createdAt)}</p>
             <div className="ml-auto flex items-center">
               {isVideo && (
-                <button type="button" aria-label={muted ? t("storyv.unmute") : t("storyv.mute")} onClick={() => setMuted((m) => !m)} className="grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <button type="button" aria-label={muted ? t("storyv.unmute") : t("storyv.mute")} onClick={() => setMuted((m) => !m)} className="grid size-10 place-items-center rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
                 </button>
               )}
               {group.mine && (
-                <button type="button" aria-label={t("post.menu")} aria-expanded={busyUi === "menu"} onClick={() => setBusyUi(busyUi === "menu" ? null : "menu")} className="grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <button type="button" aria-label={t("post.menu")} aria-expanded={busyUi === "menu"} onClick={() => setBusyUi(busyUi === "menu" ? null : "menu")} className="grid size-10 place-items-center rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-white">
                   <MoreHorizontal className="size-6" />
                 </button>
               )}
-              <button type="button" aria-label={t("common.close")} onClick={onClose} className="grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white"><X className="size-7" /></button>
+              <button type="button" aria-label={t("common.close")} onClick={onClose} className="grid size-10 place-items-center rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-white"><X className="size-7" /></button>
             </div>
           </div>
         </div>
@@ -252,9 +252,9 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
           busyUi === "caption" ? (
             <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void saveCaption(); }}>
               <input autoFocus value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} aria-label={t("story.caption")} placeholder={t("story.captionPh")}
-                className="h-11 min-w-0 flex-1 rounded-full border border-white/40 bg-transparent px-4 text-[0.9375rem] outline-none placeholder:text-white/55 focus:border-white" />
-              <button type="button" aria-label={t("common.cancel")} onClick={() => setBusyUi(null)} className="grid size-11 place-items-center rounded-full"><X className="size-5" /></button>
-              <button type="submit" aria-label={t("post.save")} className="grid size-11 place-items-center rounded-full bg-white text-black"><Check className="size-5" /></button>
+                className="h-11 min-w-0 flex-1 rounded-pill border border-white/40 bg-transparent px-4 text-[0.9375rem] outline-none placeholder:text-white/55 focus:border-white" />
+              <button type="button" aria-label={t("common.cancel")} onClick={() => setBusyUi(null)} className="grid size-11 place-items-center rounded-pill"><X className="size-5" /></button>
+              <button type="submit" aria-label={t("post.save")} className="grid size-11 place-items-center rounded-pill bg-white text-black"><Check className="size-5" /></button>
             </form>
           ) : (
             <button type="button" onClick={() => setBusyUi("viewers")} className="flex w-full flex-col items-center gap-1 outline-none">
@@ -274,14 +274,14 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
             <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} enterKeyHint="send"
               onFocus={() => setBusyUi("reply")} onBlur={() => { if (!text.trim()) setBusyUi(null); }}
               placeholder={t("storyv.replyTo", { name: group.author.name.split(" ")[0] })} aria-label={t("storyv.reply")}
-              className="h-11 min-w-0 flex-1 rounded-full border border-white/45 bg-transparent px-4 text-[0.9375rem] outline-none placeholder:text-white/70 focus:border-white" />
+              className="h-11 min-w-0 flex-1 rounded-pill border border-white/45 bg-transparent px-4 text-[0.9375rem] outline-none placeholder:text-white/70 focus:border-white" />
             {text.trim() ? (
-              <button type="submit" disabled={sending} aria-label={t("comment.send")} className="grid size-11 shrink-0 place-items-center rounded-full text-white active:scale-90 disabled:opacity-60">
+              <button type="submit" disabled={sending} aria-label={t("comment.send")} className="grid size-11 shrink-0 place-items-center rounded-pill text-white active:scale-90 disabled:opacity-60">
                 {sending ? <Spinner className="size-5" /> : <Send className="size-6" />}
               </button>
             ) : (
               <motion.button type="button" whileTap={{ scale: 0.8 }} aria-label={story.liked ? t("post.unlike") : t("post.like")} aria-pressed={story.liked} onClick={like}
-                className="grid size-11 shrink-0 place-items-center rounded-full">
+                className="grid size-11 shrink-0 place-items-center rounded-pill">
                 {story.liked ? <HeartFill className="size-7 text-[#ff3040]" /> : <Heart className="size-7" />}
               </motion.button>
             )}
@@ -314,7 +314,7 @@ function Sheet({ onClose, children, className }: { onClose: () => void; children
         drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.8 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}
         onClick={(e) => e.stopPropagation()}
         className={cn("rounded-t-3xl bg-neutral-900 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-2.5", className)}>
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-pill bg-white/25" />
         {children}
       </motion.div>
     </motion.div>

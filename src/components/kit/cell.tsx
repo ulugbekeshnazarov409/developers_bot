@@ -52,7 +52,7 @@ export function Cell({ icon, title, subtitle, trailing, value, chevron, selected
           {trailing}
           {chevron && <ChevronRight className="-mr-1 size-4 shrink-0 text-muted-foreground" />}
           {selectable && (
-            <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border transition-colors", selected ? "border-primary bg-primary text-primary-foreground" : "border-input")}>
+            <span className={cn("grid size-5 shrink-0 place-items-center rounded-pill border transition-colors", selected ? "border-primary bg-primary text-primary-foreground" : "border-input")}>
               {selected && <Check className="size-3.5" />}
             </span>
           )}

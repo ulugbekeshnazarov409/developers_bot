@@ -44,7 +44,7 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
       <Avatar name={c.author.name} id={c.author.id} src={c.author.photoUrl ?? undefined} className="mt-0.5 size-8 text-[length:calc(0.8125rem*var(--fs-scale))]" />
       <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md px-3.5 py-2.5 ${solution ? "bg-emerald-500/10 ring-1 ring-emerald-500/50" : "bg-secondary"}`}>
         <p className="flex flex-wrap items-center gap-x-1.5 text-[length:calc(0.84375rem*var(--fs-scale))] font-semibold">{c.author.name} <span className="font-normal text-muted-foreground">· {timeAgo(c.createdAt)}</span>
-          {solution && <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[length:calc(0.71875rem*var(--fs-scale))] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("solution.badge")}</span>}
+          {solution && <span className="ml-auto flex items-center gap-1 rounded-pill bg-emerald-500/15 px-2 py-0.5 text-[length:calc(0.71875rem*var(--fs-scale))] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("solution.badge")}</span>}
         </p>
         {editing ? (
           <div className="mt-1.5 space-y-2">
@@ -110,9 +110,9 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
     <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex shrink-0 items-center gap-2 border-t border-border bg-background px-3 py-2.5">
       <Input
         value={text} onChange={(e) => setText(e.target.value)} placeholder={t("comment.ph")} aria-label={t("comment.ph")} enterKeyHint="send" maxLength={2000}
-        className="h-11 flex-1 rounded-full border-transparent bg-secondary px-4"
+        className="h-11 flex-1 rounded-pill border-transparent bg-secondary px-4"
       />
-      <Button type="submit" size="icon-lg" className="size-11 shrink-0 rounded-full" disabled={!text.trim() || sending} noHaptic aria-label={t("comment.send")}><ArrowUp className="size-5" /></Button>
+      <Button type="submit" size="icon-lg" className="size-11 shrink-0 rounded-pill" disabled={!text.trim() || sending} noHaptic aria-label={t("comment.send")}><ArrowUp className="size-5" /></Button>
     </form>
   );
 
@@ -129,7 +129,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
                 <p className="truncate text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">{[post.author.role, timeAgo(post.createdAt)].filter(Boolean).join(" · ")}</p>
               </div>
               <DropdownMenu
-                trigger={<Button variant="ghost" size="icon" className="rounded-full" aria-label={t("post.menu")}><MoreHorizontal className="size-5" /></Button>}
+                trigger={<Button variant="ghost" size="icon" className="rounded-pill" aria-label={t("post.menu")}><MoreHorizontal className="size-5" /></Button>}
                 items={[
                   { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
                   { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
@@ -143,8 +143,8 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
 
             {/* meta chips */}
             <div className="mt-4 flex flex-wrap items-center gap-1.5">
-              {channel && <Badge variant="secondary" className="rounded-full">#{chText.name(channel.id, channel.name)}</Badge>}
-              {post.kind !== "discussion" && <Badge data-kind={post.kind} className="rounded-full">{t(`kind.${post.kind}` as Key)}</Badge>}
+              {channel && <Badge variant="secondary" className="rounded-pill">#{chText.name(channel.id, channel.name)}</Badge>}
+              {post.kind !== "discussion" && <Badge data-kind={post.kind} className="rounded-pill">{t(`kind.${post.kind}` as Key)}</Badge>}
               <span className="inline-flex items-center gap-1 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground"><Clock className="size-3.5" />{t("post.readMin", { n: minutes })}</span>
             </div>
 
@@ -152,7 +152,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             <div className="mt-3 text-[length:calc(1rem*var(--fs-scale))] leading-[1.65]"><Markdown content={post.body} /></div>
             {post.media.length > 0 && <MediaGallery media={post.media} className="mt-4" />}
             {post.tags.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-1.5">{post.tags.map((tag) => <Badge key={tag} variant="outline" className="rounded-full font-mono text-[11px] text-muted-foreground">#{tag}</Badge>)}</div>
+              <div className="mt-4 flex flex-wrap gap-1.5">{post.tags.map((tag) => <Badge key={tag} variant="outline" className="rounded-pill font-mono text-[11px] text-muted-foreground">#{tag}</Badge>)}</div>
             )}
 
             <div className="mt-5 rounded-2xl border border-border bg-card px-1.5 py-1">
@@ -162,7 +162,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             {/* comments */}
             <h2 className="mt-6 flex items-center gap-2 text-[length:calc(1rem*var(--fs-scale))] font-semibold">
               <MessageSquare className="size-4 text-muted-foreground" />{t("comments")}
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{post.commentCount}</span>
+              <span className="rounded-pill bg-secondary px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{post.commentCount}</span>
             </h2>
             <div className="mt-3 space-y-3">
               {cStatus !== "ready" && <div className="space-y-2"><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-12 w-4/5 rounded-2xl" /></div>}

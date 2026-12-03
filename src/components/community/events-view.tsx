@@ -87,10 +87,10 @@ export function EventsView() {
               </span>
             </button>
             </div>
-            {tab !== "past" && <Button size="sm" className="mt-3 h-9 w-full rounded-full sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
+            {tab !== "past" && <Button size="sm" className="mt-3 h-9 w-full rounded-pill sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
           </Reveal>
         ))}
-        {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} action={tab !== "past" ? <Button size="sm" className="rounded-full" onClick={() => setEditor("new")}><Plus className="size-4" />{t("evx.new")}</Button> : undefined} />}
+        {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} action={tab !== "past" ? <Button size="sm" className="rounded-pill" onClick={() => setEditor("new")}><Plus className="size-4" />{t("evx.new")}</Button> : undefined} />}
       </div>
 
       <Drawer open={!!current} onOpenChange={(o) => !o && setSelected(null)}>
@@ -106,8 +106,8 @@ export function EventsView() {
               <p className="prose-body text-text-2">{current.description || t("ev.noDescription")}</p>
               {canManage && (
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="secondary" className="h-11 rounded-full" onClick={() => setEditor("edit")}><Pencil className="size-4" />{t("evx.edit")}</Button>
-                  <Button variant="destructive" className="h-11 rounded-full" onClick={askDelete}><Trash2 className="size-4" />{t("common.delete")}</Button>
+                  <Button variant="secondary" className="h-11 rounded-pill" onClick={() => setEditor("edit")}><Pencil className="size-4" />{t("evx.edit")}</Button>
+                  <Button variant="destructive" className="h-11 rounded-pill" onClick={askDelete}><Trash2 className="size-4" />{t("common.delete")}</Button>
                 </div>
               )}
               {!(past ?? []).some((e) => e.id === current.id) && <Button size="lg" className="w-full" variant={current.rsvp ? "secondary" : "default"} onClick={() => toggleRsvp(current.id)}>{current.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}

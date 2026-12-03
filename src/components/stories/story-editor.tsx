@@ -95,7 +95,7 @@ async function renderStory(img: HTMLImageElement | null, bg: number, strokes: St
       ctx.drawImage(img, (W - iw * cover) / 2 - 40, (H - ih * cover) / 2 - 40, iw * cover + 80, ih * cover + 80);
       ctx.filter = "none";
     }
-    // on a gradient the photo floats as a rounded card with a margin, like Instagram's "background" mode
+    // on a gradient the photo floats as a rounded-xs card with a margin, like Instagram's "background" mode
     const fit = Math.min(W / iw, H / ih) * (bg >= 0 ? 0.86 : 1);
     const dw = iw * fit, dh = ih * fit, dx = (W - dw) / 2, dy = (H - dh) / 2;
     if (bg >= 0) {
@@ -118,7 +118,7 @@ const loadImage = (url: string) => new Promise<HTMLImageElement>((res, rej) => {
 function RoundBtn({ label, onClick, children, active, className }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean; className?: string }) {
   return (
     <button type="button" aria-label={label} aria-pressed={active} onClick={(e) => { e.stopPropagation(); haptic.selection(); onClick(); }}
-      className={cn("grid size-11 place-items-center rounded-full outline-none transition active:scale-90 focus-visible:ring-2 focus-visible:ring-white", active ? "bg-white text-black" : "bg-black/35 text-white backdrop-blur-sm hover:bg-black/50", className)}>
+      className={cn("grid size-11 place-items-center rounded-pill outline-none transition active:scale-90 focus-visible:ring-2 focus-visible:ring-white", active ? "bg-white text-black" : "bg-black/35 text-white backdrop-blur-sm hover:bg-black/50", className)}>
       {children}
     </button>
   );
@@ -174,15 +174,15 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
             <ImageIcon className="size-10 text-white/60" />
             <p className="text-sm text-white/75">{t("storyx.noCamera")}</p>
             <div className="flex gap-2">
-              <button type="button" onClick={onPick} className="h-11 rounded-full bg-white px-6 text-sm font-semibold text-black active:scale-95">{t("media.gallery")}</button>
-              <button type="button" onClick={onText} className="h-11 rounded-full bg-white/15 px-6 text-sm font-semibold text-white active:scale-95">Aa {t("storyx.textStory")}</button>
+              <button type="button" onClick={onPick} className="h-11 rounded-pill bg-white px-6 text-sm font-semibold text-black active:scale-95">{t("media.gallery")}</button>
+              <button type="button" onClick={onText} className="h-11 rounded-pill bg-white/15 px-6 text-sm font-semibold text-white active:scale-95">Aa {t("storyx.textStory")}</button>
             </div>
           </div>
         )}
         <AnimatePresence>{flash && <motion.div initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
           <RoundBtn label={t("common.close")} onClick={onClose}><X className="size-6" /></RoundBtn>
-          <span className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">{t("storyx.new")}</span>
+          <span className="rounded-pill bg-black/35 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">{t("storyx.new")}</span>
           <RoundBtn label={t("storyx.textStory")} onClick={onText}><span className="text-base font-bold">Aa</span></RoundBtn>
         </div>
       </div>
@@ -193,7 +193,7 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
           <span className="size-[3.9rem] rounded-full bg-white" />
         </button>
         <button type="button" aria-label={t("storyx.flip")} disabled={state === "denied"} onClick={() => { haptic.selection(); setFacing((f) => (f === "user" ? "environment" : "user")); }}
-          className="grid size-12 place-items-center rounded-full bg-white/15 text-white active:scale-90 disabled:opacity-40"><RefreshCw className="size-5" /></button>
+          className="grid size-12 place-items-center rounded-pill bg-white/15 text-white active:scale-90 disabled:opacity-40"><RefreshCw className="size-5" /></button>
       </div>
     </div>
   );
@@ -385,7 +385,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
                     </RoundBtn>
                   ))}
                 </div>
-                <button type="button" onClick={() => setMode("idle")} className="pointer-events-auto h-10 rounded-full bg-white px-4 text-sm font-semibold text-black">{t("common.done")}</button>
+                <button type="button" onClick={() => setMode("idle")} className="pointer-events-auto h-10 rounded-pill bg-white px-4 text-sm font-semibold text-black">{t("common.done")}</button>
               </div>
               <div className="pointer-events-auto absolute inset-x-0 bottom-3"><Palette value={brush.color} onChange={(color) => setBrush((b) => ({ ...b, color }))} /></div>
             </>
@@ -395,7 +395,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
           <AnimatePresence>
             {dragging && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, scale: overTrash ? 1.2 : 1 }} exit={{ opacity: 0, y: 12 }}
-                className={cn("pointer-events-none absolute bottom-6 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full border-2 border-white/80", overTrash ? "bg-destructive" : "bg-black/40")}>
+                className={cn("pointer-events-none absolute bottom-6 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-pill border-2 border-white/80", overTrash ? "bg-destructive" : "bg-black/40")}>
                 <Trash2 className="size-6 text-white" />
               </motion.div>
             )}
@@ -406,9 +406,9 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
       {/* caption + share */}
       <div className="flex shrink-0 items-center gap-2 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
         <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} placeholder={t("story.captionPh")} aria-label={t("story.caption")}
-          className="h-12 min-w-0 flex-1 rounded-full bg-white/12 px-5 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white/60" />
+          className="h-12 min-w-0 flex-1 rounded-pill bg-white/12 px-5 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white/60" />
         <button type="button" onClick={share} disabled={busy || mode !== "idle" || (source.kind === "canvas" && !layers.length && !strokes.length)}
-          className="flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-5 pr-4 text-[0.9375rem] font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-60">
+          className="flex h-12 shrink-0 items-center gap-1.5 rounded-pill bg-primary pl-5 pr-4 text-[0.9375rem] font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-60">
           {busy ? <Spinner className="size-4" /> : null}{t("storyx.share")}{!busy && <ArrowRight className="size-4" />}
         </button>
       </div>
@@ -423,9 +423,9 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
                   <span className={cn("grid size-6 place-items-center rounded-md text-sm font-bold", draft.style === "pill" ? "bg-white text-black" : draft.style === "outline" ? "border border-white" : "")}>A</span>
                 </RoundBtn>
                 <button type="button" onClick={() => setDraft((d) => d && { ...d, font: (d.font + 1) % FONTS.length })}
-                  className="h-11 rounded-full bg-black/35 px-4 text-sm text-white" style={{ font: FONTS[draft.font].css.replace("1em", "15px") }}>{FONTS[draft.font].label}</button>
+                  className="h-11 rounded-pill bg-black/35 px-4 text-sm text-white" style={{ font: FONTS[draft.font].css.replace("1em", "15px") }}>{FONTS[draft.font].label}</button>
               </div>
-              <button type="button" onClick={commitText} className="flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-black"><Check className="size-4" />{t("common.done")}</button>
+              <button type="button" onClick={commitText} className="flex h-10 items-center gap-1.5 rounded-pill bg-white px-4 text-sm font-semibold text-black"><Check className="size-4" />{t("common.done")}</button>
             </div>
             <div className="grid min-h-0 flex-1 place-items-center px-6 [container-type:inline-size]">
               <textarea autoFocus value={draft.text} onChange={(e) => setDraft((d) => d && { ...d, text: e.target.value })} rows={3} maxLength={160} placeholder={t("storyx.textPh")}
@@ -443,7 +443,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
           <motion.div className="absolute inset-0 z-10 flex flex-col justify-end bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMode("idle")}>
             <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 320 }}
               onClick={(e) => e.stopPropagation()} className="max-h-[60%] overflow-y-auto rounded-t-3xl bg-neutral-900 px-3 pb-[calc(1rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
-              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
+              <div className="mx-auto mb-3 h-1 w-10 rounded-pill bg-white/25" />
               <div className="grid grid-cols-6 gap-1">
                 {STICKERS.map((s) => (
                   <button key={s} type="button" onClick={() => { haptic.selection(); addSticker(s); }} className="grid aspect-square place-items-center rounded-2xl text-[2rem] active:scale-90 active:bg-white/10">{s}</button>

@@ -82,7 +82,7 @@ export function SearchSheet({ open, onClose, onOpenPost, onPickChannel, onPickMe
                 <div className="mt-4">
                   <h3 className="px-1 pb-2 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("ex.trendingTags")}</h3>
                   <div className="flex flex-wrap gap-2">
-                    {trending.map((x) => <button key={x} onClick={() => pick(() => onPickTag(x))} className="rounded-full bg-primary/12 px-3 py-1.5 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-primary active:opacity-60">#{x}</button>)}
+                    {trending.map((x) => <button key={x} onClick={() => pick(() => onPickTag(x))} className="rounded-pill bg-primary/12 px-3 py-1.5 text-[length:calc(0.875rem*var(--fs-scale))] font-medium text-primary active:opacity-60">#{x}</button>)}
                   </div>
                 </div>
               )}

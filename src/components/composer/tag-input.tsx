@@ -35,7 +35,7 @@ export function TagInput({ value, onChange, suggestions = [], max = 4 }: { value
         {value.map((tag) => (
           <Badge key={tag} variant="secondary" className="h-7 gap-1 rounded-md bg-primary/12 pr-1 font-mono text-xs text-primary">
             #{tag}
-            <button type="button" onClick={(e) => { e.stopPropagation(); remove(tag); }} aria-label={t("composer.tagRemove", { tag })} className="grid size-5 place-items-center rounded-full outline-none hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-ring"><X className="size-3" /></button>
+            <button type="button" onClick={(e) => { e.stopPropagation(); remove(tag); }} aria-label={t("composer.tagRemove", { tag })} className="grid size-5 place-items-center rounded-pill outline-none hover:bg-primary/20 focus-visible:ring-2 focus-visible:ring-ring"><X className="size-3" /></button>
           </Badge>
         ))}
         <Input

@@ -69,7 +69,7 @@ export function NotificationsView() {
                   {n.post && <span className="t-meta mt-0.5 block truncate">{n.post.title}</span>}
                   <span className="t-meta mt-0.5 block">{timeAgo(n.createdAt)}</span>
                 </span>
-                {!n.read && <span aria-label="unread" className="mt-2 size-2.5 shrink-0 rounded-full bg-primary" />}
+                {!n.read && <span aria-label="unread" className="mt-2 size-2.5 shrink-0 rounded-pill bg-primary" />}
               </motion.button>
             ))}
           </section>
