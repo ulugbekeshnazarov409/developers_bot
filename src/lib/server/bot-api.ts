@@ -42,14 +42,14 @@ export const appUrl = () => process.env.APP_URL || process.env.NEXT_PUBLIC_APP_U
 export const COMMANDS = ["menu", "feed", "app", "channels", "events", "nearby", "profile", "notifications", "settings", "phone", "location", "help"] as const;
 
 /** Multipart upload (photo/video) used to park a web-picked file in Telegram and get its file_id back. */
-export async function tgUpload<T = unknown>(method: string, fields: Record<string, string>, file: { field: string; blob: Blob; name: string }): Promise<T | null> {
+export async function tgUpload<T = unknown>(method: string, fields: Record<string, string>, file: { field: string; blob: Blob; name: string }, timeoutMs = 25000): Promise<T | null> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return null;
   const form = new FormData();
   for (const [k, v] of Object.entries(fields)) form.set(k, v);
   form.set(file.field, file.blob, file.name);
   try {
-    const res = await fetch(`${process.env.TELEGRAM_API_BASE || "https://api.telegram.org"}/bot${token}/${method}`, { method: "POST", body: form, signal: AbortSignal.timeout(25000) });
+    const res = await fetch(`${process.env.TELEGRAM_API_BASE || "https://api.telegram.org"}/bot${token}/${method}`, { method: "POST", body: form, signal: AbortSignal.timeout(timeoutMs) });
     const json = (await res.json()) as { ok: boolean; result: T; description?: string };
     if (!json.ok) console.error("[bot]", method, json.description);
     return json.ok ? json.result : null;

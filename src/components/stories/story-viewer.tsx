@@ -4,6 +4,7 @@ import { AnimatePresence, motion, type Variants } from "motion/react";
 import { toast } from "sonner";
 import { Check, ChevronUpIcon, Eye, Heart, HeartFill, MoreHorizontal, Pencil, Send, Trash2, Volume2, VolumeX, X } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
+import { StoryRing } from "./story-ring";
 import { useConfirm } from "@/components/confirm-provider";
 import { Spinner } from "@/components/ui/spinner";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
@@ -219,7 +220,10 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
             ))}
           </div>
           <div className="mt-2.5 flex items-center gap-2.5">
-            <Avatar name={group.author.name} id={group.author.id} src={group.author.photoUrl ?? undefined} className="size-8 ring-1 ring-white/30" />
+            {/* same segmented ring as the strip; the story on screen always stays lit */}
+            <StoryRing tone="dark" className="size-10" stories={group.stories.map((x, i) => ({ viewed: i < idx || (i > idx && x.viewed) }))}>
+              <Avatar name={group.author.name} id={group.author.id} src={group.author.photoUrl ?? undefined} className="size-full" />
+            </StoryRing>
             <p className="min-w-0 truncate text-[0.875rem] font-semibold">{group.mine ? t("story.yours") : group.author.name}</p>
             <p className="shrink-0 text-[0.8125rem] text-white/70">{timeAgo(story.createdAt)}</p>
             <div className="ml-auto flex items-center">

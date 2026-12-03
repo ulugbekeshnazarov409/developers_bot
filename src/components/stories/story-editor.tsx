@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { ArrowRight, Check, Image as ImageIcon, Pencil, RefreshCw, Smile, Trash2, Type, Undo2, X } from "@/components/icons";
@@ -9,6 +9,7 @@ import { useT } from "@/i18n";
 import { errorText } from "@/lib/error-text";
 import { haptic } from "@/lib/haptics";
 import { UploadError, uploadMedia } from "@/lib/upload";
+import { STORY_VIDEO_SEC, extFor, fitsStory, probeVideo, recorderMime, transcodeVideo, type VideoInfo } from "@/lib/video";
 import { cn } from "@/lib/utils";
 import { useStories } from "@/store/story-store";
 
@@ -137,6 +138,21 @@ function Palette({ value, onChange }: { value: string; onChange: (c: string) => 
 
 /* ───────────────────────── camera ───────────────────────── */
 
+const clock = (sec: number) => { const n = Math.floor(sec); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
+
+/** White ring around the shutter; while recording it fills clockwise with the story gradient (one lap = one minute). */
+function RecordRing({ progress }: { progress: number | null }) {
+  const gid = useId();
+  const r = 35, c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 76 76" aria-hidden className="pointer-events-none absolute inset-0 size-full -rotate-90">
+      <defs><linearGradient id={gid} x1="76" y1="0" x2="0" y2="76" gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="#2aa3ef" /><stop offset="100%" stopColor="#2fbf9e" /></linearGradient></defs>
+      <circle cx="38" cy="38" r={r} fill="none" stroke={progress === null ? "#fff" : "rgba(255,255,255,0.35)"} strokeWidth={progress === null ? 4 : 3} />
+      {progress !== null && <circle cx="38" cy="38" r={r} fill="none" stroke={`url(#${gid})`} strokeWidth="4" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, progress))} />}
+    </svg>
+  );
+}
+
 function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => void; onPick: () => void; onText: () => void; onClose: () => void }) {
   const { t } = useT();
   const video = useRef<HTMLVideoElement>(null);
@@ -144,14 +160,69 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
   const [state, setState] = useState<"starting" | "live" | "denied">("starting");
   const [flash, setFlash] = useState(false);
 
+  const stream = useRef<MediaStream | null>(null);
+  const [rec, setRec] = useState<{ start: number; elapsed: number } | null>(null);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const holdTimer = useRef(0);
+  const pressed = useRef(false);
+
   useEffect(() => {
-    let stream: MediaStream | null = null, live = true;
+    let s: MediaStream | null = null, live = true;
     if (!navigator.mediaDevices?.getUserMedia) { queueMicrotask(() => setState("denied")); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
-      .then((s) => { if (!live) { s.getTracks().forEach((x) => x.stop()); return; } stream = s; if (video.current) { video.current.srcObject = s; void video.current.play().catch(() => null); } setState("live"); })
+    const video_ = { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } };
+    // microphone too, for hold-to-record video; fall back to a silent camera if it's refused
+    navigator.mediaDevices.getUserMedia({ video: video_, audio: true }).catch(() => navigator.mediaDevices.getUserMedia({ video: video_, audio: false }))
+      .then((x) => { if (!live) { x.getTracks().forEach((t) => t.stop()); return; } s = x; stream.current = x; if (video.current) { video.current.srcObject = x; void video.current.play().catch(() => null); } setState("live"); })
       .catch(() => live && setState("denied"));
-    return () => { live = false; stream?.getTracks().forEach((x) => x.stop()); };
+    return () => { live = false; s?.getTracks().forEach((t) => t.stop()); stream.current = null; };
   }, [facing]);
+
+  const startRec = () => {
+    const mime = recorderMime();
+    if (!stream.current || !mime) return false;
+    const parts: Blob[] = [];
+    const r = new MediaRecorder(stream.current, { mimeType: mime, videoBitsPerSecond: 2_000_000, audioBitsPerSecond: 96_000 });
+    r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    const t0 = performance.now();
+    r.onstop = () => {
+      recorder.current = null; setRec(null);
+      if (performance.now() - t0 < 700 || !parts.length) return; // a flinch, not a clip
+      onShot(new File(parts, `story.${extFor(mime)}`, { type: mime.split(";")[0] }));
+    };
+    r.start(1000);
+    recorder.current = r;
+    haptic.impact("heavy");
+    setRec({ start: t0, elapsed: 0 });
+    return true;
+  };
+  const stopRec = () => { if (recorder.current?.state === "recording") { haptic.impact("light"); recorder.current.stop(); } };
+
+  // recording clock + hard stop at one minute
+  useEffect(() => {
+    if (!rec) return;
+    let raf = 0;
+    const tick = () => {
+      const elapsed = (performance.now() - rec.start) / 1000;
+      if (elapsed >= STORY_VIDEO_SEC) { stopRec(); return; }
+      setRec((r) => (r ? { ...r, elapsed } : r));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [rec?.start]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // tap = photo, press-and-hold = video (Instagram/Telegram gesture)
+  const onShutterDown = () => {
+    if (state !== "live") return;
+    pressed.current = true;
+    holdTimer.current = window.setTimeout(() => { holdTimer.current = 0; if (pressed.current) startRec(); }, 280);
+  };
+  const onShutterUp = () => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    if (holdTimer.current) { clearTimeout(holdTimer.current); holdTimer.current = 0; shoot(); return; }
+    stopRec();
+  };
 
   const shoot = () => {
     const v = video.current;
@@ -182,16 +253,25 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
         <AnimatePresence>{flash && <motion.div initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
           <RoundBtn label={t("common.close")} onClick={onClose}><X className="size-6" /></RoundBtn>
-          <span className="rounded-pill bg-black/35 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">{t("storyx.new")}</span>
+          {rec
+            ? <span className="flex items-center gap-1.5 rounded-pill bg-red-500 px-3 py-1.5 text-sm font-semibold tabular-nums text-white"><span className="size-2 animate-pulse rounded-full bg-white" />{clock(rec.elapsed)} / {clock(STORY_VIDEO_SEC)}</span>
+            : <span className="rounded-pill bg-black/35 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">{t("storyx.new")}</span>}
           <RoundBtn label={t("storyx.textStory")} onClick={onText}><span className="text-base font-bold">Aa</span></RoundBtn>
         </div>
       </div>
       <div className="flex shrink-0 items-center justify-around px-6 pb-[calc(1.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-5">
         <button type="button" aria-label={t("media.gallery")} onClick={onPick} className="grid size-12 place-items-center rounded-xl border-2 border-white/80 bg-white/10 text-white active:scale-90"><ImageIcon className="size-5" /></button>
-        <button type="button" aria-label={t("storyx.shoot")} disabled={state !== "live"} onClick={shoot}
-          className="grid size-[4.75rem] place-items-center rounded-full border-4 border-white transition active:scale-90 disabled:opacity-40">
-          <span className="size-[3.9rem] rounded-full bg-white" />
-        </button>
+        <div className="relative flex flex-col items-center">
+          <button type="button" aria-label={t("storyx.shoot")} disabled={state !== "live"}
+            onPointerDown={onShutterDown} onPointerUp={onShutterUp} onPointerLeave={onShutterUp} onPointerCancel={onShutterUp}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shoot(); } }}
+            onContextMenu={(e) => e.preventDefault()}
+            className={cn("relative grid size-[4.75rem] touch-none select-none place-items-center rounded-full transition-transform duration-200 disabled:opacity-40", rec ? "scale-[1.22]" : "active:scale-90")}>
+            <RecordRing progress={rec ? rec.elapsed / STORY_VIDEO_SEC : null} />
+            <span className={cn("bg-white transition-all duration-200", rec ? "size-7 rounded-lg bg-red-500" : "size-[3.9rem] rounded-full")} />
+          </button>
+          <span className="pointer-events-none absolute -bottom-6 whitespace-nowrap text-[0.75rem] font-medium text-white/60">{t("storyx.holdHint")}</span>
+        </div>
         <button type="button" aria-label={t("storyx.flip")} disabled={state === "denied"} onClick={() => { haptic.selection(); setFacing((f) => (f === "user" ? "environment" : "user")); }}
           className="grid size-12 place-items-center rounded-pill bg-white/15 text-white active:scale-90 disabled:opacity-40"><RefreshCw className="size-5" /></button>
       </div>
@@ -213,6 +293,14 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
   const [draft, setDraft] = useState<{ id?: string; text: string; color: string; style: TextStyle; font: number } | null>(null);
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<{ k: "opt" | "up"; p: number } | null>(null);
+  const [vinfo, setVinfo] = useState<VideoInfo | null>(null);
+  useEffect(() => {
+    if (source.kind !== "video") return;
+    let live = true;
+    probeVideo(source.file).then((i) => live && setVinfo(i)).catch(() => null);
+    return () => { live = false; };
+  }, [source]);
   const [dragging, setDragging] = useState<string | null>(null);
   const [overTrash, setOverTrash] = useState(false);
   const photo = source.kind !== "video"; // photos and text stories are composited; videos upload as-is
@@ -301,15 +389,25 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
   const share = async () => {
     setBusy(true);
     try {
-      const file = source.kind === "video" ? source.file : await renderStory(source.kind === "photo" ? source.img : null, bg, strokes, layers);
-      await publish(await uploadMedia(file), caption.trim());
+      let file: File;
+      if (source.kind === "video") {
+        file = source.file;
+        // longer than a minute or too heavy for the media store → re-encode (first 60 s, fitted bitrate) in the browser
+        if (!vinfo || !fitsStory(file, vinfo)) {
+          setPhase({ k: "opt", p: 0 });
+          try { file = await transcodeVideo(file, { onProgress: (p) => setPhase({ k: "opt", p }) }); }
+          catch { throw new UploadError("size", "cannot fit"); }
+        }
+      } else file = await renderStory(source.kind === "photo" ? source.img : null, bg, strokes, layers);
+      setPhase({ k: "up", p: 0 });
+      await publish(await uploadMedia(file, (p) => setPhase({ k: "up", p })), caption.trim());
       haptic.notify("success");
       toast.success(t("story.published"));
       onDone();
     } catch (e) {
       haptic.notify("error");
       toast.error(e instanceof UploadError ? t(e.code === "size" ? "story.tooBig" : "story.badType") : errorText(e));
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setPhase(null); }
   };
 
   useBackButton(mode !== "idle" ? () => (mode === "text" ? commitText() : setMode("idle")) : onBack);
@@ -343,7 +441,14 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
               </>
             )
           ) : (
-            <video src={source.url} autoPlay loop muted playsInline className="absolute inset-0 size-full object-contain" />
+            <>
+              <video src={source.url} autoPlay loop muted playsInline className="absolute inset-0 size-full object-contain" />
+              {vinfo && Number.isFinite(vinfo.duration) && (
+                <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-pill bg-black/55 px-3 py-1 text-[0.75rem] font-semibold tabular-nums text-white backdrop-blur-sm">
+                  {vinfo.duration > STORY_VIDEO_SEC + 0.5 ? t("storyx.trimmed", { n: STORY_VIDEO_SEC }) : clock(vinfo.duration)}
+                </span>
+              )}
+            </>
           )}
           <canvas ref={canvas} className={cn("absolute inset-0 size-full", mode !== "draw" && "pointer-events-none")} />
 
@@ -409,7 +514,9 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
           className="h-12 min-w-0 flex-1 rounded-pill bg-white/12 px-5 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white/60" />
         <button type="button" onClick={share} disabled={busy || mode !== "idle" || (source.kind === "canvas" && !layers.length && !strokes.length)}
           className="flex h-12 shrink-0 items-center gap-1.5 rounded-pill bg-primary pl-5 pr-4 text-[0.9375rem] font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-60">
-          {busy ? <Spinner className="size-4" /> : null}{t("storyx.share")}{!busy && <ArrowRight className="size-4" />}
+          {busy ? <Spinner className="size-4" /> : null}
+          {phase ? <span className="tabular-nums">{t(phase.k === "opt" ? "storyx.optimizing" : "storyx.uploadingPct", { n: Math.round(phase.p * 100) })}</span> : t("storyx.share")}
+          {!busy && <ArrowRight className="size-4" />}
         </button>
       </div>
 
@@ -470,7 +577,7 @@ export function StoryEditor({ open, onClose }: { open: boolean; onClose: () => v
 
   const fromBlob = async (blob: Blob, file?: File) => {
     const url = URL.createObjectURL(blob);
-    if (blob.type.startsWith("video/")) { setSource({ kind: "video", url, file: file ?? new File([blob], "story.mp4", { type: blob.type }) }); return; }
+    if (blob.type.startsWith("video/")) { setSource({ kind: "video", url, file: file ?? (blob instanceof File ? blob : new File([blob], `story.${extFor(blob.type)}`, { type: blob.type })) }); return; }
     try { setSource({ kind: "photo", url, img: await loadImage(url) }); }
     catch { URL.revokeObjectURL(url); toast.error(t("story.badType")); }
   };

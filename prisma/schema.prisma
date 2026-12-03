@@ -8,56 +8,57 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(cuid())
-  telegramId BigInt   @unique
-  username   String?
-  name       String
-  role       String   @default("")
-  level      String   @default("middle")
-  tone       String   @default("balanced")
-  language   String   @default("uz")
-  stack      String[]
-  goals      String[]
+  id             String    @id @default(cuid())
+  telegramId     BigInt    @unique
+  username       String?
+  name           String
+  role           String    @default("")
+  level          String    @default("middle")
+  tone           String    @default("balanced")
+  language       String    @default("uz")
+  stack          String[]
+  goals          String[]
   /// Professional direction(s) picked in onboarding; `role` mirrors the primary (first) one.
-  directions String[]
-  headline   String   @default("")
+  directions     String[]
+  headline       String    @default("")
   /// Furthest onboarding step reached (resume after closing Telegram).
-  onboardingStep Int  @default(0)
-  bio        String   @default("")
-  city       String   @default("")
-  reputation Int      @default(0)
-  onboarded  Boolean  @default(false)
-  photoUrl   String?
-  isPremium  Boolean  @default(false)
-  notifyBot  Boolean  @default(true)
+  onboardingStep Int       @default(0)
+  bio            String    @default("")
+  city           String    @default("")
+  reputation     Int       @default(0)
+  onboarded      Boolean   @default(false)
+  photoUrl       String?
+  isPremium      Boolean   @default(false)
+  notifyBot      Boolean   @default(true)
   /// Private: only ever returned to the owner. Arrives from Telegram (contact share), never typed in.
-  phone      String?
+  phone          String?
   /// Coarse (~1 km) coordinates; `locationShared` controls whether others see a distance.
-  latitude   Float?
-  longitude  Float?
-  locationAt DateTime?
-  locationShared Boolean @default(false)
+  latitude       Float?
+  longitude      Float?
+  locationAt     DateTime?
+  locationShared Boolean   @default(false)
   /// Synced appearance + typography preferences (validated JSON, see src/lib/prefs-schema.ts)
-  preferences Json?
-  isSeed     Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  preferences    Json?
+  isSeed         Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  posts       Post[]
-  media       Media[]
-  stories     Story[]
-  storyViews  StoryView[]
-  comments    Comment[]
-  likes       Like[]
-  saves       Save[]
-  memberships Membership[]
-  following   Follow[]     @relation("follower")
-  followers   Follow[]     @relation("following")
-  rsvps       Rsvp[]
+  posts            Post[]
+  media            Media[]
+  uploadChunks     UploadChunk[]
+  stories          Story[]
+  storyViews       StoryView[]
+  comments         Comment[]
+  likes            Like[]
+  saves            Save[]
+  memberships      Membership[]
+  following        Follow[]       @relation("follower")
+  followers        Follow[]       @relation("following")
+  rsvps            Rsvp[]
   notificationsIn  Notification[] @relation("recipient")
   notificationsOut Notification[] @relation("actor")
-  ownedChannels Channel[] @relation("owner")
-  ownedEvents Event[]  @relation("eventOwner")
+  ownedChannels    Channel[]      @relation("owner")
+  ownedEvents      Event[]        @relation("eventOwner")
 }
 
 model Channel {
@@ -84,24 +85,24 @@ model Membership {
 }
 
 model Post {
-  id        String    @id @default(cuid())
-  authorId  String
-  channelId String
-  title     String
-  body      String
-  tags      String[]
+  id              String         @id @default(cuid())
+  authorId        String
+  channelId       String
+  title           String
+  body            String
+  tags            String[]
   solvedCommentId String?
   /// question | article | discussion
-  kind      String    @default("discussion")
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  channel   Channel   @relation(fields: [channelId], references: [id])
-  comments  Comment[]
-  likes     Like[]
-  saves     Save[]
-  notifications Notification[]
-  media     Media[]
+  kind            String         @default("discussion")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  author          User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  channel         Channel        @relation(fields: [channelId], references: [id])
+  comments        Comment[]
+  likes           Like[]
+  saves           Save[]
+  notifications   Notification[]
+  media           Media[]
 
   @@index([channelId, createdAt(sort: Desc)])
   @@index([authorId])
@@ -244,4 +245,18 @@ model StoryView {
 
   @@id([storyId, userId])
   @@index([userId])
+}
+
+/// Temporary parts of a large (chunked) upload. Assembled and parked in Telegram on completion, then deleted.
+model UploadChunk {
+  uploadId  String
+  index     Int
+  ownerId   String
+  data      Bytes
+  createdAt DateTime @default(now())
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@id([uploadId, index])
+  @@index([ownerId, uploadId])
+  @@index([createdAt])
 }
