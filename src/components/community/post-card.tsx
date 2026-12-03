@@ -104,7 +104,7 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
           className="post-card cursor-pointer gap-3 rounded-2xl pb-2.5 pt-4 shadow-sm outline-none transition-[box-shadow,transform] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.995]"
         >
           <CardHeader className="px-4">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <button type="button" className="avatar-slot shrink-0 rounded-full outline-none" onClick={(e) => { e.stopPropagation(); onAuthor?.(a.id); }} aria-label={a.name}>
                 <Avatar name={a.name} id={a.id} src={a.photoUrl ?? undefined} className="size-10" />
               </button>
@@ -112,7 +112,7 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
                 <CardTitle className="truncate text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold">{a.name}</CardTitle>
                 <CardDescription className="meta truncate text-xs" suppressHydrationWarning>{a.role ? `${a.role} · ` : ""}{timeAgo(post.createdAt)}</CardDescription>
               </div>
-              {channel && <Badge variant="secondary" className="max-w-[40%] shrink-0 truncate">#{chText.name(channel.id, channel.name)}</Badge>}
+              {channel && <Badge variant="secondary" className="min-w-0 max-w-[42%] shrink justify-start"><span className="truncate">#{chText.name(channel.id, channel.name)}</span></Badge>}
             </div>
           </CardHeader>
 
