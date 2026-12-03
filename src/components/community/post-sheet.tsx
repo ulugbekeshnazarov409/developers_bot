@@ -3,7 +3,7 @@ import { MediaGallery } from "@/components/media/media-gallery";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
-import { ArrowUp, BadgeCheck, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, Trash2 } from "@/components/icons";
+import { ArrowUp, BadgeCheck, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, StoryShare, Trash2 } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import type { Key } from "@/i18n";
 import { useEffect } from "react";
@@ -18,6 +18,7 @@ import { useConfirm } from "@/components/confirm-provider";
 import { Textarea } from "@/components/ui/textarea";
 import { useChannelText, useT } from "@/i18n";
 import { postLink, sharePost } from "@/lib/share";
+import { useStoryShare } from "@/hooks/use-story-share";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import type { Comment } from "@/lib/types";
@@ -70,6 +71,7 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
 
 export function PostSheet({ postId, onClose }: { postId: string | null; onClose: () => void }) {
   const { t } = useT();
+  const toStory = useStoryShare();
   const chText = useChannelText();
   const post = useCommunity((s) => s.posts.find((p) => p.id === postId));
   const channel = useCommunity((s) => s.channels.find((c) => c.id === post?.channelId));
@@ -132,6 +134,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
                 trigger={<Button variant="ghost" size="icon" className="rounded-pill" aria-label={t("post.menu")}><MoreHorizontal className="size-5" /></Button>}
                 items={[
                   { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
+                  { label: t("share.toStory"), icon: <StoryShare className="size-4" />, onSelect: () => toStory(post.id, post.title) },
                   { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
                   { label: post.saved ? t("post.unsave") : t("post.save"), icon: <Bookmark className="size-4" />, onSelect: () => toggleSave(post.id) },
                   ...(mine || isAdmin ? ([{ type: "separator" }] as MenuEntry[]) : []),

@@ -50,3 +50,19 @@ export function parseStartParam(text: string): string | null {
     return u.searchParams.get("startapp");
   } catch { return null; }
 }
+
+/**
+ * Telegram's native story editor with a rendered card of the post (Bot API 7.8+). The card is served by
+ * /api/og/post/[id]; Premium users also get a tappable link sticker back into the Mini App.
+ * Returns false when this Telegram can't post stories (caller shows a hint).
+ */
+export function sharePostToStory(id: string, title: string, lang: string, premium: boolean): boolean {
+  const tg = getTg();
+  if (!tg?.shareToStory || !tg.isVersionAtLeast("7.8")) return false;
+  const media = `${location.origin}/api/og/post/${encodeURIComponent(id)}?lang=${lang}`;
+  tg.shareToStory(media, {
+    text: `${title.slice(0, 150)}\n${postLink(id)}`,
+    ...(premium ? { widget_link: { url: postLink(id), name: "DevBot" } } : {}),
+  });
+  return true;
+}

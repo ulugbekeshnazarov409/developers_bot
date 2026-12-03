@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { applyTelegramViewport, getTg, isInTelegram, type TgUser, type TgWebApp } from "@/lib/telegram";
+import { applyTelegramViewport, canFullscreen, fullscreenPref, getTg, isInTelegram, type TgUser, type TgWebApp } from "@/lib/telegram";
 import { isLang } from "@/i18n";
 import { useApp } from "@/store/app-store";
 
@@ -34,7 +34,8 @@ export function TelegramProvider({ children }: { children: React.ReactNode }) {
 
     const viewport = () => applyTelegramViewport(tg);
     viewport();
-    const events: [string, () => void][] = [["viewportChanged", viewport], ["safeAreaChanged", viewport], ["contentSafeAreaChanged", viewport]];
+    const events: [string, () => void][] = [["viewportChanged", viewport], ["safeAreaChanged", viewport], ["contentSafeAreaChanged", viewport], ["fullscreenChanged", viewport]];
+    if (fullscreenPref() && canFullscreen(tg) && !tg.isFullscreen) tg.requestFullscreen?.();
     events.forEach(([e, cb]) => tg.onEvent(e, cb));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with an external system (Telegram SDK)
     setCtx({ tg, inTelegram, user: tg.initDataUnsafe.user, verified: null });

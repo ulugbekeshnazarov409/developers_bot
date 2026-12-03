@@ -2,7 +2,7 @@
 import { MediaPreview } from "@/components/media/media-preview";
 import { Markdown } from "@/components/markdown/markdown";
 import { memo, useLayoutEffect, useRef, useState } from "react";
-import { Bookmark, BookmarkFill, CheckCircle2, Copy, ExternalLink, Heart, HeartFill, MessageSquare, Share2 } from "@/components/icons";
+import { Bookmark, BookmarkFill, CheckCircle2, Copy, ExternalLink, Heart, HeartFill, MessageSquare, Share2, StoryShare } from "@/components/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/kit/avatar";
@@ -17,6 +17,7 @@ import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import { postLink, sharePost } from "@/lib/share";
 import { useCommunity } from "@/store/community-store";
+import { useStoryShare } from "@/hooks/use-story-share";
 
 /** Icon + count action (like / comment / bookmark / share) built on the shadcn Button; shared by cards and the post sheet. */
 function Action({ label, active, onClick, children, count, tone }: { label: string; active?: boolean; onClick?: () => void; children: React.ReactNode; count?: number; tone?: "like" | "accent" }) {
@@ -53,12 +54,14 @@ export function ActionBar({ post, className }: { post: Post; className?: string 
 export function usePostMenu(post: Post, onOpen?: (id: string) => void): MenuEntry[] {
   const { t } = useT();
   const { toggleLike, toggleSave } = useCommunity();
+  const toStory = useStoryShare();
   return [
     ...(onOpen ? [{ label: t("post.open"), icon: <ExternalLink className="size-4" />, onSelect: () => onOpen(post.id) } as MenuEntry] : []),
     { label: post.liked ? t("post.unlike") : t("post.like"), icon: post.liked ? <HeartFill className="size-4" /> : <Heart className="size-4" />, onSelect: () => toggleLike(post.id) },
     { label: post.saved ? t("post.unsave") : t("post.save"), icon: post.saved ? <BookmarkFill className="size-4" /> : <Bookmark className="size-4" />, onSelect: () => toggleSave(post.id) },
     { type: "separator" },
     { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
+    { label: t("share.toStory"), icon: <StoryShare className="size-4" />, onSelect: () => toStory(post.id, post.title) },
     { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
   ];
 }

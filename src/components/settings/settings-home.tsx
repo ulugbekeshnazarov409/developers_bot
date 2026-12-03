@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Bell, Home, Info, LifeBuoy, RotateCcw, Send, ShieldCheck, Trash2, UserPen, UserPlus, Vibrate } from "@/components/icons";
+import { Bell, Fullscreen, Home, Info, LifeBuoy, RotateCcw, Send, ShieldCheck, Trash2, UserPen, UserPlus, Vibrate } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { EditProfileSheet } from "@/components/community/edit-profile-sheet";
 import { useConfirm } from "@/components/confirm-provider";
@@ -16,7 +16,7 @@ import { LANGS, useT } from "@/i18n";
 import { api } from "@/lib/api";
 import { errorText } from "@/lib/error-text";
 import { inviteFriends, openBot } from "@/lib/share";
-import { getTg } from "@/lib/telegram";
+import { canFullscreen, fullscreenPref, getTg, setFullscreen } from "@/lib/telegram";
 import { useApp } from "@/store/app-store";
 import { useCommunity } from "@/store/community-store";
 import { AppearanceSection } from "./appearance-section";
@@ -37,6 +37,7 @@ export function SettingsHome() {
   const { me, deleteAccount, updateMe } = useCommunity();
   const [editing, setEditing] = useState(false);
   const [home, setHome] = useState(false);
+  const [full, setFull] = useState(fullscreenPref);
   const fail = (e: unknown) => toast.error(errorText(e));
 
   const changeLang = (l: string) => { setLanguage(l); api("/me", { method: "PATCH", json: { language: l } }).catch(() => null); };
@@ -85,6 +86,7 @@ export function SettingsHome() {
           <Section title={t("prof.telegram")}>
             <Cell icon={<Send className={ico} />} title={t("prof.openBot")} chevron onClick={() => openBot()} />
             <Cell icon={<UserPlus className={ico} />} title={t("prof.invite")} chevron onClick={inviteFriends} />
+            {canFullscreen() && <Cell icon={<Fullscreen className={ico} />} title={t("set.fullscreen")} subtitle={t("set.fullscreenHint")} trailing={<Switch checked={full} onCheckedChange={(v) => { setFull(v); setFullscreen(v); }} aria-label={t("set.fullscreen")} />} />}
             {!!getTg()?.addToHomeScreen && !home && <Cell icon={<Home className={ico} />} title={t("prof.homescreen")} chevron onClick={() => { getTg()?.addToHomeScreen?.(); setHome(true); }} />}
           </Section>
 
