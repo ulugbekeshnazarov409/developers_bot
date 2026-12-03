@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/kit/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AnimatedNumber } from "@/components/animated-number";
 import { ContextMenuArea, type MenuEntry } from "@/components/kit/menu";
 import { useChannelText, useT, type Key } from "@/i18n";
@@ -102,7 +101,7 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
           role="link" tabIndex={0} aria-label={post.title}
           onClick={() => { haptic.impact("light"); onOpen(post.id); }}
           onKeyDown={(e) => { if (e.key === "Enter") onOpen(post.id); }}
-          className="post-card cursor-pointer gap-3 rounded-2xl py-4 shadow-sm outline-none transition-[box-shadow,transform] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.995]"
+          className="post-card cursor-pointer gap-3 rounded-2xl pb-2.5 pt-4 shadow-sm outline-none transition-[box-shadow,transform] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.995]"
         >
           <CardHeader className="px-4">
             <div className="flex items-center gap-3">
@@ -134,10 +133,9 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
             )}
           </CardContent>
 
-          <Separator className="mx-4 w-auto" />
-          <CardFooter className="border-t-0 bg-transparent px-2 py-0">
+          <div className="mx-4 border-t border-border pt-2">
             <ActionBar post={post} className="w-full" />
-          </CardFooter>
+          </div>
         </Card>
       </div>
     </ContextMenuArea>

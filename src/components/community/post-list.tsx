@@ -106,7 +106,7 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
       {state?.status === "error" && state.ids.length === 0 && (
         <EmptyState icon={<AlertCircle />} title={t("err.load")} action={<Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>} />
       )}
-      <motion.div initial={false} className={list.length ? "pb-2" : undefined}>
+      <motion.div initial={false} className={list.length ? "pb-24 md:pb-2" : undefined}>
         {list.map((p) => <div key={p.id} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></div>)}
       </motion.div>
       <div ref={sentinel} className="py-6 text-center">
