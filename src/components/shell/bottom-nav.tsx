@@ -13,7 +13,7 @@ import { useUi } from "@/store/ui-store";
 import { UnreadDot, markPending, usePendingReset, useIsActive } from "./nav-parts";
 
 /**
- * Phone tab bar: five primary destinations, one hit area per tab (icon only; label kept as aria-label).
+ * Phone tab bar (floating capsule, Telegram style): five primary destinations, icon over a short label.
  * Opaque surface (no backdrop blur — expensive in Android WebView); labels never wrap, so large system font
  * sizes in Telegram still keep one row.
  */
@@ -27,13 +27,15 @@ function Tab({ item }: { item: NavItem }) {
     <Link
       href={item.href} prefetch aria-current={active ? "page" : undefined} aria-label={t(item.short ?? item.key)}
       onClick={() => { if (!active) { markPending(item.href); haptic.selection(); } }}
-      className="group relative flex h-14 min-w-0 flex-1 items-center justify-center outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
+      className="group relative flex h-14 min-w-0 flex-1 items-center justify-center px-0.5 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted"
     >
-      <span className={cn("relative grid h-10 w-16 place-items-center rounded-full transition-colors duration-150", active ? "bg-primary/12 text-primary" : "text-muted-foreground group-hover:text-foreground group-active:bg-muted")}>
-        {item.id === "profile" && !me ? <Skeleton className="size-8 rounded-full" /> : avatar
-          ? <Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className={cn("size-8 ring-2 ring-offset-2 ring-offset-background transition-all duration-200 ease-out group-hover:scale-110 group-active:scale-95", active ? "ring-primary" : "ring-transparent")} />
-          : <Icon className="size-[28px] transition-transform duration-200 ease-out group-hover:scale-125 group-active:scale-110" />}
-        {item.id === "notifications" && <UnreadDot className="absolute right-2 top-1 ring-2 ring-background" />}
+      {/* Telegram-style: icon over a short label; the active tab gets a soft rounded highlight. */}
+      <span className={cn("relative flex h-12 w-full max-w-[5.5rem] flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-150", active ? "bg-primary/12 text-primary" : "text-muted-foreground group-hover:text-foreground group-active:bg-muted")}>
+        {item.id === "profile" && !me ? <Skeleton className="size-6 rounded-full" /> : avatar
+          ? <Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className={cn("size-6 ring-2 ring-offset-1 ring-offset-card transition-all duration-200 ease-out group-active:scale-95", active ? "ring-primary" : "ring-transparent")} />
+          : <Icon className="size-6 transition-transform duration-200 ease-out group-hover:scale-110 group-active:scale-95" />}
+        <span className="max-w-full truncate px-1 text-[11px] font-medium leading-none">{t(item.short ?? item.key)}</span>
+        {item.id === "notifications" && <UnreadDot className="absolute right-3 top-1 ring-2 ring-card" />}
       </span>
     </Link>
   );
