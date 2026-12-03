@@ -4,7 +4,7 @@ import { ListSkeleton } from "@/components/skeletons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Briefcase, History, MapPin, QrCode, Settings, StarFill, UserPen } from "@/components/icons";
+import { Briefcase, Flag, History, MapPin, QrCode, Settings, StarFill, UserPen } from "@/components/icons";
 import { QrSheet } from "@/components/qr/qr-sheet";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
@@ -124,6 +124,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
         actions={<>
           {view.id && <BarButton label={t("qr.show")} onClick={() => { haptic.impact("light"); setQrOpen(true); }}><QrCode className="size-[18px]" /></BarButton>}
           {isMe && <BarButton label={t("nav.settings")} onClick={() => router.push("/settings")}><Settings className="size-[18px]" /></BarButton>}
+          {!isMe && view.id && <BarButton label={t("report.action")} onClick={() => useUi.getState().openReport({ type: "user", id: view.id! })}><Flag className="size-[18px]" /></BarButton>}
         </>}
       />
       <TipSheet target={tip} onClose={() => setTip(null)} />

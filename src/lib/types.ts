@@ -39,6 +39,14 @@ export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor
 export type ThreadSummary = { tldr: string; points: string[]; answer: string | null };
 export type CodeReview = { verdict: string; issues: { severity: "high" | "medium" | "low"; title: string; detail: string }[]; improved: string | null };
 
+export type ReportTarget = "post" | "comment" | "user";
+export type ReportReason = "spam" | "abuse" | "offtopic" | "scam" | "other";
+export type AdminReport = {
+  targetType: ReportTarget; targetId: string; count: number; reasons: Record<string, number>; notes: string[]; latestAt: number;
+  /** null when the target was already deleted */
+  target: { title: string | null; excerpt: string; author: { id: string; name: string }; postId: string | null } | null;
+};
+
 export type AdminStats = {
   totals: { users: number; posts: number; comments: number; likes: number; channels: number; events: number; activeUsers: number };
   series: { date: string; users: number; posts: number; comments: number }[];

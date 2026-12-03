@@ -3,7 +3,7 @@ import { MediaGallery } from "@/components/media/media-gallery";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
-import { ArrowUp, BadgeCheck, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, StarFill, StoryShare, Trash2 } from "@/components/icons";
+import { ArrowUp, BadgeCheck, Flag, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, StarFill, StoryShare, Trash2 } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import type { Key } from "@/i18n";
 import { useEffect } from "react";
@@ -25,6 +25,7 @@ import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import type { Comment } from "@/lib/types";
 import { useCommunity } from "@/store/community-store";
+import { useUi } from "@/store/ui-store";
 import { ActionBar } from "./post-card";
 import { Avatar } from "@/components/kit/avatar";
 import { ComposerSheet } from "./composer-sheet";
@@ -57,13 +58,13 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
         ) : (
           <div className="mt-0.5"><Markdown content={c.body} /></div>
         )}
-        {(mine || canSolve) && !editing && (
+        {!editing && (
           <div className="mt-1 flex flex-wrap gap-x-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-muted-foreground">
             {canSolve && <button onClick={() => solve(postId, solution ? null : c.id)} className="text-emerald-600 active:opacity-60 dark:text-emerald-400">{solution ? t("solution.unmark") : t("solution.mark")}</button>}
-            {mine && <>
+            {mine ? <>
             <button onClick={() => setEditing(true)} className="active:opacity-60">{t("post.edit")}</button>
             <button onClick={() => removeComment(c.id).catch(err)} className="text-destructive active:opacity-60">{t("post.delete")}</button>
-            </>}
+            </> : <button onClick={() => useUi.getState().openReport({ type: "comment", id: c.id })} className="active:opacity-60">{t("report.action")}</button>}
           </div>
         )}
       </div>
@@ -140,7 +141,8 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
                   { label: t("share.toStory"), icon: <StoryShare className="size-4" />, onSelect: () => toStory(post.id, post.title) },
                   { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
                   { label: post.saved ? t("post.unsave") : t("post.save"), icon: <Bookmark className="size-4" />, onSelect: () => toggleSave(post.id) },
-                  ...(mine || isAdmin ? ([{ type: "separator" }] as MenuEntry[]) : []),
+                  { type: "separator" },
+                  ...(!mine ? ([{ label: t("report.action"), icon: <Flag className="size-4" />, onSelect: () => useUi.getState().openReport({ type: "post", id: post.id }) }] as MenuEntry[]) : []),
                   ...(mine ? ([{ label: t("post.edit"), icon: <Pencil className="size-4" />, onSelect: () => setEditing(true) }] as MenuEntry[]) : []),
                   ...(mine || isAdmin ? ([{ label: t("post.delete"), icon: <Trash2 className="size-4" />, destructive: true, onSelect: () => askDelete() }] as MenuEntry[]) : []),
                 ]}

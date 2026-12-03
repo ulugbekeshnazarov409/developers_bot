@@ -70,6 +70,8 @@ model User {
   tipsSent         Tip[]          @relation("tipFrom")
   tipsReceived     Tip[]          @relation("tipTo")
   jobs             Job[]
+  reportsFiled     Report[]       @relation("reporter")
+  reportsHandled   Report[]       @relation("resolver")
 }
 
 model Channel {
@@ -325,4 +327,29 @@ model Job {
 
   @@index([closed, expiresAt, createdAt(sort: Desc)])
   @@index([ownerId])
+}
+
+/// A member flags a post, comment or profile for moderators. One open report per (reporter, target).
+model Report {
+  id           String    @id @default(cuid())
+  reporterId   String
+  /// post | comment | user
+  targetType   String
+  targetId     String
+  /// spam | abuse | offtopic | scam | other
+  reason       String
+  note         String    @default("")
+  /// open | resolved | dismissed
+  status       String    @default("open")
+  /// what the moderator did: removed | none
+  action       String?
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  reporter     User      @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy   User?     @relation("resolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([targetType, targetId])
 }

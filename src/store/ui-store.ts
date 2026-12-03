@@ -14,6 +14,9 @@ type UiState = {
   /** "new" = create form, a channel id = edit form, null = closed */
   channelEditor: string | null;
   setChannelEditor: (v: string | null) => void;
+  /** content being reported (global report sheet) */
+  report: { type: "post" | "comment" | "user"; id: string } | null;
+  openReport: (r: UiState["report"]) => void;
   /** ⌘K command palette */
   paletteOpen: boolean;
   setPalette: (open: boolean) => void;
@@ -27,4 +30,5 @@ export const useUi = create<UiState>()((set) => ({
   channelSheetId: null, openChannel: (id) => set({ channelSheetId: id }),
   channelEditor: null, setChannelEditor: (v) => set({ channelEditor: v }),
   paletteOpen: false, setPalette: (open) => set({ paletteOpen: open }),
+  report: null, openReport: (report) => set({ report }),
 }));
