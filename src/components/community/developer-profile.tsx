@@ -173,7 +173,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
             })()}
             {isMe && (
               <Section className="mt-4 md:hidden">
-                {[NAV.bookmarks, NAV.channels, NAV.events, NAV.ai, NAV.settings].map((it) => (
+                {[NAV.bookmarks, NAV.channels, NAV.events, NAV.jobs, NAV.leaderboard, NAV.settings].map((it) => (
                   <Cell key={it.id} icon={<it.icon className="size-[18px]" />} title={t(it.key)} chevron onClick={() => router.push(it.href)} />
                 ))}
               </Section>

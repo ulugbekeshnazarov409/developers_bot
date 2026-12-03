@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSettingsButton } from "@/hooks/use-telegram-extras";
 import { useTelegram } from "@/components/telegram-provider";
 import { getTg } from "@/lib/telegram";
+import { api } from "@/lib/api";
 import { routeStartParam } from "@/lib/deep-link";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
@@ -43,10 +44,12 @@ export function AppOverlays() {
   }, [ready, router]);
 
   // Ask once for permission to message the user through the bot (powers push-style notifications).
+  // When it's granted (Telegram answers instantly without a prompt if it already was) the server
+  // un-parks the chat so notifications resume. v2: re-ask once for members muted by the old 403 bug.
   useEffect(() => {
     if (!ready || !inTelegram || !tg?.requestWriteAccess) return;
-    try { if (localStorage.getItem("devbot-write-access")) return; localStorage.setItem("devbot-write-access", "1"); } catch { return; }
-    const id = setTimeout(() => tg.requestWriteAccess?.(() => {}), 2500);
+    try { if (localStorage.getItem("devbot-write-access-v2")) return; localStorage.setItem("devbot-write-access-v2", "1"); } catch { return; }
+    const id = setTimeout(() => tg.requestWriteAccess?.((granted) => { if (granted) void api("/me/bot-access", { method: "POST" }).catch(() => null); }), 2500);
     return () => clearTimeout(id);
   }, [ready, inTelegram, tg]);
 

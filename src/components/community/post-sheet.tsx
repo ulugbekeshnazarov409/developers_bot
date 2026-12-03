@@ -20,7 +20,6 @@ import { useChannelText, useT } from "@/i18n";
 import { postLink, sharePost } from "@/lib/share";
 import { useStoryShare } from "@/hooks/use-story-share";
 import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
-import { PostInsights } from "@/components/ai/post-insights";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import type { Comment } from "@/lib/types";
@@ -162,8 +161,6 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             {post.tags.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">{post.tags.map((tag) => <Badge key={tag} variant="outline" className="rounded-pill font-mono text-[11px] text-muted-foreground">#{tag}</Badge>)}</div>
             )}
-
-            <PostInsights key={post.id} post={post} />
 
             <div className="mt-5 rounded-2xl border border-border bg-card px-1.5 py-1">
               <ActionBar post={post} className="w-full" />

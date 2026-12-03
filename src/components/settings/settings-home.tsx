@@ -45,7 +45,7 @@ export function SettingsHome() {
     if (!(await confirm({ title: t("prof.deleteTitle"), description: t("prof.deleteDesc"), confirmLabel: t("common.delete") }))) return;
     try { await deleteAccount(); resetAll(); router.replace("/onboarding"); } catch (e) { fail(e); }
   };
-  const toggleBot = (on: boolean) => { if (on && tg?.requestWriteAccess) tg.requestWriteAccess(() => {}); updateMe({ notifyBot: on }).catch(fail); };
+  const toggleBot = (on: boolean) => { if (on && tg?.requestWriteAccess) tg.requestWriteAccess((granted) => { if (granted) void api("/me/bot-access", { method: "POST" }).catch(() => null); }); updateMe({ notifyBot: on }).catch(fail); };
   const ico = "size-[18px]";
 
   return (

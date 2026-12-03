@@ -34,13 +34,16 @@ export type AppNotification = { id: string; type: NotificationType; actor: Autho
 export type SearchResults = { posts: Post[]; members: Member[]; channels: Channel[] };
 
 /** Launch payload. Comments are loaded lazily per post; posts are cursor-paginated. */
-export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor: string | null; members: Member[]; events: CommunityEvent[]; unread: number; /** Claude is configured server-side */ ai: boolean };
+export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor: string | null; members: Member[]; events: CommunityEvent[]; unread: number };
 
-export type ThreadSummary = { tldr: string; points: string[]; answer: string | null };
-export type CodeReview = { verdict: string; issues: { severity: "high" | "medium" | "low"; title: string; detail: string }[]; improved: string | null };
 
 export type Leaderboard = { period: "week" | "month" | "all"; items: { member: Member; points: number; rank: number; me: boolean }[]; me: { points: number; rank: number } | null };
 export type BadgeId = "top10" | "helper" | "popular" | "influencer" | "author" | "talker" | "github" | "supporter" | "firstAnswer" | "firstPost";
+
+export type BotStatus = {
+  token: boolean; username: string | null; webhook: string | null; expected: string; matches: boolean; pending: number;
+  lastError: { message: string; at: number } | null; paymentsEnabled: boolean; /** members whose chat refused the last message */ unreachable: number;
+};
 
 export type ReportTarget = "post" | "comment" | "user";
 export type ReportReason = "spam" | "abuse" | "offtopic" | "scam" | "other";

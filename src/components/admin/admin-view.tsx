@@ -9,6 +9,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { AdminMembers } from "./admin-members";
 import { AdminReports } from "./admin-reports";
+import { AdminBot } from "./admin-bot";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -214,6 +215,7 @@ export function AdminView() {
               ))}
             </CardContent>
           </Card>
+          <AdminBot />
           <AdminReports />
           <AdminMembers />
         </div>

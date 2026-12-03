@@ -8,9 +8,9 @@ export async function notify(args: { userId: string; actorId: string; type: Noti
   try {
     await db.notification.create({ data: args });
     const [user, actor] = await Promise.all([
-      db.user.findUnique({ where: { id: args.userId }, select: { telegramId: true, language: true, notifyBot: true } }),
+      db.user.findUnique({ where: { id: args.userId }, select: { telegramId: true, language: true, notifyBot: true, botBlocked: true } }),
       db.user.findUnique({ where: { id: args.actorId }, select: { name: true } }),
     ]);
-    if (user?.notifyBot && actor) await sendBotMessage({ telegramId: user.telegramId, userId: args.userId, lang: user.language, type: args.type, actorName: actor.name, postId: args.postId });
+    if (user?.notifyBot && !user.botBlocked && actor) await sendBotMessage({ telegramId: user.telegramId, userId: args.userId, lang: user.language, type: args.type, actorName: actor.name, postId: args.postId });
   } catch (e) { console.error("[notify]", e); }
 }

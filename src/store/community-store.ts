@@ -24,8 +24,6 @@ type State = {
   notifications: AppNotification[];
   notificationsLoaded: boolean;
   unread: number;
-  /** Claude is configured on the server (else AI features fall back to the labelled demo / hide) */
-  aiLive: boolean;
 
   loadFeed: (key: FeedKey | string, force?: boolean) => Promise<void>;
   loadMoreFeed: (key: FeedKey | string) => Promise<void>;
@@ -92,14 +90,14 @@ export const useCommunity = create<State>()((set, get) => {
 
   return {
     status: "idle", error: null, me: null, channels: [], posts: [], comments: {}, members: [], events: [],
-    feeds: {}, explore: null, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0, aiLive: false, feedPing: 0,
+    feeds: {}, explore: null, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0, feedPing: 0,
 
     load: async () => {
       if (get().status === "loading") return;
       set({ status: "loading", error: null });
       try {
         const d = await api<Bootstrap>("/bootstrap");
-        set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, feeds: { latest: { ids: d.posts.map((p) => p.id), next: d.nextCursor, status: "ready", loadingMore: false } }, members: d.members, events: d.events, unread: d.unread, aiLive: !!d.ai, comments: {}, commentsStatus: {} });
+        set({ status: "ready", me: d.me, channels: d.channels, posts: d.posts, feeds: { latest: { ids: d.posts.map((p) => p.id), next: d.nextCursor, status: "ready", loadingMore: false } }, members: d.members, events: d.events, unread: d.unread, comments: {}, commentsStatus: {} });
       } catch (e) {
         set({ status: "error", error: e instanceof ApiError && e.status === 401 ? "err.telegram" : msg(e) });
       }

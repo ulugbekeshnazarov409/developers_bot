@@ -73,6 +73,8 @@ export async function handleMessage(m: TgMessage) {
   const chat = m.chat.id;
   const c = await ctxFor(m.from);
   const { lang, user } = c;
+  // any private message proves the chat is open again → resume notifications
+  if (user?.botBlocked) await db.user.update({ where: { id: user.id }, data: { botBlocked: false } });
 
   if (m.contact) {
     if (!user) return void send(chat, { text: s(lang, "noProfile"), kb: [[openBtn(lang)]] }, { reply_markup: replyKeyboard(lang) });

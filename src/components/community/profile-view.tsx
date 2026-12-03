@@ -98,7 +98,7 @@ export function ProfileView() {
   };
   const toggleBot = (on: boolean) => {
     // Telegram requires the user's permission before the bot may message them.
-    if (on && tg?.requestWriteAccess) tg.requestWriteAccess(() => {});
+    if (on && tg?.requestWriteAccess) tg.requestWriteAccess((granted) => { if (granted) void api("/me/bot-access", { method: "POST" }).catch(() => null); });
     updateMe({ notifyBot: on }).catch(fail);
   };
   const canHome = !!getTg()?.addToHomeScreen && homeStatus !== "added";

@@ -30,6 +30,8 @@ model User {
   photoUrl       String?
   isPremium      Boolean   @default(false)
   notifyBot      Boolean   @default(true)
+  /// Telegram refused the last bot message (user hasn't started / blocked the bot). Cleared when they reach out again.
+  botBlocked     Boolean   @default(false)
   /// Private: only ever returned to the owner. Arrives from Telegram (contact share), never typed in.
   phone          String?
   /// Coarse (~1 km) coordinates; `locationShared` controls whether others see a distance.

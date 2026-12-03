@@ -52,7 +52,7 @@ function useServerSearch(q: string) {
   return { data: term.length >= 2 ? data : null, loading: term.length >= 2 && loading };
 }
 
-const NAV_ORDER = ["home", "explore", "discussions", "channels", "events", "developers", "notifications", "bookmarks", "ai", "profile", "settings"] as const;
+const NAV_ORDER = ["home", "explore", "discussions", "channels", "events", "developers", "notifications", "bookmarks", "leaderboard", "jobs", "profile", "settings"] as const;
 
 /** Global ⌘K palette: jump anywhere, run actions, search posts / people / channels. */
 export function CommandPalette() {

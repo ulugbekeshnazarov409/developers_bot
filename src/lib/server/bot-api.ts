@@ -25,14 +25,16 @@ export async function tgCall<T = unknown>(method: string, payload: Record<string
 }
 
 /** Like tgCall but exposes the HTTP status (needed to detect "bot was blocked by the user" = 403). */
-export async function tgCallStatus(method: string, payload: Record<string, unknown>): Promise<{ ok: boolean; status: number }> {
+export async function tgCallStatus(method: string, payload: Record<string, unknown>): Promise<{ ok: boolean; status: number; description?: string }> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return { ok: false, status: 0 };
   try {
     const res = await fetch(`${process.env.TELEGRAM_API_BASE || "https://api.telegram.org"}/bot${token}/${method}`, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(5000),
     });
-    return { ok: res.ok, status: res.status };
+    const j = (await res.json().catch(() => ({}))) as { description?: string };
+    if (!res.ok) console.warn("[bot]", method, res.status, j.description);
+    return { ok: res.ok, status: res.status, description: j.description };
   } catch (e) { console.error("[bot]", method, e); return { ok: false, status: 0 }; }
 }
 
@@ -54,4 +56,19 @@ export async function tgUpload<T = unknown>(method: string, fields: Record<strin
     if (!json.ok) console.error("[bot]", method, json.description);
     return json.ok ? json.result : null;
   } catch (e) { console.error("[bot]", method, e); return null; }
+}
+
+/**
+ * The user's chat is unreachable: they never pressed Start, blocked the bot, or deleted the chat.
+ * (Telegram answers 403 for the first two and 400 "chat not found" for the last.)
+ */
+export const unreachable = (r: { status: number; description?: string }) => r.status === 403 || (r.status === 400 && /chat not found/i.test(r.description ?? ""));
+
+/** Registers the webhook exactly like scripts/telegram-setup.mts (used by the admin "reconnect" action). */
+export async function registerWebhook() {
+  const app = appUrl().replace(/\/$/, "");
+  if (!app) return { ok: false, description: "APP_URL is not configured" };
+  const r = await tgCall<boolean>("setWebhook", { url: `${app}/api/telegram/webhook`, secret_token: webhookSecret(), allowed_updates: ["message", "callback_query", "inline_query", "pre_checkout_query"], drop_pending_updates: false });
+  await tgCall("setChatMenuButton", { menu_button: { type: "web_app", text: "Open", web_app: { url: app } } });
+  return { ok: !!r, description: r ? undefined : "setWebhook failed (check TELEGRAM_BOT_TOKEN)" };
 }
