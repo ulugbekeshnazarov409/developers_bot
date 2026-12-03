@@ -35,7 +35,7 @@ export function usePendingReset() {
 export function UnreadDot({ className }: { className?: string }) {
   const unread = useCommunity((s) => s.unread);
   if (!unread) return null;
-  return <span aria-label={`${unread}`} className={cn("grid min-w-[16px] place-items-center rounded-pill bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums", className)}>{unread > 9 ? "9+" : unread}</span>;
+  return <span aria-label={`${unread}`} className={cn("grid min-w-[16px] place-items-center rounded-pill bg-primary px-1 text-[10px] font-semibold leading-4 text-primary-foreground tabular-nums", className)}>{unread > 99 ? "99+" : unread}</span>;
 }
 
 /** Sidebar row (desktop). */

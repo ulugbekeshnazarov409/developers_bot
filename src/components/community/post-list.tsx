@@ -1,6 +1,8 @@
 "use client";
 import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/kit/empty-state";
+import { FLOAT_SURFACE } from "@/components/kit/floating";
+import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { AlertCircle, ArrowUp, Check, MessagesSquare } from "@/components/icons";
@@ -97,16 +99,16 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
       <div ref={top} aria-hidden className="h-px" />
       {fresh > 0 && !atTop && (
         <div className="pointer-events-none sticky top-2 z-20 flex justify-center">
-          <Button size="sm" className="pointer-events-auto gap-1.5 rounded-pill shadow-lg" onClick={() => { showFresh(feed); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-            <ArrowUp className="size-3.5" />{fresh === 1 ? t("feed.newPostsOne") : t("feed.newPosts", { n: fresh })}
+          <Button variant="outline" className={cn("pointer-events-auto h-11 gap-2 rounded-pill px-5 text-[length:calc(1rem*var(--fs-scale))] font-semibold tracking-[-0.01em] text-primary hover:bg-card hover:text-primary active:scale-[0.97] dark:bg-card dark:hover:bg-card", FLOAT_SURFACE)} onClick={() => { showFresh(feed); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            <ArrowUp className="size-5 stroke-[2.5]" />{fresh === 1 ? t("feed.newPostsOne") : t("feed.newPosts", { n: fresh })}
           </Button>
         </div>
       )}
       {header}
       {!atTop && fresh === 0 && (
         <div className="pointer-events-none sticky top-2 z-20 flex justify-center">
-          <Button size="icon" variant="secondary" aria-label={t("feed.top")} className="pointer-events-auto size-9 rounded-pill shadow-lg" onClick={() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-            <ArrowUp className="size-4" />
+          <Button size="icon" variant="outline" aria-label={t("feed.top")} className={cn("pointer-events-auto size-11 rounded-full text-primary hover:bg-card hover:text-primary active:scale-95 dark:bg-card dark:hover:bg-card", FLOAT_SURFACE)} onClick={() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            <ArrowUp className="size-5 stroke-[2.5]" />
           </Button>
         </div>
       )}

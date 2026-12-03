@@ -28,7 +28,7 @@ export function HomeView() {
 
   const chips = (
     <>
-      <ChipRow toggle label={t("feed.filters")} className="pb-2.5 pt-16 md:pt-2.5" items={CHIPS.map((c) => ({ id: c.id, label: t(c.key) }))} value={feed} onChange={(v) => setFeed((v || "foryou") as FeedKey)} />
+      <ChipRow toggle label={t("feed.filters")} className="pb-2.5 pt-[4.25rem] md:pt-2.5" items={CHIPS.map((c) => ({ id: c.id, label: t(c.key) }))} value={feed} onChange={(v) => setFeed((v || "foryou") as FeedKey)} />
         {tag && (
           <div className="hairline-b flex items-center gap-2 px-4 py-2">
             <span className="t-meta">{t("feed.tag")}</span>
