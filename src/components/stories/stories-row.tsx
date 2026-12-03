@@ -30,8 +30,9 @@ function Ring({ stories, children }: { stories: { viewed: boolean }[] | null; ch
       {n > 0 && (
         <svg viewBox={`0 0 ${VB} ${VB}`} aria-hidden className="absolute inset-0 size-full -rotate-90 overflow-visible">
           <defs>
-            <linearGradient id={gid} x1="0" y1={VB} x2={VB} y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#fbbf24" /><stop offset="50%" stopColor="var(--primary)" /><stop offset="100%" stopColor="#d946ef" />
+            {/* Telegram's story ring: blue (top-left) → teal (bottom-right). The svg is rotated −90°, so svg (right, top) = screen top-left. */}
+            <linearGradient id={gid} x1={VB} y1="0" x2="0" y2={VB} gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#2aa3ef" /><stop offset="55%" stopColor="#25b3c6" /><stop offset="100%" stopColor="#2fbf9e" />
             </linearGradient>
           </defs>
           {stories!.map((st, i) => {
