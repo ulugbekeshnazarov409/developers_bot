@@ -30,7 +30,8 @@ const FONTS = [
   { css: "700 1em 'Brush Script MT', 'Segoe Script', cursive", label: "Script" },
 ];
 const STICKERS = ["🔥", "🚀", "💻", "⚡️", "🧠", "✅", "❤️", "😂", "😎", "🤯", "👀", "🎉", "💡", "🐛", "☕️", "📱", "🖥️", "⌨️", "🧑‍💻", "👨‍💻", "👩‍💻", "🤖", "🌐", "📦", "🛠️", "⭐️", "💯", "👍", "🙌", "🤝", "📈", "🏆", "🇺🇿", "🎯", "📚", "🕹️"];
-const W = 1080, H = 1920;
+/** Export canvas: 2K portrait (1440×2560). Fixed-pixel effects below are authored at 1080 wide and scaled by K. */
+const W = 1440, H = 2560, K = W / 1080;
 /** Linear backgrounds (135°) for text stories and behind photos. */
 const GRADIENTS: [string, string][] = [
   ["#833ab4", "#fd1d1d"], ["#f58529", "#dd2a7b"], ["#4f46e5", "#06b6d4"], ["#0f172a", "#334155"], ["#16a34a", "#a3e635"],
@@ -78,7 +79,7 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer) {
   ctx.restore();
 }
 
-/** Bakes background (linear gradient or blurred photo) + photo + drawing + text/sticker layers into one 1080×1920 JPEG. */
+/** Bakes background (linear gradient or blurred photo) + photo + drawing + text/sticker layers into one 1440×2560 (2K) JPEG. */
 async function renderStory(img: HTMLImageElement | null, bg: number, strokes: Stroke[], layers: Layer[]): Promise<File> {
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const ctx = c.getContext("2d")!;
@@ -92,22 +93,22 @@ async function renderStory(img: HTMLImageElement | null, bg: number, strokes: St
     const iw = img.naturalWidth, ih = img.naturalHeight;
     const cover = Math.max(W / iw, H / ih);
     if (bg < 0) {
-      ctx.filter = "blur(48px) brightness(0.7)";
-      ctx.drawImage(img, (W - iw * cover) / 2 - 40, (H - ih * cover) / 2 - 40, iw * cover + 80, ih * cover + 80);
+      ctx.filter = `blur(${48 * K}px) brightness(0.7)`;
+      ctx.drawImage(img, (W - iw * cover) / 2 - 40 * K, (H - ih * cover) / 2 - 40 * K, iw * cover + 80 * K, ih * cover + 80 * K);
       ctx.filter = "none";
     }
     // on a gradient the photo floats as a rounded-xs card with a margin, like Instagram's "background" mode
     const fit = Math.min(W / iw, H / ih) * (bg >= 0 ? 0.86 : 1);
     const dw = iw * fit, dh = ih * fit, dx = (W - dw) / 2, dy = (H - dh) / 2;
     if (bg >= 0) {
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 20;
-      ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 36); ctx.fillStyle = "#000"; ctx.fill(); ctx.restore();
-      ctx.save(); ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 36); ctx.clip(); ctx.drawImage(img, dx, dy, dw, dh); ctx.restore();
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 60 * K; ctx.shadowOffsetY = 20 * K;
+      ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 36 * K); ctx.fillStyle = "#000"; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 36 * K); ctx.clip(); ctx.drawImage(img, dx, dy, dw, dh); ctx.restore();
     } else ctx.drawImage(img, dx, dy, dw, dh);
   }
   strokes.forEach((s) => drawStroke(ctx, s, W, H));
   layers.forEach((l) => drawLayer(ctx, l));
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9));
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.92));
   if (!blob) throw new Error("render failed");
   return new File([blob], "story.jpg", { type: "image/jpeg" });
 }
@@ -173,7 +174,8 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
   useEffect(() => {
     let s: MediaStream | null = null, live = true;
     if (!navigator.mediaDevices?.getUserMedia) { queueMicrotask(() => setState("denied")); return; }
-    const video_ = { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } };
+    // up to 2K: the browser picks the best mode the sensor offers (usually 1080p, 1440p on newer phones)
+    const video_ = { facingMode: facing, width: { ideal: 2560 }, height: { ideal: 1440 }, frameRate: { ideal: 30 } };
     const haveMic = mic.current?.readyState === "live";
     // first open: camera + microphone in one request (one permission dialog); fall back to a silent camera if refused
     const req = haveMic
@@ -195,7 +197,10 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
     const mime = recorderMime();
     if (!stream.current || !mime) return false;
     const parts: Blob[] = [];
-    const r = new MediaRecorder(stream.current, { mimeType: mime, videoBitsPerSecond: 2_000_000, audioBitsPerSecond: 96_000 });
+    // record at full quality (≈ what phone cameras use); clips too big for the media store are fitted on Share
+    const vs = stream.current.getVideoTracks()[0]?.getSettings();
+    const px = (vs?.width ?? 1920) * (vs?.height ?? 1080);
+    const r = new MediaRecorder(stream.current, { mimeType: mime, videoBitsPerSecond: px > 2_100_000 ? 12_000_000 : 8_000_000, audioBitsPerSecond: 128_000 });
     r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     const t0 = performance.now();
     r.onstop = () => {
@@ -417,7 +422,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
         }
       } else file = await renderStory(source.kind === "photo" ? source.img : null, bg, strokes, layers);
       setPhase({ k: "up", p: 0 });
-      await publish(await uploadMedia(file, (p) => setPhase({ k: "up", p })), caption.trim());
+      await publish(await uploadMedia(file, (p) => setPhase({ k: "up", p }), { maxEdge: 2560 }), caption.trim());
       haptic.notify("success");
       toast.success(t("story.published"));
       onDone();

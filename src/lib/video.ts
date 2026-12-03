@@ -39,7 +39,7 @@ export function probeVideo(file: Blob): Promise<VideoInfo> {
 export const fitsStory = (file: Blob, info: VideoInfo) => info.duration <= STORY_VIDEO_SEC + 0.5 && file.size <= MAX_VIDEO_BYTES;
 
 /**
- * Re-encodes a clip in the browser so it fits a story: first `maxSec` seconds, long edge ≤ 1280 px,
+ * Re-encodes a clip in the browser so it fits a story: first `maxSec` seconds, long edge 1920 px (short clips) or 1280 px,
  * bitrate chosen so the result lands under the media-store cap. Plays the source once in real time
  * (frames → canvas → MediaRecorder; sound → WebAudio → the same stream), so it takes as long as the clip.
  */
@@ -56,7 +56,11 @@ export async function transcodeVideo(file: Blob, opts: { maxSec?: number; onProg
   await new Promise<void>((res, rej) => { v.onloadedmetadata = () => res(); v.onerror = () => rej(new Error("unreadable video")); });
   const dur = Math.min(Number.isFinite(v.duration) ? v.duration : maxSec, maxSec);
 
-  const scale = Math.min(1, 1280 / Math.max(v.videoWidth || 720, v.videoHeight || 1280));
+  // spend the size budget where it shows: full HD when the clip is short enough to afford ~5 Mbit/s, else 720p
+  // (a starved 1080p encode looks worse than a clean 720p one)
+  const budgetBps = (MAX_VIDEO_BYTES * 8 * 0.88) / Math.max(1, dur);
+  const edge = budgetBps >= 5_000_000 ? 1920 : 1280;
+  const scale = Math.min(1, edge / Math.max(v.videoWidth || 720, v.videoHeight || 1280));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round((v.videoWidth || 720) * scale / 2) * 2; canvas.height = Math.round((v.videoHeight || 1280) * scale / 2) * 2;
   const g = canvas.getContext("2d")!;
@@ -74,7 +78,7 @@ export async function transcodeVideo(file: Blob, opts: { maxSec?: number; onProg
   } catch { track = null; } // no audio track in the file (or undecodable) → silent video
 
   const audioBps = track ? 96_000 : 0;
-  const videoBps = Math.max(600_000, Math.min(3_500_000, Math.floor((MAX_VIDEO_BYTES * 8 * 0.88) / Math.max(1, dur)) - audioBps));
+  const videoBps = Math.max(600_000, Math.min(8_000_000, Math.floor(budgetBps) - audioBps));
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: videoBps, ...(audioBps ? { audioBitsPerSecond: audioBps } : {}) });
   const parts: Blob[] = [];
   rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };

@@ -12,5 +12,7 @@ export const POST = route(async (req): Promise<PostMedia> => {
   const file = form?.get("file");
   if (!(file instanceof File)) throw new HttpError(400, "file required");
   if (file.size > MAX_BODY) throw new HttpError(413, "file too large");
-  return parkInTelegram(me, file, file.name, file.type);
+  const dim = (k: string) => { const n = Number(form?.get(k)); return Number.isInteger(n) && n > 0 && n <= 10_000 ? n : 0; };
+  const width = dim("width"), height = dim("height");
+  return parkInTelegram(me, file, file.name, file.type, width && height ? { width, height } : undefined);
 });
