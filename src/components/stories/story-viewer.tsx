@@ -119,23 +119,25 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
   }, [busyUi, onClose, next, prev]);
 
   /* press: short tap = navigate, long press = pause (Instagram hides the chrome while held) */
-  const press = useRef<{ t: number; x: number; timer: number } | null>(null);
+  const press = useRef<{ t: number; x: number; y: number; timer: number } | null>(null);
+  const swiped = useRef(false);
   const onDown = (e: React.PointerEvent) => {
     if (busyUi) return;
-    const x = e.clientX - (e.currentTarget as HTMLElement).getBoundingClientRect().left;
-    press.current = { t: Date.now(), x, timer: window.setTimeout(() => setHeld(true), 180) };
+    swiped.current = false;
+    press.current = { t: Date.now(), x: e.clientX, y: e.clientY, timer: window.setTimeout(() => setHeld(true), 200) };
   };
   const onUp = (e: React.PointerEvent) => {
     const p = press.current; press.current = null;
     if (!p) return;
     clearTimeout(p.timer);
     const wasHeld = held; setHeld(false);
-    if (wasHeld || Date.now() - p.t > 250) return;
-    const w = (e.currentTarget as HTMLElement).clientWidth;
+    // a tap = short and (almost) still; anything else was a hold or a swipe
+    if (wasHeld || swiped.current || Date.now() - p.t > 300 || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     haptic.selection();
-    if (p.x < w / 3) prev(); else next();
+    if (e.clientX - r.left < r.width * 0.35) prev(); else next();
   };
-  const cancelPress = () => { if (press.current) clearTimeout(press.current.timer); press.current = null; setHeld(false); };
+  const cancelPress = () => { if (press.current) clearTimeout(press.current.timer); setHeld(false); };
 
   const like = () => {
     if (!story.liked) { setBurst((b) => b + 1); haptic.impact("medium"); } else haptic.selection();
@@ -169,9 +171,11 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
       <motion.div
         className="relative min-h-0 flex-1 touch-none select-none overflow-hidden rounded-b-2xl bg-neutral-950 md:rounded-2xl"
         drag={busyUi ? false : true} dragDirectionLock dragConstraints={{ top: 0, bottom: 0, left: 0, right: 0 }} dragElastic={{ top: 0.25, bottom: 0.6, left: 0.35, right: 0.35 }} dragSnapToOrigin
-        onDragStart={cancelPress}
+        onDragStart={() => { swiped.current = true; cancelPress(); }}
         onDragEnd={(_, i) => {
-          if (Math.abs(i.offset.x) > Math.abs(i.offset.y)) { if (i.offset.x < -70 || i.velocity.x < -500) nextGroup(); else if (i.offset.x > 70 || i.velocity.x > 500) prevGroup(); }
+          swiped.current = Math.hypot(i.offset.x, i.offset.y) > 12;
+          // horizontal swipe steps story by story (and on into the next/previous person at the ends)
+          if (Math.abs(i.offset.x) > Math.abs(i.offset.y)) { if (i.offset.x < -60 || i.velocity.x < -450) { haptic.selection(); next(); } else if (i.offset.x > 60 || i.velocity.x > 450) { haptic.selection(); prev(); } }
           else if (i.offset.y > 110 || i.velocity.y > 600) onClose();
           else if (group.mine && (i.offset.y < -60 || i.velocity.y < -500)) setBusyUi("viewers");
         }}

@@ -18,7 +18,7 @@ type Pt = [number, number]; // normalised 0..1 of the 9:16 frame
 type Stroke = { color: string; width: number; pts: Pt[] }; // width: fraction of frame width
 type TextStyle = "plain" | "pill" | "outline";
 type Layer = { id: string; text: string; emoji: boolean; color: string; style: TextStyle; font: number; x: number; y: number; size: number; rot: number; scale: number };
-type Source = { kind: "photo"; url: string; img: HTMLImageElement } | { kind: "video"; url: string; file: File };
+type Source = { kind: "photo"; url: string; img: HTMLImageElement } | { kind: "video"; url: string; file: File } | { kind: "canvas"; url: string };
 type Mode = "idle" | "draw" | "text" | "sticker";
 
 const COLORS = ["#ffffff", "#000000", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#00c7be", "#007aff", "#af52de", "#ff2d55"];
@@ -30,6 +30,12 @@ const FONTS = [
 ];
 const STICKERS = ["🔥", "🚀", "💻", "⚡️", "🧠", "✅", "❤️", "😂", "😎", "🤯", "👀", "🎉", "💡", "🐛", "☕️", "📱", "🖥️", "⌨️", "🧑‍💻", "👨‍💻", "👩‍💻", "🤖", "🌐", "📦", "🛠️", "⭐️", "💯", "👍", "🙌", "🤝", "📈", "🏆", "🇺🇿", "🎯", "📚", "🕹️"];
 const W = 1080, H = 1920;
+/** Linear backgrounds (135°) for text stories and behind photos. */
+const GRADIENTS: [string, string][] = [
+  ["#833ab4", "#fd1d1d"], ["#f58529", "#dd2a7b"], ["#4f46e5", "#06b6d4"], ["#0f172a", "#334155"], ["#16a34a", "#a3e635"],
+  ["#f43f5e", "#fb923c"], ["#7c3aed", "#ec4899"], ["#0ea5e9", "#22d3ee"], ["#111827", "#7c3aed"], ["#fde047", "#f97316"],
+];
+const gradientCss = (i: number) => `linear-gradient(135deg, ${GRADIENTS[i][0]}, ${GRADIENTS[i][1]})`;
 const uid = () => Math.random().toString(36).slice(2, 9);
 const contrast = (hex: string) => (["#ffffff", "#ffcc00", "#34c759", "#00c7be", "#ff9500"].includes(hex) ? "#000000" : "#ffffff");
 
@@ -71,17 +77,33 @@ function drawLayer(ctx: CanvasRenderingContext2D, l: Layer) {
   ctx.restore();
 }
 
-/** Bakes photo + blurred backdrop + drawing + text/sticker layers into one 1080×1920 JPEG. */
-async function renderStory(img: HTMLImageElement, strokes: Stroke[], layers: Layer[]): Promise<File> {
+/** Bakes background (linear gradient or blurred photo) + photo + drawing + text/sticker layers into one 1080×1920 JPEG. */
+async function renderStory(img: HTMLImageElement | null, bg: number, strokes: Stroke[], layers: Layer[]): Promise<File> {
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-  const iw = img.naturalWidth, ih = img.naturalHeight;
-  const cover = Math.max(W / iw, H / ih), contain = Math.min(W / iw, H / ih);
-  ctx.filter = "blur(48px) brightness(0.7)";
-  ctx.drawImage(img, (W - iw * cover) / 2 - 40, (H - ih * cover) / 2 - 40, iw * cover + 80, ih * cover + 80);
-  ctx.filter = "none";
-  ctx.drawImage(img, (W - iw * contain) / 2, (H - ih * contain) / 2, iw * contain, ih * contain);
+  if (bg >= 0) {
+    const g = ctx.createLinearGradient(0, 0, W, H); // 135° across the frame
+    g.addColorStop(0, GRADIENTS[bg][0]); g.addColorStop(1, GRADIENTS[bg][1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  if (img) {
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const cover = Math.max(W / iw, H / ih);
+    if (bg < 0) {
+      ctx.filter = "blur(48px) brightness(0.7)";
+      ctx.drawImage(img, (W - iw * cover) / 2 - 40, (H - ih * cover) / 2 - 40, iw * cover + 80, ih * cover + 80);
+      ctx.filter = "none";
+    }
+    // on a gradient the photo floats as a rounded card with a margin, like Instagram's "background" mode
+    const fit = Math.min(W / iw, H / ih) * (bg >= 0 ? 0.86 : 1);
+    const dw = iw * fit, dh = ih * fit, dx = (W - dw) / 2, dy = (H - dh) / 2;
+    if (bg >= 0) {
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 20;
+      ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 36); ctx.fillStyle = "#000"; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 36); ctx.clip(); ctx.drawImage(img, dx, dy, dw, dh); ctx.restore();
+    } else ctx.drawImage(img, dx, dy, dw, dh);
+  }
   strokes.forEach((s) => drawStroke(ctx, s, W, H));
   layers.forEach((l) => drawLayer(ctx, l));
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9));
@@ -115,7 +137,7 @@ function Palette({ value, onChange }: { value: string; onChange: (c: string) => 
 
 /* ───────────────────────── camera ───────────────────────── */
 
-function Camera({ onShot, onPick, onClose }: { onShot: (blob: Blob) => void; onPick: () => void; onClose: () => void }) {
+function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => void; onPick: () => void; onText: () => void; onClose: () => void }) {
   const { t } = useT();
   const video = useRef<HTMLVideoElement>(null);
   const [facing, setFacing] = useState<"user" | "environment">("environment");
@@ -151,14 +173,17 @@ function Camera({ onShot, onPick, onClose }: { onShot: (blob: Blob) => void; onP
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
             <ImageIcon className="size-10 text-white/60" />
             <p className="text-sm text-white/75">{t("storyx.noCamera")}</p>
-            <button type="button" onClick={onPick} className="h-11 rounded-full bg-white px-6 text-sm font-semibold text-black active:scale-95">{t("media.gallery")}</button>
+            <div className="flex gap-2">
+              <button type="button" onClick={onPick} className="h-11 rounded-full bg-white px-6 text-sm font-semibold text-black active:scale-95">{t("media.gallery")}</button>
+              <button type="button" onClick={onText} className="h-11 rounded-full bg-white/15 px-6 text-sm font-semibold text-white active:scale-95">Aa {t("storyx.textStory")}</button>
+            </div>
           </div>
         )}
         <AnimatePresence>{flash && <motion.div initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
           <RoundBtn label={t("common.close")} onClick={onClose}><X className="size-6" /></RoundBtn>
           <span className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">{t("storyx.new")}</span>
-          <span className="size-11" />
+          <RoundBtn label={t("storyx.textStory")} onClick={onText}><span className="text-base font-bold">Aa</span></RoundBtn>
         </div>
       </div>
       <div className="flex shrink-0 items-center justify-around px-6 pb-[calc(1.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-5">
@@ -190,7 +215,8 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
   const [overTrash, setOverTrash] = useState(false);
-  const photo = source.kind === "photo";
+  const photo = source.kind !== "video"; // photos and text stories are composited; videos upload as-is
+  const [bg, setBg] = useState(source.kind === "canvas" ? 0 : -1); // -1 = blurred photo backdrop
 
   /* drawing canvas: keep its backing store in sync with the frame size and redraw on change */
   const redraw = useCallback((extra?: Stroke) => {
@@ -275,7 +301,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
   const share = async () => {
     setBusy(true);
     try {
-      const file = photo ? await renderStory(source.img, strokes, layers) : source.file;
+      const file = source.kind === "video" ? source.file : await renderStory(source.kind === "photo" ? source.img : null, bg, strokes, layers);
       await publish(await uploadMedia(file), caption.trim());
       haptic.notify("success");
       toast.success(t("story.published"));
@@ -300,14 +326,22 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
       {/* 9:16 canvas */}
       <div className="relative min-h-0 flex-1 px-0 pt-[calc(var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
         <div ref={frame} className="relative mx-auto aspect-[9/16] h-full max-w-full overflow-hidden rounded-3xl bg-neutral-900 [container-type:inline-size]" {...drawHandlers}
-          style={{ touchAction: "none" }}>
-          {photo ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-              <img src={source.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-2xl" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
-              <img src={source.url} alt="" className="absolute inset-0 size-full object-contain" draggable={false} />
-            </>
+          style={{ touchAction: "none", background: bg >= 0 ? gradientCss(bg) : undefined }}
+          onClick={source.kind === "canvas" && mode === "idle" && !layers.length && !strokes.length ? () => { setDraft({ text: "", color: "#ffffff", style: "plain", font: 0 }); setMode("text"); } : undefined}>
+          {source.kind === "canvas" ? (
+            !layers.length && !strokes.length && mode === "idle" && <p className="absolute inset-0 grid place-items-center px-8 text-center text-[7cqw] font-bold text-white/70">{t("storyx.tapToType")}</p>
+          ) : source.kind === "photo" ? (
+            bg >= 0 ? (
+              // eslint-disable-next-line @next/next/no-img-element -- local object URL
+              <img src={source.url} alt="" className="absolute left-1/2 top-1/2 max-h-[86%] max-w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-[3.3cqw] object-contain shadow-2xl" draggable={false} />
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
+                <img src={source.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-2xl" />
+                {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
+                <img src={source.url} alt="" className="absolute inset-0 size-full object-contain" draggable={false} />
+              </>
+            )
           ) : (
             <video src={source.url} autoPlay loop muted playsInline className="absolute inset-0 size-full object-contain" />
           )}
@@ -328,6 +362,9 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
               {photo && (
                 <div className="flex gap-2">
                   {strokes.length > 0 && <RoundBtn label={t("storyx.undo")} onClick={() => setStrokes((s) => s.slice(0, -1))}><Undo2 className="size-5" /></RoundBtn>}
+                  <RoundBtn label={t("storyx.background")} onClick={() => setBg((b) => (source.kind === "canvas" ? (b + 1) % GRADIENTS.length : b + 1 >= GRADIENTS.length ? -1 : b + 1))}>
+                    <span className="size-6 rounded-full border-2 border-white" style={{ background: bg >= 0 ? gradientCss(bg) : "conic-gradient(#833ab4,#fd1d1d,#fcb045,#22d3ee,#833ab4)" }} />
+                  </RoundBtn>
                   <RoundBtn label={t("storyx.text")} onClick={() => { setDraft({ text: "", color: "#ffffff", style: "plain", font: 0 }); setMode("text"); }}><Type className="size-5" /></RoundBtn>
                   <RoundBtn label={t("storyx.sticker")} onClick={() => setMode("sticker")}><Smile className="size-5" /></RoundBtn>
                   <RoundBtn label={t("storyx.draw")} onClick={() => setMode("draw")}><Pencil className="size-5" /></RoundBtn>
@@ -370,7 +407,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
       <div className="flex shrink-0 items-center gap-2 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
         <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} placeholder={t("story.captionPh")} aria-label={t("story.caption")}
           className="h-12 min-w-0 flex-1 rounded-full bg-white/12 px-5 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white/60" />
-        <button type="button" onClick={share} disabled={busy || mode !== "idle"}
+        <button type="button" onClick={share} disabled={busy || mode !== "idle" || (source.kind === "canvas" && !layers.length && !strokes.length)}
           className="flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-5 pr-4 text-[0.9375rem] font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-60">
           {busy ? <Spinner className="size-4" /> : null}{t("storyx.share")}{!busy && <ArrowRight className="size-4" />}
         </button>
@@ -428,7 +465,7 @@ export function StoryEditor({ open, onClose }: { open: boolean; onClose: () => v
   const [source, setSource] = useState<Source | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
-  const reset = useCallback(() => { setSource((s) => { if (s) URL.revokeObjectURL(s.url); return null; }); }, []);
+  const reset = useCallback(() => { setSource((s) => { if (s && s.kind !== "canvas") URL.revokeObjectURL(s.url); return null; }); }, []);
   const close = useCallback(() => { reset(); onClose(); }, [reset, onClose]);
 
   const fromBlob = async (blob: Blob, file?: File) => {
@@ -454,7 +491,7 @@ export function StoryEditor({ open, onClose }: { open: boolean; onClose: () => v
           <div className="h-full w-full max-w-[480px]">
             {source
               ? <Editor key={source.url} source={source} onBack={reset} onDone={close} />
-              : <CameraStage onShot={(b) => void fromBlob(b)} onPick={() => input.current?.click()} onClose={close} />}
+              : <CameraStage onShot={(b) => void fromBlob(b)} onPick={() => input.current?.click()} onText={() => setSource({ kind: "canvas", url: `canvas-${Date.now()}` })} onClose={close} />}
           </div>
         </motion.div>
       )}
@@ -462,7 +499,7 @@ export function StoryEditor({ open, onClose }: { open: boolean; onClose: () => v
   );
 }
 
-function CameraStage(props: { onShot: (blob: Blob) => void; onPick: () => void; onClose: () => void }) {
+function CameraStage(props: { onShot: (blob: Blob) => void; onPick: () => void; onText: () => void; onClose: () => void }) {
   useBackButton(props.onClose);
   return <Camera {...props} />;
 }
