@@ -3,7 +3,9 @@ import { MediaGallery } from "@/components/media/media-gallery";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
-import { BadgeCheck, Bookmark, Copy, MoreHorizontal, Pencil, Send, Share2, Trash2 } from "@/components/icons";
+import { ArrowUp, BadgeCheck, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, Trash2 } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
+import type { Key } from "@/i18n";
 import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
@@ -38,9 +40,9 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
   };
 
   return (
-    <div className="flex gap-3">
-      <Avatar name={c.author.name} id={c.author.id} src={c.author.photoUrl ?? undefined} className="size-8 text-[length:calc(0.8125rem*var(--fs-scale))]" />
-      <div className={`min-w-0 flex-1 rounded-lg border bg-card px-3.5 py-2.5 ${solution ? "border-emerald-500/60" : ""}`}>
+    <div className="flex gap-2.5">
+      <Avatar name={c.author.name} id={c.author.id} src={c.author.photoUrl ?? undefined} className="mt-0.5 size-8 text-[length:calc(0.8125rem*var(--fs-scale))]" />
+      <div className={`min-w-0 flex-1 rounded-2xl rounded-tl-md px-3.5 py-2.5 ${solution ? "bg-emerald-500/10 ring-1 ring-emerald-500/50" : "bg-secondary"}`}>
         <p className="flex flex-wrap items-center gap-x-1.5 text-[length:calc(0.84375rem*var(--fs-scale))] font-semibold">{c.author.name} <span className="font-normal text-muted-foreground">· {timeAgo(c.createdAt)}</span>
           {solution && <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[length:calc(0.71875rem*var(--fs-scale))] font-semibold text-emerald-600 dark:text-emerald-400"><BadgeCheck className="size-3.5" /> {t("solution.badge")}</span>}
         </p>
@@ -101,19 +103,33 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
     if (ok) removePost(post.id).then(() => { haptic.notify("warning"); onClose(); }).catch(err);
   };
 
+  const words = post ? post.body.trim().split(/\s+/).length : 0;
+  const minutes = Math.max(1, Math.round(words / 200));
+
+  const replyBar = post && (
+    <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex shrink-0 items-center gap-2 border-t border-border bg-background px-3 py-2.5">
+      <Input
+        value={text} onChange={(e) => setText(e.target.value)} placeholder={t("comment.ph")} aria-label={t("comment.ph")} enterKeyHint="send" maxLength={2000}
+        className="h-11 flex-1 rounded-full border-transparent bg-secondary px-4"
+      />
+      <Button type="submit" size="icon-lg" className="size-11 shrink-0 rounded-full" disabled={!text.trim() || sending} noHaptic aria-label={t("comment.send")}><ArrowUp className="size-5" /></Button>
+    </form>
+  );
+
   return (
     <Drawer open={!!postId} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <DrawerContent readProgress>
+      <DrawerContent readProgress footer={replyBar}>
         {post && (
-          <div className="selectable space-y-4 px-4 pb-4 pt-2">
+          <div className="selectable px-4 pb-6 pt-1">
+            {/* author */}
             <div className="flex items-center gap-3">
               <Avatar name={post.author.name} id={post.author.id} src={post.author.photoUrl ?? undefined} className="size-11" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[length:calc(1.0rem*var(--fs-scale))] font-semibold leading-tight">{post.author.name}</p>
-                <p className="truncate text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">{channel ? chText.name(channel.id, channel.name) : ""} · {timeAgo(post.createdAt)}</p>
+                <p className="truncate text-[length:calc(1rem*var(--fs-scale))] font-semibold leading-tight">{post.author.name}</p>
+                <p className="truncate text-[length:calc(0.8125rem*var(--fs-scale))] text-muted-foreground">{[post.author.role, timeAgo(post.createdAt)].filter(Boolean).join(" · ")}</p>
               </div>
               <DropdownMenu
-                trigger={<Button variant="secondary" size="icon" aria-label={t("post.menu")}><MoreHorizontal className="size-[18px]" /></Button>}
+                trigger={<Button variant="ghost" size="icon" className="rounded-full" aria-label={t("post.menu")}><MoreHorizontal className="size-5" /></Button>}
                 items={[
                   { label: t("post.share"), icon: <Share2 className="size-4" />, onSelect: () => sharePost(post.id, post.title) },
                   { label: t("post.copyLink"), icon: <Copy className="size-4" />, onSelect: () => { navigator.clipboard?.writeText(postLink(post.id)); toast.success(t("ed.copied")); } },
@@ -124,26 +140,35 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
                 ]}
               />
             </div>
-            <DrawerTitle className="text-[length:calc(1.375rem*var(--fs-scale))] font-bold leading-tight tracking-tight">{post.title}</DrawerTitle>
-            <Markdown content={post.body} />
-            <MediaGallery media={post.media} />
-            <div className="flex flex-wrap gap-1.5">{post.tags.map((t) => <span key={t} className="text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-primary">#{t}</span>)}</div>
-            <ActionBar post={post} className="-ml-2.5 border-b border-border/70 pb-2" />
 
-            <h2 className="text-[length:calc(0.8125rem*var(--fs-scale))] font-medium uppercase tracking-wide text-muted-foreground">{t("comments")} · {post.commentCount}</h2>
-            <div className="space-y-3">
-              {cStatus !== "ready" && <div className="space-y-2"><Skeleton className="h-16 w-full rounded-lg" /><Skeleton className="h-12 w-4/5 rounded-lg" /></div>}
-              {cStatus === "ready" && comments.length === 0 && <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("comments.empty")}</p>}
-              {cStatus === "ready" && comments.map((c) => <CommentRow key={c.id} c={c} postId={post.id} mine={c.author.id === meId} solution={post.solvedCommentId === c.id} canSolve={mine} />)}
+            {/* meta chips */}
+            <div className="mt-4 flex flex-wrap items-center gap-1.5">
+              {channel && <Badge variant="secondary" className="rounded-full">#{chText.name(channel.id, channel.name)}</Badge>}
+              {post.kind !== "discussion" && <Badge data-kind={post.kind} className="rounded-full">{t(`kind.${post.kind}` as Key)}</Badge>}
+              <span className="inline-flex items-center gap-1 text-[length:calc(0.75rem*var(--fs-scale))] text-muted-foreground"><Clock className="size-3.5" />{t("post.readMin", { n: minutes })}</span>
             </div>
 
-            <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 pt-1">
-              <Input
-                value={text} onChange={(e) => setText(e.target.value)} placeholder={t("comment.ph")} aria-label={t("comment.ph")} enterKeyHint="send" maxLength={2000}
-                className="h-11 flex-1"
-              />
-              <Button type="submit" size="icon-lg" disabled={!text.trim() || sending} noHaptic aria-label={t("comment.send")}><Send className="size-[18px]" /></Button>
-            </form>
+            <DrawerTitle className="mt-3 text-[length:calc(1.5rem*var(--fs-scale))] font-bold leading-[1.2] tracking-tight">{post.title}</DrawerTitle>
+            <div className="mt-3 text-[length:calc(1rem*var(--fs-scale))] leading-[1.65]"><Markdown content={post.body} /></div>
+            {post.media.length > 0 && <MediaGallery media={post.media} className="mt-4" />}
+            {post.tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">{post.tags.map((tag) => <Badge key={tag} variant="outline" className="rounded-full font-mono text-[11px] text-muted-foreground">#{tag}</Badge>)}</div>
+            )}
+
+            <div className="mt-5 rounded-2xl border border-border bg-card px-1.5 py-1">
+              <ActionBar post={post} className="w-full" />
+            </div>
+
+            {/* comments */}
+            <h2 className="mt-6 flex items-center gap-2 text-[length:calc(1rem*var(--fs-scale))] font-semibold">
+              <MessageSquare className="size-4 text-muted-foreground" />{t("comments")}
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{post.commentCount}</span>
+            </h2>
+            <div className="mt-3 space-y-3">
+              {cStatus !== "ready" && <div className="space-y-2"><Skeleton className="h-16 w-full rounded-2xl" /><Skeleton className="h-12 w-4/5 rounded-2xl" /></div>}
+              {cStatus === "ready" && comments.length === 0 && <p className="rounded-2xl bg-secondary/60 px-4 py-6 text-center text-[length:calc(0.875rem*var(--fs-scale))] text-muted-foreground">{t("comments.empty")}</p>}
+              {cStatus === "ready" && comments.map((c) => <CommentRow key={c.id} c={c} postId={post.id} mine={c.author.id === meId} solution={post.solvedCommentId === c.id} canSolve={mine} />)}
+            </div>
           </div>
         )}
       </DrawerContent>

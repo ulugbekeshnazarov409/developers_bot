@@ -91,7 +91,9 @@ function Player({ viewing }: { viewing: number }) {
           initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.18 }}
           className="fixed inset-0 z-[70] flex justify-center bg-black text-white"
         >
-          <div className="relative h-full w-full max-w-[480px] select-none">
+          <motion.div className="relative h-full w-full max-w-[480px] select-none overflow-hidden md:my-4 md:h-[calc(100%-2rem)] md:rounded-3xl"
+            drag={editing == null ? "y" : false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.7 }} dragSnapToOrigin
+            onDragStart={() => setPaused(true)} onDragEnd={(_, info) => { if (info.offset.y > 110 || info.velocity.y > 600) close(); else setPaused(false); }}>
             {story.media.kind === "photo" ? (
               // eslint-disable-next-line @next/next/no-img-element -- signed same-origin stream
               <img key={story.id} src={story.media.url} alt={story.caption} className="absolute inset-0 size-full object-contain" draggable={false} />
@@ -144,7 +146,7 @@ function Player({ viewing }: { viewing: number }) {
                 {story.views != null && <p className="flex items-center gap-1.5 text-sm text-white/80"><Eye className="size-4" />{story.views}</p>}
               </div>
             )}
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </>

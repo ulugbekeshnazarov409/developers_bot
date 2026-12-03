@@ -16,7 +16,7 @@ function Drawer(props: React.ComponentProps<typeof UiDrawer>) {
  * safe-area padding at the bottom.
  */
 /** `readProgress` adds a thin reading-progress bar (scroll position of the body) under the swipe handle. */
-function DrawerContent({ className, children, readProgress, ...props }: React.ComponentProps<typeof UiDrawerContent> & { readProgress?: boolean }) {
+function DrawerContent({ className, children, readProgress, footer, ...props }: React.ComponentProps<typeof UiDrawerContent> & { readProgress?: boolean; /** pinned under the scrolling body (e.g. a reply bar) */ footer?: React.ReactNode }) {
   const [pct, setPct] = useState(0);
   return (
     <UiDrawerContent
@@ -32,6 +32,7 @@ function DrawerContent({ className, children, readProgress, ...props }: React.Co
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         onScroll={readProgress ? (e) => { const el = e.currentTarget; const max = el.scrollHeight - el.clientHeight; setPct(max > 0 ? Math.round((el.scrollTop / max) * 100) : 0); } : undefined}
       >{children}</div>
+      {footer}
     </UiDrawerContent>
   );
 }

@@ -1,0 +1,468 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { toast } from "sonner";
+import { ArrowRight, Check, Image as ImageIcon, Pencil, RefreshCw, Smile, Trash2, Type, Undo2, X } from "@/components/icons";
+import { Spinner } from "@/components/ui/spinner";
+import { useBackButton } from "@/hooks/use-telegram-buttons";
+import { useT } from "@/i18n";
+import { errorText } from "@/lib/error-text";
+import { haptic } from "@/lib/haptics";
+import { UploadError, uploadMedia } from "@/lib/upload";
+import { cn } from "@/lib/utils";
+import { useStories } from "@/store/story-store";
+
+/* ───────────────────────── model ───────────────────────── */
+
+type Pt = [number, number]; // normalised 0..1 of the 9:16 frame
+type Stroke = { color: string; width: number; pts: Pt[] }; // width: fraction of frame width
+type TextStyle = "plain" | "pill" | "outline";
+type Layer = { id: string; text: string; emoji: boolean; color: string; style: TextStyle; font: number; x: number; y: number; size: number; rot: number; scale: number };
+type Source = { kind: "photo"; url: string; img: HTMLImageElement } | { kind: "video"; url: string; file: File };
+type Mode = "idle" | "draw" | "text" | "sticker";
+
+const COLORS = ["#ffffff", "#000000", "#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#00c7be", "#007aff", "#af52de", "#ff2d55"];
+const FONTS = [
+  { css: "700 1em system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", label: "Classic" },
+  { css: "italic 700 1em Georgia, 'Times New Roman', serif", label: "Serif" },
+  { css: "700 1em ui-monospace, 'SF Mono', Menlo, monospace", label: "Mono" },
+  { css: "700 1em 'Brush Script MT', 'Segoe Script', cursive", label: "Script" },
+];
+const STICKERS = ["🔥", "🚀", "💻", "⚡️", "🧠", "✅", "❤️", "😂", "😎", "🤯", "👀", "🎉", "💡", "🐛", "☕️", "📱", "🖥️", "⌨️", "🧑‍💻", "👨‍💻", "👩‍💻", "🤖", "🌐", "📦", "🛠️", "⭐️", "💯", "👍", "🙌", "🤝", "📈", "🏆", "🇺🇿", "🎯", "📚", "🕹️"];
+const W = 1080, H = 1920;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const contrast = (hex: string) => (["#ffffff", "#ffcc00", "#34c759", "#00c7be", "#ff9500"].includes(hex) ? "#000000" : "#ffffff");
+
+/* ───────────────────────── export ───────────────────────── */
+
+function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, w: number, h: number) {
+  if (!s.pts.length) return;
+  ctx.strokeStyle = s.color; ctx.lineWidth = s.width * w; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(s.pts[0][0] * w, s.pts[0][1] * h);
+  for (let i = 1; i < s.pts.length; i++) {
+    const [x0, y0] = s.pts[i - 1], [x1, y1] = s.pts[i];
+    ctx.quadraticCurveTo(x0 * w, y0 * h, ((x0 + x1) / 2) * w, ((y0 + y1) / 2) * h);
+  }
+  if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * w + 0.1, s.pts[0][1] * h);
+  ctx.stroke();
+}
+
+function drawLayer(ctx: CanvasRenderingContext2D, l: Layer) {
+  const px = l.size * W;
+  ctx.save();
+  ctx.translate(l.x * W, l.y * H); ctx.rotate(l.rot); ctx.scale(l.scale, l.scale);
+  ctx.font = l.emoji ? `${px}px system-ui, "Apple Color Emoji", "Noto Color Emoji", sans-serif` : FONTS[l.font].css.replace("1em", `${px}px`);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const lines = l.text.split("\n"), lh = px * 1.22, top = -((lines.length - 1) * lh) / 2;
+  if (l.style === "pill" && !l.emoji) {
+    const wMax = Math.max(...lines.map((s) => ctx.measureText(s).width));
+    const padX = px * 0.45, padY = px * 0.28, bw = wMax + padX * 2, bh = lines.length * lh + padY * 2 - (lh - px);
+    ctx.fillStyle = l.color; ctx.beginPath(); ctx.roundRect(-bw / 2, top - px / 2 - padY, bw, bh, px * 0.35); ctx.fill();
+  }
+  lines.forEach((s, i) => {
+    const y = top + i * lh;
+    if (l.style === "outline" && !l.emoji) { ctx.lineWidth = px * 0.12; ctx.strokeStyle = contrast(l.color); ctx.lineJoin = "round"; ctx.strokeText(s, 0, y); }
+    if (l.style === "plain" && !l.emoji) { ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = px * 0.15; }
+    ctx.fillStyle = l.style === "pill" && !l.emoji ? contrast(l.color) : l.color;
+    ctx.fillText(s, 0, y);
+    ctx.shadowBlur = 0;
+  });
+  ctx.restore();
+}
+
+/** Bakes photo + blurred backdrop + drawing + text/sticker layers into one 1080×1920 JPEG. */
+async function renderStory(img: HTMLImageElement, strokes: Stroke[], layers: Layer[]): Promise<File> {
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  const cover = Math.max(W / iw, H / ih), contain = Math.min(W / iw, H / ih);
+  ctx.filter = "blur(48px) brightness(0.7)";
+  ctx.drawImage(img, (W - iw * cover) / 2 - 40, (H - ih * cover) / 2 - 40, iw * cover + 80, ih * cover + 80);
+  ctx.filter = "none";
+  ctx.drawImage(img, (W - iw * contain) / 2, (H - ih * contain) / 2, iw * contain, ih * contain);
+  strokes.forEach((s) => drawStroke(ctx, s, W, H));
+  layers.forEach((l) => drawLayer(ctx, l));
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.9));
+  if (!blob) throw new Error("render failed");
+  return new File([blob], "story.jpg", { type: "image/jpeg" });
+}
+
+const loadImage = (url: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+
+/* ───────────────────────── small UI bits ───────────────────────── */
+
+function RoundBtn({ label, onClick, children, active, className }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean; className?: string }) {
+  return (
+    <button type="button" aria-label={label} aria-pressed={active} onClick={(e) => { e.stopPropagation(); haptic.selection(); onClick(); }}
+      className={cn("grid size-11 place-items-center rounded-full outline-none transition active:scale-90 focus-visible:ring-2 focus-visible:ring-white", active ? "bg-white text-black" : "bg-black/35 text-white backdrop-blur-sm hover:bg-black/50", className)}>
+      {children}
+    </button>
+  );
+}
+
+function Palette({ value, onChange }: { value: string; onChange: (c: string) => void }) {
+  return (
+    <div className="no-scrollbar flex justify-center gap-2.5 overflow-x-auto px-4 py-2">
+      {COLORS.map((c) => (
+        <button key={c} type="button" aria-label={c} onClick={(e) => { e.stopPropagation(); haptic.selection(); onChange(c); }}
+          className={cn("size-7 shrink-0 rounded-full border-2 transition-transform", value === c ? "scale-125 border-white" : "border-white/60")} style={{ background: c }} />
+      ))}
+    </div>
+  );
+}
+
+/* ───────────────────────── camera ───────────────────────── */
+
+function Camera({ onShot, onPick, onClose }: { onShot: (blob: Blob) => void; onPick: () => void; onClose: () => void }) {
+  const { t } = useT();
+  const video = useRef<HTMLVideoElement>(null);
+  const [facing, setFacing] = useState<"user" | "environment">("environment");
+  const [state, setState] = useState<"starting" | "live" | "denied">("starting");
+  const [flash, setFlash] = useState(false);
+
+  useEffect(() => {
+    let stream: MediaStream | null = null, live = true;
+    if (!navigator.mediaDevices?.getUserMedia) { queueMicrotask(() => setState("denied")); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      .then((s) => { if (!live) { s.getTracks().forEach((x) => x.stop()); return; } stream = s; if (video.current) { video.current.srcObject = s; void video.current.play().catch(() => null); } setState("live"); })
+      .catch(() => live && setState("denied"));
+    return () => { live = false; stream?.getTracks().forEach((x) => x.stop()); };
+  }, [facing]);
+
+  const shoot = () => {
+    const v = video.current;
+    if (!v || !v.videoWidth) return;
+    haptic.impact("medium"); setFlash(true); setTimeout(() => setFlash(false), 140);
+    const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+    const ctx = c.getContext("2d")!;
+    if (facing === "user") { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(v, 0, 0);
+    c.toBlob((b) => b && onShot(b), "image/jpeg", 0.92);
+  };
+
+  return (
+    <div className="relative flex h-full flex-col">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-b-3xl bg-neutral-900">
+        <video ref={video} playsInline muted className={cn("absolute inset-0 size-full object-cover", facing === "user" && "-scale-x-100", state !== "live" && "opacity-0")} />
+        {state === "starting" && <div className="absolute inset-0 grid place-items-center"><Spinner className="size-6 text-white/70" /></div>}
+        {state === "denied" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
+            <ImageIcon className="size-10 text-white/60" />
+            <p className="text-sm text-white/75">{t("storyx.noCamera")}</p>
+            <button type="button" onClick={onPick} className="h-11 rounded-full bg-white px-6 text-sm font-semibold text-black active:scale-95">{t("media.gallery")}</button>
+          </div>
+        )}
+        <AnimatePresence>{flash && <motion.div initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-white" />}</AnimatePresence>
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
+          <RoundBtn label={t("common.close")} onClick={onClose}><X className="size-6" /></RoundBtn>
+          <span className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur-sm">{t("storyx.new")}</span>
+          <span className="size-11" />
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center justify-around px-6 pb-[calc(1.5rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-5">
+        <button type="button" aria-label={t("media.gallery")} onClick={onPick} className="grid size-12 place-items-center rounded-xl border-2 border-white/80 bg-white/10 text-white active:scale-90"><ImageIcon className="size-5" /></button>
+        <button type="button" aria-label={t("storyx.shoot")} disabled={state !== "live"} onClick={shoot}
+          className="grid size-[4.75rem] place-items-center rounded-full border-4 border-white transition active:scale-90 disabled:opacity-40">
+          <span className="size-[3.9rem] rounded-full bg-white" />
+        </button>
+        <button type="button" aria-label={t("storyx.flip")} disabled={state === "denied"} onClick={() => { haptic.selection(); setFacing((f) => (f === "user" ? "environment" : "user")); }}
+          className="grid size-12 place-items-center rounded-full bg-white/15 text-white active:scale-90 disabled:opacity-40"><RefreshCw className="size-5" /></button>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────────────────── editor ───────────────────────── */
+
+function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void; onDone: () => void }) {
+  const { t } = useT();
+  const publish = useStories((s) => s.publish);
+  const frame = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [mode, setMode] = useState<Mode>("idle");
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [layers, setLayers] = useState<Layer[]>([]);
+  const [brush, setBrush] = useState({ color: "#ffffff", width: 0.012 });
+  const [draft, setDraft] = useState<{ id?: string; text: string; color: string; style: TextStyle; font: number } | null>(null);
+  const [caption, setCaption] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [overTrash, setOverTrash] = useState(false);
+  const photo = source.kind === "photo";
+
+  /* drawing canvas: keep its backing store in sync with the frame size and redraw on change */
+  const redraw = useCallback((extra?: Stroke) => {
+    const c = canvas.current, f = frame.current;
+    if (!c || !f) return;
+    const dpr = window.devicePixelRatio || 1, w = f.clientWidth, h = f.clientHeight;
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const ctx = c.getContext("2d")!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    [...strokes, ...(extra ? [extra] : [])].forEach((s) => drawStroke(ctx, s, w, h));
+  }, [strokes]);
+  useEffect(() => { redraw(); const ro = new ResizeObserver(() => redraw()); if (frame.current) ro.observe(frame.current); return () => ro.disconnect(); }, [redraw]);
+
+  const norm = (e: React.PointerEvent): Pt => { const r = frame.current!.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  const live = useRef<Stroke | null>(null);
+  const drawHandlers = mode === "draw" ? {
+    onPointerDown: (e: React.PointerEvent) => { (e.target as Element).setPointerCapture(e.pointerId); live.current = { color: brush.color, width: brush.width, pts: [norm(e)] }; redraw(live.current); },
+    onPointerMove: (e: React.PointerEvent) => { if (!live.current) return; live.current.pts.push(norm(e)); redraw(live.current); },
+    onPointerUp: () => { const s = live.current; live.current = null; if (s) setStrokes((x) => [...x, s]); },
+  } : {};
+
+  /* layer gestures: one finger moves, two fingers scale + rotate; drop on the bin to delete */
+  const gesture = useRef<{ id: string; pts: Map<number, Pt>; start: { l: Layer; a: Pt; b?: Pt }; moved: boolean } | null>(null);
+  const onLayerDown = (l: Layer) => (e: React.PointerEvent) => {
+    if (mode !== "idle") return;
+    e.stopPropagation();
+    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    const p = norm(e);
+    const g = gesture.current?.id === l.id ? gesture.current : { id: l.id, pts: new Map<number, Pt>(), start: { l, a: p }, moved: false };
+    g.pts.set(e.pointerId, p);
+    const arr = [...g.pts.values()];
+    g.start = { l: layers.find((x) => x.id === l.id) ?? l, a: arr[0], b: arr[1] };
+    gesture.current = g;
+    setLayers((xs) => [...xs.filter((x) => x.id !== l.id), xs.find((x) => x.id === l.id)!]); // bring to front
+  };
+  const onLayerMove = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g || !g.pts.has(e.pointerId)) return;
+    g.pts.set(e.pointerId, norm(e));
+    const arr = [...g.pts.values()], s = g.start;
+    let patch: Partial<Layer>;
+    if (arr.length >= 2 && s.b) {
+      const [a, b] = arr, aspect = frame.current ? frame.current.clientHeight / frame.current.clientWidth : 16 / 9;
+      const d0 = Math.hypot(s.b[0] - s.a[0], (s.b[1] - s.a[1]) * aspect), d1 = Math.hypot(b[0] - a[0], (b[1] - a[1]) * aspect);
+      const r0 = Math.atan2((s.b[1] - s.a[1]) * aspect, s.b[0] - s.a[0]), r1 = Math.atan2((b[1] - a[1]) * aspect, b[0] - a[0]);
+      patch = { scale: Math.min(6, Math.max(0.3, s.l.scale * (d1 / (d0 || 1)))), rot: s.l.rot + (r1 - r0), x: s.l.x + ((a[0] + b[0]) / 2 - (s.a[0] + s.b[0]) / 2), y: s.l.y + ((a[1] + b[1]) / 2 - (s.a[1] + s.b[1]) / 2) };
+    } else {
+      const [p] = arr;
+      if (Math.hypot(p[0] - s.a[0], p[1] - s.a[1]) > 0.01) g.moved = true;
+      patch = { x: s.l.x + p[0] - s.a[0], y: s.l.y + p[1] - s.a[1] };
+      const over = p[1] > 0.86 && Math.abs(p[0] - 0.5) < 0.18;
+      if (over !== overTrash) { setOverTrash(over); if (over) haptic.impact("light"); }
+    }
+    if (g.moved || arr.length >= 2) { g.moved = true; setDragging(g.id); }
+    setLayers((xs) => xs.map((x) => (x.id === g.id ? { ...x, ...patch } : x)));
+  };
+  const onLayerUp = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g) return;
+    g.pts.delete(e.pointerId);
+    if (g.pts.size > 0) { const arr = [...g.pts.values()]; g.start = { l: layers.find((x) => x.id === g.id)!, a: arr[0] }; return; }
+    const l = layers.find((x) => x.id === g.id);
+    if (overTrash) { setLayers((xs) => xs.filter((x) => x.id !== g.id)); haptic.notify("warning"); }
+    else if (!g.moved && l && !l.emoji) { setDraft({ id: l.id, text: l.text, color: l.color, style: l.style, font: l.font }); setMode("text"); }
+    gesture.current = null; setDragging(null); setOverTrash(false);
+  };
+
+  const commitText = () => {
+    const d = draft;
+    setMode("idle"); setDraft(null);
+    if (!d) return;
+    const text = d.text.trim();
+    if (!text) { if (d.id) setLayers((xs) => xs.filter((x) => x.id !== d.id)); return; }
+    if (d.id) setLayers((xs) => xs.map((x) => (x.id === d.id ? { ...x, text, color: d.color, style: d.style, font: d.font } : x)));
+    else setLayers((xs) => [...xs, { id: uid(), text, emoji: false, color: d.color, style: d.style, font: d.font, x: 0.5, y: 0.42, size: 0.075, rot: 0, scale: 1 }]);
+  };
+  const addSticker = (s: string) => {
+    setLayers((xs) => [...xs, { id: uid(), text: s, emoji: true, color: "#fff", style: "plain", font: 0, x: 0.5, y: 0.45, size: 0.2, rot: 0, scale: 1 }]);
+    setMode("idle");
+  };
+
+  const share = async () => {
+    setBusy(true);
+    try {
+      const file = photo ? await renderStory(source.img, strokes, layers) : source.file;
+      await publish(await uploadMedia(file), caption.trim());
+      haptic.notify("success");
+      toast.success(t("story.published"));
+      onDone();
+    } catch (e) {
+      haptic.notify("error");
+      toast.error(e instanceof UploadError ? t(e.code === "size" ? "story.tooBig" : "story.badType") : errorText(e));
+    } finally { setBusy(false); }
+  };
+
+  useBackButton(mode !== "idle" ? () => (mode === "text" ? commitText() : setMode("idle")) : onBack);
+
+  const textCss = (l: { color: string; style: TextStyle; font: number }): React.CSSProperties => ({
+    font: FONTS[l.font].css, color: l.style === "pill" ? contrast(l.color) : l.color,
+    background: l.style === "pill" ? l.color : undefined, padding: l.style === "pill" ? "0.28em 0.45em" : undefined, borderRadius: "0.35em",
+    WebkitTextStroke: l.style === "outline" ? `0.12em ${contrast(l.color)}` : undefined, paintOrder: "stroke fill",
+    textShadow: l.style === "plain" ? "0 0.05em 0.3em rgba(0,0,0,.35)" : undefined, lineHeight: 1.22, whiteSpace: "pre", textAlign: "center",
+  });
+
+  return (
+    <div className="relative flex h-full flex-col">
+      {/* 9:16 canvas */}
+      <div className="relative min-h-0 flex-1 px-0 pt-[calc(var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
+        <div ref={frame} className="relative mx-auto aspect-[9/16] h-full max-w-full overflow-hidden rounded-3xl bg-neutral-900 [container-type:inline-size]" {...drawHandlers}
+          style={{ touchAction: "none" }}>
+          {photo ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
+              <img src={source.url} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-2xl" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- local object URL */}
+              <img src={source.url} alt="" className="absolute inset-0 size-full object-contain" draggable={false} />
+            </>
+          ) : (
+            <video src={source.url} autoPlay loop muted playsInline className="absolute inset-0 size-full object-contain" />
+          )}
+          <canvas ref={canvas} className={cn("absolute inset-0 size-full", mode !== "draw" && "pointer-events-none")} />
+
+          {layers.map((l) => (
+            <div key={l.id} onPointerDown={onLayerDown(l)} onPointerMove={onLayerMove} onPointerUp={onLayerUp} onPointerCancel={onLayerUp}
+              className={cn("absolute left-0 top-0 cursor-grab select-none", mode !== "idle" && "pointer-events-none", draft?.id === l.id && "opacity-0", dragging === l.id && overTrash && "opacity-50")}
+              style={{ transform: `translate(${l.x * 100}cqw, ${l.y * 177.78}cqw) translate(-50%, -50%) rotate(${l.rot}rad) scale(${l.scale * (dragging === l.id && overTrash ? 0.6 : 1)})`, fontSize: `${l.size * 100}cqw`, touchAction: "none" }}>
+              {l.emoji ? <span style={{ lineHeight: 1 }}>{l.text}</span> : <span className="inline-block" style={textCss(l)}>{l.text}</span>}
+            </div>
+          ))}
+
+          {/* top tools */}
+          {mode === "idle" && (
+            <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3">
+              <RoundBtn label={t("common.back")} onClick={onBack}><X className="size-6" /></RoundBtn>
+              {photo && (
+                <div className="flex gap-2">
+                  {strokes.length > 0 && <RoundBtn label={t("storyx.undo")} onClick={() => setStrokes((s) => s.slice(0, -1))}><Undo2 className="size-5" /></RoundBtn>}
+                  <RoundBtn label={t("storyx.text")} onClick={() => { setDraft({ text: "", color: "#ffffff", style: "plain", font: 0 }); setMode("text"); }}><Type className="size-5" /></RoundBtn>
+                  <RoundBtn label={t("storyx.sticker")} onClick={() => setMode("sticker")}><Smile className="size-5" /></RoundBtn>
+                  <RoundBtn label={t("storyx.draw")} onClick={() => setMode("draw")}><Pencil className="size-5" /></RoundBtn>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* draw mode chrome */}
+          {mode === "draw" && (
+            <>
+              <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-3">
+                <div className="pointer-events-auto flex gap-2">
+                  <RoundBtn label={t("storyx.undo")} onClick={() => setStrokes((s) => s.slice(0, -1))}><Undo2 className="size-5" /></RoundBtn>
+                  {[0.008, 0.014, 0.024].map((w) => (
+                    <RoundBtn key={w} label={`${w}`} active={brush.width === w} onClick={() => setBrush((b) => ({ ...b, width: w }))}>
+                      <span className="rounded-full bg-current" style={{ width: w * 700, height: w * 700 }} />
+                    </RoundBtn>
+                  ))}
+                </div>
+                <button type="button" onClick={() => setMode("idle")} className="pointer-events-auto h-10 rounded-full bg-white px-4 text-sm font-semibold text-black">{t("common.done")}</button>
+              </div>
+              <div className="pointer-events-auto absolute inset-x-0 bottom-3"><Palette value={brush.color} onChange={(color) => setBrush((b) => ({ ...b, color }))} /></div>
+            </>
+          )}
+
+          {/* bin while dragging a layer */}
+          <AnimatePresence>
+            {dragging && (
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, scale: overTrash ? 1.2 : 1 }} exit={{ opacity: 0, y: 12 }}
+                className={cn("pointer-events-none absolute bottom-6 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full border-2 border-white/80", overTrash ? "bg-destructive" : "bg-black/40")}>
+                <Trash2 className="size-6 text-white" />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* caption + share */}
+      <div className="flex shrink-0 items-center gap-2 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
+        <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} placeholder={t("story.captionPh")} aria-label={t("story.caption")}
+          className="h-12 min-w-0 flex-1 rounded-full bg-white/12 px-5 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white/60" />
+        <button type="button" onClick={share} disabled={busy || mode !== "idle"}
+          className="flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-5 pr-4 text-[0.9375rem] font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-60">
+          {busy ? <Spinner className="size-4" /> : null}{t("storyx.share")}{!busy && <ArrowRight className="size-4" />}
+        </button>
+      </div>
+
+      {/* text editor overlay */}
+      <AnimatePresence>
+        {mode === "text" && draft && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 flex flex-col bg-black/70 backdrop-blur-[2px]">
+            <div className="flex items-center justify-between p-3 pt-[calc(0.75rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))]">
+              <div className="flex gap-2">
+                <RoundBtn label={t("storyx.style")} onClick={() => setDraft((d) => d && { ...d, style: d.style === "plain" ? "pill" : d.style === "pill" ? "outline" : "plain" })}>
+                  <span className={cn("grid size-6 place-items-center rounded-md text-sm font-bold", draft.style === "pill" ? "bg-white text-black" : draft.style === "outline" ? "border border-white" : "")}>A</span>
+                </RoundBtn>
+                <button type="button" onClick={() => setDraft((d) => d && { ...d, font: (d.font + 1) % FONTS.length })}
+                  className="h-11 rounded-full bg-black/35 px-4 text-sm text-white" style={{ font: FONTS[draft.font].css.replace("1em", "15px") }}>{FONTS[draft.font].label}</button>
+              </div>
+              <button type="button" onClick={commitText} className="flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-black"><Check className="size-4" />{t("common.done")}</button>
+            </div>
+            <div className="grid min-h-0 flex-1 place-items-center px-6 [container-type:inline-size]">
+              <textarea autoFocus value={draft.text} onChange={(e) => setDraft((d) => d && { ...d, text: e.target.value })} rows={3} maxLength={160} placeholder={t("storyx.textPh")}
+                className="w-full resize-none bg-transparent text-center outline-none placeholder:text-white/40"
+                style={{ ...textCss(draft), whiteSpace: "pre-wrap", fontSize: "9cqw", background: "transparent", padding: 0, color: draft.style === "pill" ? draft.color : draft.color }} />
+            </div>
+            <div className="pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]"><Palette value={draft.color} onChange={(color) => setDraft((d) => d && { ...d, color })} /></div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* sticker tray */}
+      <AnimatePresence>
+        {mode === "sticker" && (
+          <motion.div className="absolute inset-0 z-10 flex flex-col justify-end bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMode("idle")}>
+            <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "spring", damping: 30, stiffness: 320 }}
+              onClick={(e) => e.stopPropagation()} className="max-h-[60%] overflow-y-auto rounded-t-3xl bg-neutral-900 px-3 pb-[calc(1rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/25" />
+              <div className="grid grid-cols-6 gap-1">
+                {STICKERS.map((s) => (
+                  <button key={s} type="button" onClick={() => { haptic.selection(); addSticker(s); }} className="grid aspect-square place-items-center rounded-2xl text-[2rem] active:scale-90 active:bg-white/10">{s}</button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ───────────────────────── shell ───────────────────────── */
+
+/** Instagram/Telegram-style story creator: live camera (or gallery) → draw, text, stickers, caption → share. */
+export function StoryEditor({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useT();
+  const [source, setSource] = useState<Source | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const reset = useCallback(() => { setSource((s) => { if (s) URL.revokeObjectURL(s.url); return null; }); }, []);
+  const close = useCallback(() => { reset(); onClose(); }, [reset, onClose]);
+
+  const fromBlob = async (blob: Blob, file?: File) => {
+    const url = URL.createObjectURL(blob);
+    if (blob.type.startsWith("video/")) { setSource({ kind: "video", url, file: file ?? new File([blob], "story.mp4", { type: blob.type }) }); return; }
+    try { setSource({ kind: "photo", url, img: await loadImage(url) }); }
+    catch { URL.revokeObjectURL(url); toast.error(t("story.badType")); }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div key="story-editor" role="dialog" aria-modal="true" aria-label={t("storyx.new")}
+          initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }} transition={{ type: "spring", damping: 32, stiffness: 340 }}
+          className="fixed inset-0 z-[70] flex justify-center bg-black text-white">
+          <input ref={input} type="file" accept="image/*,video/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void fromBlob(f, f); e.target.value = ""; }} />
+          <div className="h-full w-full max-w-[480px]">
+            {source
+              ? <Editor key={source.url} source={source} onBack={reset} onDone={close} />
+              : <CameraStage onShot={(b) => void fromBlob(b)} onPick={() => input.current?.click()} onClose={close} />}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function CameraStage(props: { onShot: (blob: Blob) => void; onPick: () => void; onClose: () => void }) {
+  useBackButton(props.onClose);
+  return <Camera {...props} />;
+}
