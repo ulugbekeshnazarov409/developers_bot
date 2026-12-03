@@ -30,7 +30,8 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 const HTML = { parse_mode: "HTML", link_preview_options: { is_disabled: true } };
 
 async function ctxFor(from: TgFrom): Promise<Ctx> {
-  const user = await getUser(from.id);
+  // a DB hiccup must not make the bot go silent: answer as for a new visitor instead
+  const user = await getUser(from.id).catch((e) => { console.error("[bot] getUser", e); return null; });
   return { user, lang: guessLang(user?.language, from.language_code), firstName: from.first_name };
 }
 
