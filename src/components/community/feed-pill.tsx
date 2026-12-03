@@ -14,17 +14,17 @@ type Item = { id: string; label: string };
 export function FeedPill({ items, value, onChange, label, className }: { items: Item[]; value: string; onChange: (id: string) => void; label: string; className?: string }) {
   const lid = useId();
   return (
-    <div role="tablist" aria-label={label} className={cn("pointer-events-auto flex h-11 items-center rounded-full border border-border bg-card p-1 shadow-lg shadow-black/10", className)}>
+    <div role="tablist" aria-label={label} className={cn("pointer-events-auto flex h-11 items-center rounded-pill border border-border bg-card p-1 shadow-lg shadow-black/10", className)}>
       {items.map((it) => {
         const on = it.id === value;
         return (
           <button
             key={it.id} role="tab" type="button" aria-selected={on}
             onClick={() => { if (!on) { haptic.selection(); onChange(it.id); } }}
-            className={cn("relative h-9 rounded-full px-5 text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
+            className={cn("relative h-9 rounded-pill px-5 text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring",
               on ? "text-primary" : "text-muted-foreground active:bg-muted")}
           >
-            {on && <motion.span layoutId={`pill-${lid}`} transition={{ type: "spring", stiffness: 420, damping: 36, mass: 0.9 }} className="absolute inset-0 -z-0 rounded-full bg-primary/12" />}
+            {on && <motion.span layoutId={`pill-${lid}`} transition={{ type: "spring", stiffness: 420, damping: 36, mass: 0.9 }} className="absolute inset-0 -z-0 rounded-pill bg-primary/12" />}
             <span className="relative">{it.label}</span>
           </button>
         );

@@ -12,7 +12,7 @@ import { usePrefs } from "@/store/prefs-store";
  */
 export function AppearanceApplier({ children }: { children: React.ReactNode }) {
   const p = usePrefs();
-  const { theme, accent, customAccent, density, radius, motion, layout, background, sidebar, contrast, focusRing, showMeta, showAvatars, code, type } = p;
+  const { theme, accent, customAccent, density, radius, radiusPx, motion, layout, background, sidebar, contrast, focusRing, showMeta, showAvatars, code, type } = p;
 
   // colour scheme (+ live OS / Telegram theme changes)
   useEffect(() => {
@@ -36,6 +36,12 @@ export function AppearanceApplier({ children }: { children: React.ReactNode }) {
     root.setProperty("--primary", hex);
     root.setProperty("--primary-foreground", onColor(hex));
   }, [accent, customAccent]);
+
+  // fine-tuned radius wins over the preset
+  useEffect(() => {
+    const s = document.documentElement.style;
+    if (radiusPx == null) s.removeProperty("--radius"); else s.setProperty("--radius", `${radiusPx / 16}rem`);
+  }, [radiusPx]);
 
   // discrete preferences → data attributes consumed by CSS
   useEffect(() => {

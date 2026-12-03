@@ -28,6 +28,8 @@ export const prefsSchema = z.object({
   customAccent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   density: z.enum(["compact", "comfortable", "spacious"]),
   radius: z.enum(["sharp", "subtle", "rounded"]),
+  /** Fine-tuned corner radius in px (0–28); overrides the `radius` preset when set. */
+  radiusPx: z.number().min(0).max(28).optional(),
   motion: z.enum(["full", "reduced", "minimal"]),
   layout: z.enum(["standard", "wide", "compact"]),
   background: z.enum(["solid", "contrast"]),

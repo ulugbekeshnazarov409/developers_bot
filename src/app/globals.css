@@ -421,3 +421,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .rich.rich-canvas .ProseMirror code, .rich.rich-canvas .ProseMirror pre { font-family: var(--font-code); }
 .rich.rich-canvas .ProseMirror a { color: var(--primary); text-decoration-color: color-mix(in oklab, var(--primary) 50%, transparent); }
 .rich.rich-canvas .ProseMirror blockquote { background: transparent; border-left: 2px solid var(--primary); border-radius: 0; padding: 0 0 0 0.9rem; font-style: italic; }
+
+/* Pill-shaped chrome (feed switch, chips, tab bar, search) follows the corner-radius setting: fully round at the default,
+   softly squared when the user picks a sharper radius. Avatars keep `rounded-full`. */
+@utility rounded-pill { border-radius: calc(var(--radius) * 3); }

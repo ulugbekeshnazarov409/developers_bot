@@ -28,6 +28,36 @@ function Seg<K extends keyof Prefs>({ prop, options }: { prop: K; options: { id:
   return <TabsBar value={value} onChange={(v) => usePrefs.getState().set({ [prop]: v } as Partial<Prefs>)} items={options.map((o) => ({ id: o.id, label: t(o.key) }))} />;
 }
 
+const PRESET_PX = { sharp: 3, subtle: 8, rounded: 14 } as const;
+
+/** Corner radius: three presets plus a 0–28 px slider, with a live preview of a card, a button and a chip. */
+function RadiusControl() {
+  const { t } = useT();
+  const radius = usePrefs((s) => s.radius);
+  const radiusPx = usePrefs((s) => s.radiusPx);
+  const px = radiusPx ?? PRESET_PX[radius];
+  const preset = radiusPx == null ? radius : (Object.entries(PRESET_PX).find(([, v]) => v === radiusPx)?.[0] ?? "");
+  const { set } = usePrefs.getState();
+  return (
+    <div className="space-y-4">
+      <TabsBar value={preset} onChange={(v) => set({ radius: v as Prefs["radius"], radiusPx: undefined })}
+        items={[{ id: "sharp", label: t("ap.radius.sharp") }, { id: "subtle", label: t("ap.radius.subtle") }, { id: "rounded", label: t("ap.radius.rounded") }]} />
+      <Slider label={t("ap.radius.fine")} value={px} min={0} max={28} step={1} onValueChange={(v) => set({ radiusPx: v })} format={(v) => `${v}px`} />
+      <div aria-hidden className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 transition-[border-radius]">
+        <div className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary/12 text-lg transition-[border-radius]">🚀</div>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="h-2.5 w-3/4 rounded-sm bg-muted transition-[border-radius]" />
+          <div className="flex gap-1.5">
+            <span className="rounded-pill bg-primary px-2.5 py-0.5 text-[11px] font-medium text-primary-foreground transition-[border-radius]">#react</span>
+            <span className="rounded-pill border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground transition-[border-radius]">#next</span>
+          </div>
+        </div>
+        <span className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-[border-radius]">{t("ap.radius.preview")}</span>
+      </div>
+    </div>
+  );
+}
+
 /** Appearance group of the settings hub: the everyday controls up front, the rest one tap away. */
 export function AppearanceSection() {
   const { t } = useT();
@@ -63,6 +93,7 @@ export function AppearanceSection() {
         <Row label="" stack>
           <Slider label={t("ty.size")} value={p.type.baseSize} min={13} max={20} step={0.5} onValueChange={(v) => setType({ baseSize: v })} format={(v) => `${v}px`} />
         </Row>
+        <Row label={t("ap.radius")} stack><RadiusControl /></Row>
         <button type="button" onClick={() => setFonts(true)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left outline-none active:bg-muted focus-visible:bg-muted">
           <Type className="size-[18px] shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1"><span className="block text-[length:calc(0.875rem*var(--fs-scale))] font-medium">{t("set.typography")}</span><span className="t-meta block truncate">{t("set.typographyHint")}</span></span>
@@ -78,7 +109,6 @@ export function AppearanceSection() {
         <CollapsibleContent className="space-y-5 pt-2">
           <Group>
             <Row label={t("ap.density")} stack><Seg prop="density" options={[{ id: "compact", key: "ap.density.compact" }, { id: "comfortable", key: "ap.density.comfortable" }, { id: "spacious", key: "ap.density.spacious" }]} /></Row>
-            <Row label={t("ap.radius")} stack><Seg prop="radius" options={[{ id: "sharp", key: "ap.radius.sharp" }, { id: "subtle", key: "ap.radius.subtle" }, { id: "rounded", key: "ap.radius.rounded" }]} /></Row>
             <Row label={t("ap.motion")} hint={t("ap.motion.hint")} stack><Seg prop="motion" options={[{ id: "full", key: "ap.motion.full" }, { id: "reduced", key: "ap.motion.reduced" }, { id: "minimal", key: "ap.motion.minimal" }]} /></Row>
             <Row label={t("ap.showMeta")}><Switch checked={p.showMeta} onCheckedChange={(v) => set({ showMeta: v })} aria-label={t("ap.showMeta")} /></Row>
             <Row label={t("ap.showAvatars")}><Switch checked={p.showAvatars} onCheckedChange={(v) => set({ showAvatars: v })} aria-label={t("ap.showAvatars")} /></Row>
