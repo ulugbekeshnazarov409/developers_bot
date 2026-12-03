@@ -49,19 +49,19 @@ export function DeveloperRow({ m }: { m: Member }) {
   const { t } = useT();
   const toggleFollow = useCommunity((s) => s.toggleFollow);
   return (
-    <div className="hairline-b flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50">
+    <div className="hairline-b flex items-start gap-3 px-4 py-4 transition-colors hover:bg-secondary/50">
       <Link href={`/developers/${m.id}`} className="avatar-slot shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={m.name}>
-        <Avatar name={m.name} id={m.id} src={m.photoUrl ?? undefined} className="size-10" />
+        <Avatar name={m.name} id={m.id} src={m.photoUrl ?? undefined} className="size-12" />
       </Link>
       <Link href={`/developers/${m.id}`} className="min-w-0 flex-1 outline-none">
         <span className="flex items-center gap-2">
-          <span className="truncate font-medium leading-tight">{m.name}</span>
-          {LEVEL_KEY[m.level] && <Badge variant="outline">{t(LEVEL_KEY[m.level])}</Badge>}
+          <span className="truncate text-[length:calc(1rem*var(--fs-scale))] font-semibold leading-tight">{m.name}</span>
+          {LEVEL_KEY[m.level] && <Badge variant="outline" className="shrink-0">{t(LEVEL_KEY[m.level])}</Badge>}
         </span>
         <span className="t-meta mt-0.5 block truncate">{m.role || "Developer"}{m.city ? ` · ${m.city}` : ""}{m.distanceKm != null ? ` · ${t("dev.kmAway", { n: m.distanceKm })}` : ""} · {t("dev.reputation").toLowerCase()} {m.reputation}</span>
         {m.stack.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1">{m.stack.slice(0, 4).map((s) => <span key={s} className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[length:calc(0.6875rem*var(--fs-scale))] text-text-2">{s}</span>)}</span>}
       </Link>
-      <Button size="sm" variant={m.following ? "ghost" : "outline"} aria-pressed={m.following} onClick={() => { haptic.selection(); toggleFollow(m.id); }}>{m.following ? t("mem.following") : t("mem.follow")}</Button>
+      <Button size="sm" className="h-8 rounded-full px-4" variant={m.following ? "secondary" : "default"} aria-pressed={m.following} onClick={() => { haptic.selection(); toggleFollow(m.id); }}>{m.following ? t("mem.following") : t("mem.follow")}</Button>
     </div>
   );
 }

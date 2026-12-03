@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { gradientCss } from "@/lib/channel-theme";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
-import { UnderlineTabs } from "@/components/kit/tabs";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
 import { useT, type Key } from "@/i18n";
 import { api } from "@/lib/api";
@@ -21,7 +21,7 @@ type Tab = "upcoming" | "past" | "mine";
 function DateBlock({ ts, lang, id }: { ts: number; lang: "uz" | "en" | "ru"; id: string }) {
   const d = new Date(ts);
   return (
-    <div className="chan-tile grid size-14 shrink-0 place-items-center rounded-lg border border-border bg-secondary text-center leading-none" style={{ "--g": gradientCss(id) } as React.CSSProperties}>
+    <div className="chan-tile grid size-14 shrink-0 place-items-center rounded-2xl border border-border bg-secondary text-center leading-none" style={{ "--g": gradientCss(id) } as React.CSSProperties}>
       <div>
         <p className="font-mono text-[length:calc(0.625rem*var(--fs-scale))] uppercase opacity-80">{d.toLocaleDateString(lang === "uz" ? "uz-UZ" : lang, { month: "short" }).replace(".", "")}</p>
         <p className="t-display mt-0.5 leading-none tabular-nums">{d.getDate()}</p>
@@ -50,7 +50,7 @@ export function EventsView() {
   return (
     <>
       <AppBar title={t("ev.title")} />
-      <UnderlineTabs layoutId="ev-tabs" value={tab} onChange={(v) => setTab(v as Tab)} items={[{ id: "upcoming", label: t("ev.upcoming") }, { id: "past", label: t("ev.past") }, { id: "mine", label: t("ev.mine"), count: upcoming.filter((e) => e.rsvp).length || undefined }]} />
+      <ChipRow value={tab} onChange={(v) => setTab(v as Tab)} items={[{ id: "upcoming", label: t("ev.upcoming") }, { id: "past", label: t("ev.past") }, { id: "mine", label: t("ev.mine"), count: upcoming.filter((e) => e.rsvp).length || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!rows && <ListSkeleton rows={4} media="square" />}
         {rows?.map((e) => (
@@ -65,7 +65,7 @@ export function EventsView() {
               </span>
             </button>
             </div>
-            {tab !== "past" && <Button size="sm" className="mt-3 w-full sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
+            {tab !== "past" && <Button size="sm" className="mt-3 h-9 w-full rounded-full sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
           </div>
         ))}
         {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} />}

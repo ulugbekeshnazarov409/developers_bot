@@ -6,10 +6,10 @@ import { Search, X } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { FeedPill } from "./feed-pill";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useT, type Key } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import type { FeedKey } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import { useUi } from "@/store/ui-store";
 import { PostList } from "./post-list";
 import { RightRail } from "./right-rail";
@@ -34,21 +34,7 @@ export function HomeView() {
 
   const chips = (
     <>
-        <div role="group" aria-label={t("feed.filters")} className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2.5 pt-16 md:pt-2.5">
-          {CHIPS.map((c) => {
-            const on = feed === c.id;
-            return (
-              <button
-                key={c.id} type="button" aria-pressed={on}
-                onClick={() => { haptic.selection(); setFeed(on ? "foryou" : c.id); }}
-                className={cn("h-8 shrink-0 rounded-full border px-3.5 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                  on ? "border-transparent bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground active:bg-muted")}
-              >
-                {t(c.key)}
-              </button>
-            );
-          })}
-        </div>
+      <ChipRow toggle label={t("feed.filters")} className="pb-2.5 pt-16 md:pt-2.5" items={CHIPS.map((c) => ({ id: c.id, label: t(c.key) }))} value={feed} onChange={(v) => setFeed((v || "foryou") as FeedKey)} />
         {tag && (
           <div className="hairline-b flex items-center gap-2 px-4 py-2">
             <span className="t-meta">{t("feed.tag")}</span>

@@ -1,12 +1,12 @@
 "use client";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
+import { SearchField } from "@/components/kit/search-field";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "@/components/icons";
 import { EmptyState } from "@/components/kit/empty-state";
 import { AppBar } from "@/components/app-bar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { UnderlineTabs } from "@/components/kit/tabs";
 import { useT } from "@/i18n";
 import { api } from "@/lib/api";
 import type { SearchResults } from "@/lib/types";
@@ -52,17 +52,13 @@ export function ExploreView() {
   return (
     <>
       <AppBar title={t("ex.title")} />
-      <div className="hairline-b px-4 py-2.5">
-        <InputGroup>
-          <InputGroupAddon><Search /></InputGroupAddon>
-          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ex.search")} aria-label={t("ex.search")} />
-          {q && <InputGroupAddon align="inline-end"><InputGroupButton size="icon-xs" aria-label={t("search.clear")} onClick={() => setQ("")}><X /></InputGroupButton></InputGroupAddon>}
-        </InputGroup>
-      </div>
-      <UnderlineTabs layoutId="explore-tabs" value={tab} onChange={(v) => setTab(v as Tab)} items={[
+      <div className="mx-auto w-full max-w-[var(--feed-w)]">
+        <SearchField className="px-4 pb-1" value={q} onChange={setQ} placeholder={t("ex.search")} />
+        <ChipRow value={tab} onChange={(v) => setTab(v as Tab)} items={[
         { id: "discussions", label: t("ex.tab.discussions"), count: counts.discussions }, { id: "developers", label: t("ex.tab.developers"), count: counts.developers },
         { id: "channels", label: t("ex.tab.channels"), count: counts.channels }, { id: "tags", label: t("ex.tab.tags") },
       ]} />
+      </div>
 
       <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">
         {tab === "discussions" && (active

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AppBar } from "@/components/app-bar";
-import { UnderlineTabs } from "@/components/kit/tabs";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useT } from "@/i18n";
 import { PostList } from "./post-list";
 
@@ -14,7 +14,7 @@ export function DiscussionsView() {
   return (
     <>
       <AppBar title={t("nav.discussions")} />
-      <UnderlineTabs layoutId="disc-tabs" value={tab} onChange={(v) => setTab(v as Tab)} items={[
+      <ChipRow value={tab} onChange={(v) => setTab(v as Tab)} items={[
         { id: "discussion", label: t("feed.discussions") }, { id: "question", label: t("feed.questions") }, { id: "unsolved", label: t("solution.unsolved") },
       ]} />
       <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">

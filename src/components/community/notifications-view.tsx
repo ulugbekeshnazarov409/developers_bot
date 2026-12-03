@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { BadgeCheckFill, Bell, CheckCheck, HeartFill, MessageSquareFill, UserPlus } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/kit/avatar";
-import { UnderlineTabs } from "@/components/kit/tabs";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useT, type Key } from "@/i18n";
 import { timeAgo } from "@/lib/time";
 import type { AppNotification, NotificationType } from "@/lib/types";
@@ -49,25 +49,25 @@ export function NotificationsView() {
   return (
     <>
       <AppBar title={t("nav.notifications")} actions={unread > 0 ? <BarButton label={t("notif.markRead")} onClick={() => useCommunity.getState().markAllRead()}><CheckCheck className="size-[18px]" /></BarButton> : undefined} />
-      <UnderlineTabs layoutId="nf-tabs" value={scope} onChange={(v) => setScope(v as typeof scope)} items={[{ id: "all", label: t("nf.all") }, { id: "unread", label: t("nf.unreadOnly"), count: unread || undefined }]} />
+      <ChipRow value={scope} onChange={(v) => setScope(v as typeof scope)} items={[{ id: "all", label: t("nf.all") }, { id: "unread", label: t("nf.unreadOnly"), count: unread || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!loaded && <ListSkeleton rows={6} />}
         {loaded && total === 0 && <EmptyState className="py-20" icon={<Bell />} description={t("notif.empty")} />}
         {sections.map(([title, rows]) => rows.length > 0 && (
           <section key={title}>
-            <h2 className="t-overline hairline-b bg-secondary/40 px-4 py-2">{title}</h2>
+            <h2 className="px-4 pb-1 pt-4 text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold text-muted-foreground">{title}</h2>
             {rows.map((n) => (
-              <button key={n.id} onClick={() => open(n)} className="hairline-b flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary/50">
+              <button key={n.id} onClick={() => open(n)} className="hairline-b flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50">
                 <span className="relative shrink-0">
-                  <Avatar name={n.actor.name} id={n.actor.id} src={n.actor.photoUrl ?? undefined} className="size-9" />
-                  <span className="absolute -bottom-1 -right-1 grid size-[18px] place-items-center rounded-full border border-border bg-surface text-foreground">{META[n.type].icon}</span>
+                  <Avatar name={n.actor.name} id={n.actor.id} src={n.actor.photoUrl ?? undefined} className="size-11" />
+                  <span className="absolute -bottom-1 -right-1 grid size-[20px] place-items-center rounded-full border border-border bg-surface text-foreground">{META[n.type].icon}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-[length:calc(0.875rem*var(--fs-scale))] leading-snug", !n.read && "font-medium")}>{t(META[n.type].key, { name: n.actor.name })}</span>
+                  <span className={cn("block text-[length:calc(0.9375rem*var(--fs-scale))] leading-snug", !n.read && "font-semibold")}>{t(META[n.type].key, { name: n.actor.name })}</span>
                   {n.post && <span className="t-meta mt-0.5 block truncate">{n.post.title}</span>}
                   <span className="t-meta mt-0.5 block">{timeAgo(n.createdAt)}</span>
                 </span>
-                {!n.read && <span aria-label="unread" className="mt-1.5 size-2 shrink-0 rounded-full bg-foreground" />}
+                {!n.read && <span aria-label="unread" className="mt-2 size-2.5 shrink-0 rounded-full bg-primary" />}
               </button>
             ))}
           </section>

@@ -14,7 +14,7 @@ export function AppBar({ title, leading, actions, back, parent, className }: { t
   const router = useRouter();
   const { t } = useT();
   return (
-    <header className={cn("hairline-b relative z-20 flex h-11 shrink-0 items-center gap-1.5 bg-background px-3 md:h-[52px] md:gap-2 md:px-5", className)}>
+    <header className={cn("relative z-20 flex h-14 shrink-0 items-center gap-1.5 bg-background px-4 md:border-b md:border-border md:h-[52px] md:gap-2 md:px-5", className)}>
       {back && <BarButton label={t("common.back")} onClick={() => router.back()}><ArrowLeft className="size-[18px]" /></BarButton>}
       {leading}
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -24,7 +24,7 @@ export function AppBar({ title, leading, actions, back, parent, className }: { t
             <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-subtle md:block" />
           </>
         )}
-        <h1 className="heading min-w-0 truncate text-[length:calc(0.9375rem*var(--fs-scale)*var(--hs))] font-semibold tracking-tight">{title}</h1>
+        <h1 className="heading min-w-0 truncate text-[length:calc(1.5rem*var(--fs-scale)*var(--hs))] font-bold tracking-tight md:text-[length:calc(0.9375rem*var(--fs-scale)*var(--hs))] md:font-semibold">{title}</h1>
       </div>
       <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
       <span aria-hidden className="mx-1 hidden h-5 w-px bg-border md:block" />

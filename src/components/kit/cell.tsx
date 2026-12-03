@@ -10,7 +10,7 @@ export function Section({ title, footer, className, children }: { title?: string
   return (
     <section className={className}>
       {title && <h2 className="t-overline px-1 pb-2">{title}</h2>}
-      <ItemGroup role="group" className="gap-0! overflow-hidden rounded-lg border border-border bg-card [&>*+*]:border-t [&>*+*]:border-t-border">{children}</ItemGroup>
+      <ItemGroup role="group" className="gap-0! overflow-hidden rounded-2xl border border-border bg-card [&>*+*]:border-t [&>*+*]:border-t-border">{children}</ItemGroup>
       {footer && <p className="t-meta px-1 pt-2">{footer}</p>}
     </section>
   );
@@ -39,7 +39,7 @@ export function Cell({ icon, title, subtitle, trailing, value, chevron, selected
       render={onClick ? <button type="button" /> : undefined}
       aria-pressed={selectable ? !!selected : undefined}
       onClick={onClick ? () => { if (selectable) haptic.selection(); else haptic.impact("light"); onClick(); } : undefined}
-      className={cn("flex-nowrap rounded-none border-0 px-3.5 text-left", onClick && "hover:bg-muted focus-visible:bg-muted focus-visible:ring-0", className)}
+      className={cn("flex-nowrap rounded-none border-0 px-4 py-3.5 text-left", onClick && "hover:bg-muted focus-visible:bg-muted focus-visible:ring-0", className)}
     >
       {icon && <ItemMedia variant="icon" className={cn(selected ? "text-foreground" : "text-muted-foreground", destructive && "text-destructive")}>{icon}</ItemMedia>}
       <ItemContent className="min-w-0 gap-0.5">

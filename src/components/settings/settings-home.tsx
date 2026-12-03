@@ -53,13 +53,13 @@ export function SettingsHome() {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-xl space-y-6 px-4 pb-10 pt-4">
           {me && (
-            <section className="flex items-center gap-3 rounded-lg border border-border bg-card p-3">
-              <Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className="size-12" />
+            <section className="flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4">
+              <Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className="size-14" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold leading-tight">{me.name}</p>
                 <p className="t-meta truncate">{me.username ? `@${me.username}` : t("menu.account")}</p>
               </div>
-              <Button size="sm" variant="outline" className="shrink-0" onClick={() => setEditing(true)} aria-label={t("dev.edit")}><UserPen /><span className="hidden min-[400px]:inline">{t("dev.edit")}</span></Button>
+              <Button size="sm" variant="outline" className="shrink-0 rounded-full" onClick={() => setEditing(true)} aria-label={t("dev.edit")}><UserPen /><span className="hidden min-[400px]:inline">{t("dev.edit")}</span></Button>
             </section>
           )}
 

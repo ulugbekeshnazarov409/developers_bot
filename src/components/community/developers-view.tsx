@@ -1,11 +1,11 @@
 "use client";
 import { EmptyState } from "@/components/kit/empty-state";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { SearchField } from "@/components/kit/search-field";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, Users } from "@/components/icons";
+import { Users } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
-import { TabsBar } from "@/components/kit/tabs";
 import { Button } from "@/components/ui/button";
 import { UserPlus } from "@/components/icons";
 import { api } from "@/lib/api";
@@ -41,13 +41,10 @@ export function DevelopersView() {
   return (
     <>
       <AppBar title={<>{t("dev.title")} <span className="t-meta font-normal">{members.length}</span></>} />
-      <div className="hairline-b"><div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 md:px-5">
-        <InputGroup className="min-w-0 flex-1 basis-48">
-          <InputGroupAddon><Search /></InputGroupAddon>
-          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("mem.search")} aria-label={t("mem.search")} />
-        </InputGroup>
-        <TabsBar layoutId="dev-sort" className="sm:w-80" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "reputation", label: t("ex.sort.reputation") }, { id: "followers", label: t("dev.followers") }, { id: "recent", label: t("ex.sort.recent") }, ...(hasLocation ? [{ id: "nearby", label: t("dev.sort.nearby") }] : [])]} />
-      </div></div>
+      <div className="mx-auto w-full max-w-6xl">
+        <SearchField className="px-4 pb-1 md:px-5" value={q} onChange={setQ} placeholder={t("mem.search")} />
+        <ChipRow className="md:px-5" label={t("dev.title")} value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "reputation", label: t("ex.sort.reputation") }, { id: "followers", label: t("dev.followers") }, { id: "recent", label: t("ex.sort.recent") }, ...(hasLocation ? [{ id: "nearby", label: t("dev.sort.nearby") }] : [])]} />
+      </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="md:hidden">{list.map((m) => <DeveloperRow key={m.id} m={m} />)}</div>
         <div className="mx-auto hidden w-full max-w-6xl grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3 p-5 md:grid">{list.map((m) => <DeveloperCard key={m.id} m={m} />)}</div>

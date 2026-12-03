@@ -1,12 +1,12 @@
 "use client";
 import { EmptyState } from "@/components/kit/empty-state";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { SearchField } from "@/components/kit/search-field";
+import { ChipRow } from "@/components/kit/chip-row";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Hash, Plus, Search, Users } from "@/components/icons";
+import { Hash, Plus, Users } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Button } from "@/components/ui/button";
-import { TabsBar } from "@/components/kit/tabs";
 import { useChannelText, useT } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import type { Channel } from "@/lib/types";
@@ -20,16 +20,16 @@ export function ChannelRow({ c }: { c: Channel }) {
   const router = useRouter();
   const toggleJoin = useCommunity((s) => s.toggleJoin);
   return (
-    <div className="hairline-b flex items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/50">
+    <div className="hairline-b flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50">
       <button onClick={() => router.push(`/channels/${c.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <ChannelTile id={c.id} className="size-10" iconClass="size-[19px]" />
+        <ChannelTile id={c.id} className="size-12" iconClass="size-[22px]" />
         <span className="min-w-0">
-          <span className="block truncate font-medium leading-tight">{chText.name(c.id, c.name)}</span>
+          <span className="block truncate text-[length:calc(1rem*var(--fs-scale))] font-semibold leading-tight">{chText.name(c.id, c.name)}</span>
           <span className="t-meta block truncate">{chText.desc(c.id, c.description) || "—"}</span>
           <span className="t-meta mt-0.5 flex items-center gap-2"><span className="inline-flex items-center gap-1"><Users className="size-3" />{c.members}</span><span>{t("chx.posts", { n: c.posts })}</span></span>
         </span>
       </button>
-      <Button size="sm" variant={c.joined ? "secondary" : "default"} onClick={() => { haptic.selection(); toggleJoin(c.id); }}>{c.joined ? t("ch.joined") : t("ch.join")}</Button>
+      <Button size="sm" className="h-8 rounded-full px-4" variant={c.joined ? "secondary" : "default"} onClick={() => { haptic.selection(); toggleJoin(c.id); }}>{c.joined ? t("ch.joined") : t("ch.join")}</Button>
     </div>
   );
 }
@@ -44,7 +44,6 @@ export function ChannelsView() {
   const openChannel = useUi((s) => s.openChannel);
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<Scope>("all");
-  const [sort, setSort] = useState<"members" | "new">("members");
   const open = useSearchParams().get("open");
   useEffect(() => { if (open) openChannel(open); }, [open, openChannel]);
 
@@ -52,22 +51,16 @@ export function ChannelsView() {
     const needle = q.trim().toLowerCase();
     return channels
       .filter((c) => (scope === "all" || (scope === "mine" ? c.joined : c.mine)) && (!needle || `${chText.name(c.id, c.name)} ${chText.desc(c.id, c.description)}`.toLowerCase().includes(needle)))
-      .sort((a, b) => (sort === "members" ? b.members - a.members : 0));
-  }, [channels, q, scope, sort, chText]);
+      .sort((a, b) => b.members - a.members);
+  }, [channels, q, scope, chText]);
 
   return (
     <>
       <AppBar title={t("ch.title")} actions={<BarButton label={t("chx.new")} onClick={() => setChannelEditor("new")}><Plus className="size-[18px]" /></BarButton>} />
-      <div className="hairline-b px-4 py-2.5"><div className="mx-auto w-full max-w-[var(--feed-w)] space-y-2.5">
-        <InputGroup>
-          <InputGroupAddon><Search /></InputGroupAddon>
-          <InputGroupInput value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("chx.search")} aria-label={t("chx.search")} />
-        </InputGroup>
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]">
-          <TabsBar layoutId="ch-scope" value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.joinedTab") }, { id: "owned", label: t("chx.created") }]} />
-          <TabsBar layoutId="ch-sort" value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "members", label: t("ex.sort.popular") }, { id: "new", label: t("ex.sort.recent") }]} />
-        </div>
-      </div></div>
+      <div className="mx-auto w-full max-w-[var(--feed-w)]">
+        <SearchField className="px-4 pb-1" value={q} onChange={setQ} placeholder={t("chx.search")} />
+        <ChipRow label={t("ch.title")} value={scope} onChange={(v) => setScope(v as Scope)} items={[{ id: "all", label: t("feed.all") }, { id: "mine", label: t("chx.joinedTab") }, { id: "owned", label: t("chx.created") }]} />
+      </div>
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!channels.some((c) => c.mine) && !q && scope === "all" && (
           <button onClick={() => setChannelEditor("new")} className="hairline-b flex w-full items-center gap-3 bg-secondary/40 px-4 py-3 text-left hover:bg-secondary">
