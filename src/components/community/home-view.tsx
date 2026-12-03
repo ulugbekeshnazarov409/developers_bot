@@ -4,6 +4,8 @@ import { X } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { FeedPill } from "./feed-pill";
+import { StoriesRow } from "@/components/stories/stories-row";
+import { StoryViewer } from "@/components/stories/story-viewer";
 import { ChipRow } from "@/components/kit/chip-row";
 import { useT, type Key } from "@/i18n";
 import type { FeedKey } from "@/lib/types";
@@ -38,11 +40,14 @@ export function HomeView() {
   return (
     <div className="flex min-h-0 flex-1">
       <div className="relative flex min-w-0 flex-1 flex-col">
-        {/* Desktop keeps the classic header + tabs; phones get the floating Telegram-style pill below. */}
+        {/* Phones: stories sit above the floating feed pill. Desktop keeps the classic header + tabs. */}
+        <StoriesRow className="shrink-0 pt-[calc(0.5rem+var(--tg-safe-top,0px))] md:hidden" />
         <div className="hidden md:block">
           <AppBar title={t("nav.home")} />
+          <StoriesRow className="border-b border-border py-3" />
           <UnderlineTabs fill layoutId="home-primary" items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
         </div>
+        <div className="relative flex min-h-0 flex-1 flex-col">
         <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex items-center justify-center gap-3 px-3 md:hidden">
           <FeedPill label={t("nav.home")} items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} className="min-w-0 flex-1 max-w-80 [&>button]:flex-1 [&>button]:px-2" />
         </div>
@@ -56,7 +61,9 @@ export function HomeView() {
             empty={feed === "following" ? t("feed.emptyFollowing") : t("feed.emptyFeed")}
           />
         </div>
+        </div>
       </div>
+      <StoryViewer />
       <RightRail onTag={setTag} />
     </div>
   );

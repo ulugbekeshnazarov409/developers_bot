@@ -48,3 +48,7 @@ export type AdminUsers = {
   total: number; pageSize: number;
   items: { id: string; name: string; username: string | null; role: string; level: string; photoUrl: string | null; reputation: number; joined: string; posts: number; comments: number }[];
 };
+
+/** One 24-hour story. `views` is only filled for the author's own stories. */
+export type Story = { id: string; media: PostMedia; caption: string; createdAt: number; expiresAt: number; viewed: boolean; views: number | null };
+export type StoryGroup = { author: { id: string; name: string; photoUrl: string | null }; mine: boolean; seen: boolean; stories: Story[] };

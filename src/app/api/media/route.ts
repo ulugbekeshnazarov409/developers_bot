@@ -8,7 +8,7 @@ import type { PostMedia } from "@/lib/types";
 export const GET = route(async (req): Promise<PostMedia[]> => {
   const me = await requireUser(req);
   const rows = await db.media.findMany({
-    where: { ownerId: me.id, postId: null, createdAt: { gte: new Date(Date.now() - 14 * 24 * 3600_000) } },
+    where: { ownerId: me.id, postId: null, story: null, createdAt: { gte: new Date(Date.now() - 14 * 24 * 3600_000) } },
     orderBy: { createdAt: "desc" }, take: 30,
     select: { id: true, kind: true, width: true, height: true, duration: true },
   });

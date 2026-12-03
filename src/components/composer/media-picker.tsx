@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Check, Image as ImageIcon, Mic, Paperclip, Plus, Video, X } from "@/components/icons";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
@@ -10,6 +10,8 @@ import { useT } from "@/i18n";
 import { api } from "@/lib/api";
 import { haptic } from "@/lib/haptics";
 import { openBot } from "@/lib/share";
+import { errorText } from "@/lib/error-text";
+import { UploadError, uploadMedia } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 import type { PostMedia } from "@/lib/types";
 
@@ -30,6 +32,8 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
   const [open, setOpen] = useState(false);
   const [tray, setTray] = useState<PostMedia[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -37,6 +41,21 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
     api<PostMedia[]>("/media").then((r) => { if (live) { setTray(r); setFailed(false); } }).catch(() => live && setFailed(true));
     return () => { live = false; };
   }, [open]);
+
+  // Gallery pick: upload, then select it right away (respecting the 4-item cap).
+  const upload = async (files: FileList | null) => {
+    const list = Array.from(files ?? []).slice(0, MAX_ATTACH - value.length);
+    if (!list.length) return;
+    setBusy(true);
+    const added: PostMedia[] = [];
+    for (const f of list) {
+      try { added.push(await uploadMedia(f)); }
+      catch (e) { haptic.notify("error"); toast.error(e instanceof UploadError ? t(e.code === "size" ? "story.tooBig" : "story.badType") : errorText(e)); }
+    }
+    if (added.length) { haptic.notify("success"); setTray((tr) => [...added, ...(tr ?? []).filter((x) => !added.some((a) => a.id === x.id))]); onChange([...value, ...added].slice(0, MAX_ATTACH)); }
+    setBusy(false);
+    if (input.current) input.current.value = "";
+  };
 
   const selected = new Set(value.map((m) => m.id));
   const toggle = (m: PostMedia) => {
@@ -67,6 +86,10 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
         <DrawerContent>
           <div className="space-y-3 px-4 pb-4 pt-1">
             <DrawerTitle className="t-display">{t("media.title")}</DrawerTitle>
+            <input ref={input} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => upload(e.target.files)} />
+            <Button type="button" variant="secondary" className="h-11 w-full gap-2 rounded-full" disabled={busy || value.length >= MAX_ATTACH} onClick={() => { haptic.selection(); input.current?.click(); }}>
+              <ImageIcon className="size-4" />{busy ? t("media.uploading") : t("media.gallery")}
+            </Button>
             <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{t("media.hint")}</p>
             {failed ? <p className="text-sm text-muted-foreground">{t("err.load")}</p>
               : !tray ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-square rounded-lg" />)}</div>

@@ -45,6 +45,8 @@ model User {
 
   posts       Post[]
   media       Media[]
+  stories     Story[]
+  storyViews  StoryView[]
   comments    Comment[]
   likes       Like[]
   saves       Save[]
@@ -202,8 +204,36 @@ model Media {
   createdAt DateTime @default(now())
   owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   post      Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  story     Story?
 
   @@unique([ownerId, uniqueId])
   @@index([postId])
   @@index([ownerId, postId, createdAt(sort: Desc)])
+}
+
+/// 24-hour story: one media item plus an optional caption.
+model Story {
+  id        String      @id @default(cuid())
+  authorId  String
+  mediaId   String      @unique
+  caption   String      @default("")
+  createdAt DateTime    @default(now())
+  expiresAt DateTime
+  author    User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media     Media       @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  views     StoryView[]
+
+  @@index([expiresAt])
+  @@index([authorId, createdAt(sort: Desc)])
+}
+
+model StoryView {
+  storyId   String
+  userId    String
+  createdAt DateTime @default(now())
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, userId])
+  @@index([userId])
 }
