@@ -50,6 +50,9 @@ const T = {
   // alerts
   alertsHead: ["🔔 <b>Bildirishnomalar</b>", "🔔 <b>Alerts</b>", "🔔 <b>Уведомления</b>"],
   alertsNone: ["🔔 Hammasi o'qilgan. Yangi narsa yo'q 🎉", "🔔 All caught up. Nothing new 🎉", "🔔 Всё прочитано. Нового нет 🎉"],
+  nStoryReply: ["💬 <b>{name}</b> storyingizga javob yozdi:", "💬 <b>{name}</b> replied to your story:", "💬 <b>{name}</b> ответил(а) на вашу историю:"],
+  nStoryLike: ["❤️ <b>{name}</b> storyingizni yoqtirdi", "❤️ <b>{name}</b> liked your story", "❤️ <b>{name}</b> оценил(а) вашу историю"],
+  bOpenProfile: ["👤 Profilni ochish", "👤 Open profile", "👤 Открыть профиль"],
   nLike: ["❤️ <b>{name}</b> postingizni yoqtirdi", "❤️ <b>{name}</b> liked your post", "❤️ <b>{name}</b> оценил(а) ваш пост"],
   nComment: ["💬 <b>{name}</b> izoh qoldirdi", "💬 <b>{name}</b> commented", "💬 <b>{name}</b> оставил(а) комментарий"],
   nFollow: ["👥 <b>{name}</b> sizni kuzata boshladi", "👥 <b>{name}</b> followed you", "👥 <b>{name}</b> подписался(лась) на вас"],

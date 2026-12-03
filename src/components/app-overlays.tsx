@@ -38,7 +38,8 @@ export function AppOverlays() {
     const sp = getTg()?.initDataUnsafe.start_param;
     if (sp?.startsWith("post_")) openPost(sp.slice(5));
     else if (sp?.startsWith("channel_")) useUi.getState().openChannel(sp.slice(8));
-  }, [ready, openPost]);
+    else if (sp?.startsWith("dev_")) router.push(`/developers/${sp.slice(4)}`);
+  }, [ready, openPost, router]);
 
   // Ask once for permission to message the user through the bot (powers push-style notifications).
   useEffect(() => {

@@ -236,6 +236,8 @@ model Story {
 model StoryView {
   storyId   String
   userId    String
+  /// ❤️ reaction from this viewer
+  liked     Boolean  @default(false)
   createdAt DateTime @default(now())
   story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
