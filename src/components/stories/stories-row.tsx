@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Plus } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,10 +10,44 @@ import { useCommunity } from "@/store/community-store";
 import { useStories } from "@/store/story-store";
 import { StoryEditor } from "./story-editor";
 
-function Ring({ seen, empty, children }: { seen: boolean; empty?: boolean; children: React.ReactNode }) {
+const VB = 64;
+const R = 30.5;
+const C = 2 * Math.PI * R;
+
+/**
+ * Telegram-style segmented ring: one arc per active story, clockwise from 12 o'clock.
+ * Unviewed arcs carry the brand gradient; viewed arcs turn grey and thinner, so you can see at a glance
+ * how many stories someone posted and how many you've already watched.
+ */
+function Ring({ stories, children }: { stories: { viewed: boolean }[] | null; children: React.ReactNode }) {
+  const gid = useId();
+  const n = stories?.length ?? 0;
+  const step = n ? C / n : C;
+  const gap = n > 1 ? Math.min(5, step * 0.35) : 0;
+  const seg = step - gap;
   return (
-    <span className={cn("grid size-[3.75rem] place-items-center rounded-full p-[2.5px]", empty ? "bg-transparent" : seen ? "bg-border" : "bg-gradient-to-tr from-amber-400 via-primary to-fuchsia-500")}>
-      <span className="grid size-full place-items-center rounded-full bg-background p-[2px]">{children}</span>
+    <span className="relative grid size-[3.75rem] place-items-center">
+      {n > 0 && (
+        <svg viewBox={`0 0 ${VB} ${VB}`} aria-hidden className="absolute inset-0 size-full -rotate-90 overflow-visible">
+          <defs>
+            <linearGradient id={gid} x1="0" y1={VB} x2={VB} y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#fbbf24" /><stop offset="50%" stopColor="var(--primary)" /><stop offset="100%" stopColor="#d946ef" />
+            </linearGradient>
+          </defs>
+          {stories!.map((st, i) => {
+            const w = st.viewed ? 1.75 : 2.75;
+            const cap = n > 1 ? w / 2 : 0; // round caps overhang the dash by half the stroke on each end
+            const len = Math.max(0.01, seg - 2 * cap);
+            return (
+              <circle key={i} cx={VB / 2} cy={VB / 2} r={R} fill="none" strokeLinecap={n > 1 ? "round" : "butt"}
+                stroke={st.viewed ? "var(--border-strong)" : `url(#${gid})`} strokeWidth={w}
+                strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-(i * step + gap / 2 + cap)}
+                className="transition-[stroke,stroke-width] duration-300" />
+            );
+          })}
+        </svg>
+      )}
+      <span className="grid size-[calc(100%-9px)] place-items-center overflow-hidden rounded-full">{children}</span>
     </span>
   );
 }
@@ -37,7 +71,7 @@ export function StoriesRow({ className }: { className?: string }) {
         <button type="button" aria-label={mine >= 0 ? t("story.view") : t("story.add")}
           onClick={() => { if (mine >= 0) { haptic.selection(); open(mine); } else create(); }}
           className="rounded-full outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
-          <Ring seen={mine >= 0 ? groups![mine].seen : true} empty={mine < 0}><Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className="size-full" /></Ring>
+          <Ring stories={mine >= 0 ? groups![mine].stories : null}><Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className="size-full" /></Ring>
         </button>
         <button type="button" aria-label={t("story.add")} onClick={create}
           className="absolute right-0 top-9 grid size-5 place-items-center rounded-full border-2 border-background bg-primary text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -49,7 +83,7 @@ export function StoriesRow({ className }: { className?: string }) {
       {others.map(({ g, i }) => (
         <div key={g.author.id} role="listitem" className="flex w-[3.75rem] shrink-0 flex-col items-center gap-1">
           <button type="button" aria-label={g.author.name} onClick={() => { haptic.selection(); open(i); }} className="rounded-full outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
-            <Ring seen={g.seen}><Avatar name={g.author.name} id={g.author.id} src={g.author.photoUrl ?? undefined} className="size-full" /></Ring>
+            <Ring stories={g.stories}><Avatar name={g.author.name} id={g.author.id} src={g.author.photoUrl ?? undefined} className="size-full" /></Ring>
           </button>
           <span className={cn("w-full truncate text-center text-[11px]", g.seen ? "text-muted-foreground" : "font-medium text-foreground")}>{g.author.name.split(" ")[0]}</span>
         </div>
