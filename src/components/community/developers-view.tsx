@@ -1,4 +1,5 @@
 "use client";
+import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/kit/empty-state";
 import { SearchField } from "@/components/kit/search-field";
 import { ChipRow } from "@/components/kit/chip-row";
@@ -46,8 +47,8 @@ export function DevelopersView() {
         <ChipRow className="md:px-5" label={t("dev.title")} value={sort} onChange={(v) => setSort(v as typeof sort)} items={[{ id: "reputation", label: t("ex.sort.reputation") }, { id: "followers", label: t("dev.followers") }, { id: "recent", label: t("ex.sort.recent") }, ...(hasLocation ? [{ id: "nearby", label: t("dev.sort.nearby") }] : [])]} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="md:hidden">{list.map((m) => <DeveloperRow key={m.id} m={m} />)}</div>
-        <div className="mx-auto hidden w-full max-w-6xl grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3 p-5 md:grid">{list.map((m) => <DeveloperCard key={m.id} m={m} />)}</div>
+        <div className="md:hidden">{list.map((m, i) => <Reveal key={m.id} index={i}><DeveloperRow m={m} /></Reveal>)}</div>
+        <div className="mx-auto hidden w-full max-w-6xl grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3 p-5 md:grid">{list.map((m, i) => <Reveal key={m.id} index={i}><DeveloperCard m={m} /></Reveal>)}</div>
         {list.length === 0 && (
           <EmptyState
             icon={<Users />} description={sort === "nearby" ? t("dev.nearbyEmpty") : members.length === 0 ? t("dev.emptyInvite") : t("mem.empty")}

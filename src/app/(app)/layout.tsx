@@ -4,6 +4,7 @@ import { ConfirmProvider } from "@/components/confirm-provider";
 import { DataGate } from "@/components/data-gate";
 import { Guard } from "@/components/guard";
 import { BottomNav } from "@/components/shell/bottom-nav";
+import { PageTransition } from "@/components/motion/page-transition";
 import { SkipLink } from "@/components/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
 
@@ -18,7 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex min-w-0 flex-1 flex-col">
             <main id="main" className="flex min-h-0 flex-1 flex-col">
               <DataGate>
-                {children}
+                <PageTransition>{children}</PageTransition>
                 <AppOverlays />
               </DataGate>
             </main>

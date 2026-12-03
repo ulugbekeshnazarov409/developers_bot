@@ -1,4 +1,6 @@
 "use client";
+import { motion } from "motion/react";
+import { EASE } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useMemo, useState } from "react";
@@ -56,8 +58,8 @@ export function NotificationsView() {
         {sections.map(([title, rows]) => rows.length > 0 && (
           <section key={title}>
             <h2 className="px-4 pb-1 pt-4 text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold text-muted-foreground">{title}</h2>
-            {rows.map((n) => (
-              <button key={n.id} onClick={() => open(n)} className="hairline-b flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50">
+            {rows.map((n, i) => (
+              <motion.button key={n.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE, delay: Math.min(i, 8) * 0.04 }} onClick={() => open(n)} className="hairline-b flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50">
                 <span className="relative shrink-0">
                   <Avatar name={n.actor.name} id={n.actor.id} src={n.actor.photoUrl ?? undefined} className="size-11" />
                   <span className="absolute -bottom-1 -right-1 grid size-[20px] place-items-center rounded-full border border-border bg-surface text-foreground">{META[n.type].icon}</span>
@@ -68,7 +70,7 @@ export function NotificationsView() {
                   <span className="t-meta mt-0.5 block">{timeAgo(n.createdAt)}</span>
                 </span>
                 {!n.read && <span aria-label="unread" className="mt-2 size-2.5 shrink-0 rounded-full bg-primary" />}
-              </button>
+              </motion.button>
             ))}
           </section>
         ))}

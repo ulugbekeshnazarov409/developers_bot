@@ -1,4 +1,5 @@
 "use client";
+import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/kit/empty-state";
 import { SearchField } from "@/components/kit/search-field";
 import { ChipRow } from "@/components/kit/chip-row";
@@ -68,7 +69,7 @@ export function ChannelsView() {
             <span><span className="block font-medium leading-tight">{t("chx.new")}</span><span className="t-meta block">{t("chx.hint")}</span></span>
           </button>
         )}
-        {list.map((c) => <ChannelRow key={c.id} c={c} />)}
+        {list.map((c, i) => <Reveal key={c.id} index={i}><ChannelRow c={c} /></Reveal>)}
         {list.length === 0 && <EmptyState icon={<Hash />} description={t("chx.empty")} />}
       </div>
     </>

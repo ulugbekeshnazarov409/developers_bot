@@ -1,4 +1,5 @@
 "use client";
+import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/kit/empty-state";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -114,7 +115,7 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
         <EmptyState icon={<AlertCircle />} title={t("err.load")} action={<Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>} />
       )}
       <motion.div initial={false} className={list.length ? "pb-24 md:pb-2" : undefined}>
-        {list.map((p) => <div key={p.id} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></div>)}
+        {list.map((p, i) => <Reveal key={p.id} index={i % 20} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></Reveal>)}
       </motion.div>
       <div ref={sentinel} className="py-6 text-center">
         {state?.loadingMore ? <PostSkeleton rows={1} /> : !hasMore && list.length > 0 ? <span className="t-meta inline-flex items-center gap-1"><Check className="size-3.5" /> {t("feed.end")}</span> : null}

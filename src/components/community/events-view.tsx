@@ -1,4 +1,5 @@
 "use client";
+import { Reveal } from "@/components/motion/reveal";
 import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useState } from "react";
@@ -74,8 +75,8 @@ export function EventsView() {
       <ChipRow value={tab} onChange={(v) => setTab(v as Tab)} items={[{ id: "upcoming", label: t("ev.upcoming") }, { id: "past", label: t("ev.past") }, { id: "mine", label: t("ev.mine"), count: upcoming.filter((e) => e.rsvp).length || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!rows && <ListSkeleton rows={4} media="square" />}
-        {rows?.map((e) => (
-          <div key={e.id} className="post-row hairline-b px-4 py-4 transition-colors hover:bg-secondary/50">
+        {rows?.map((e, i) => (
+          <Reveal key={e.id} index={i} className="post-row hairline-b px-4 py-4 transition-colors hover:bg-secondary/50">
            <div className="flex items-start gap-3.5">
             <DateBlock ts={e.date} lang={lang} id={e.id} />
             <button onClick={() => setSelected(e.id)} className="min-w-0 flex-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -87,7 +88,7 @@ export function EventsView() {
             </button>
             </div>
             {tab !== "past" && <Button size="sm" className="mt-3 h-9 w-full rounded-full sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
-          </div>
+          </Reveal>
         ))}
         {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} action={tab !== "past" ? <Button size="sm" className="rounded-full" onClick={() => setEditor("new")}><Plus className="size-4" />{t("evx.new")}</Button> : undefined} />}
       </div>
