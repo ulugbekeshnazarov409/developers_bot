@@ -31,7 +31,7 @@ function Seg<K extends keyof Prefs>({ prop, options }: { prop: K; options: { id:
 const PRESET_PX = { sharp: 3, subtle: 8, rounded: 14 } as const;
 
 /** Corner radius: three presets plus a 0–28 px slider, with a live preview of a card, a button and a chip. */
-function RadiusControl() {
+export function RadiusControl() {
   const { t } = useT();
   const radius = usePrefs((s) => s.radius);
   const radiusPx = usePrefs((s) => s.radiusPx);

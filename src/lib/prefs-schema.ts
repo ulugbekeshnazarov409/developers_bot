@@ -30,6 +30,8 @@ export const prefsSchema = z.object({
   radius: z.enum(["sharp", "subtle", "rounded"]),
   /** Fine-tuned corner radius in px (0–28); overrides the `radius` preset when set. */
   radiusPx: z.number().min(0).max(28).optional(),
+  /** First-run appearance tour (theme · corners · font) finished or skipped. */
+  tourDone: z.boolean().optional(),
   motion: z.enum(["full", "reduced", "minimal"]),
   layout: z.enum(["standard", "wide", "compact"]),
   background: z.enum(["solid", "contrast"]),
