@@ -66,3 +66,11 @@ export function sharePostToStory(id: string, title: string, lang: string, premiu
   });
   return true;
 }
+
+/** Opens an external https link (Telegram's in-app browser when available). */
+export function openExternal(url: string) {
+  const tg = getTg();
+  if (/^https?:\/\/t\.me\//.test(url) && tg?.openTelegramLink) tg.openTelegramLink(url);
+  else if (tg?.openLink) tg.openLink(url);
+  else window.open(url, "_blank", "noopener,noreferrer");
+}

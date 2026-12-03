@@ -39,6 +39,12 @@ model User {
   locationShared Boolean   @default(false)
   /// Synced appearance + typography preferences (validated JSON, see src/lib/prefs-schema.ts)
   preferences    Json?
+  /// Linked GitHub account. `githubVerified` = the member proved ownership (code in their GitHub bio).
+  githubLogin    String?
+  githubVerified Boolean   @default(false)
+  /// Cached public profile snapshot (see src/lib/server/github.ts), refreshed at most every 12 h.
+  githubData     Json?
+  githubSyncedAt DateTime?
   isSeed         Boolean   @default(false)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
