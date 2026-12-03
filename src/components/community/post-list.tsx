@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { AlertCircle, ArrowUp, Check, MessagesSquare } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PullToRefresh } from "@/components/pull-to-refresh";
 import { useDelayed } from "@/hooks/use-delayed";
@@ -21,18 +22,19 @@ export function PostSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div aria-hidden>
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="post-row hairline-b space-y-3 px-4 py-4">
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="size-8 shrink-0 rounded-full" />
-            <div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-3 w-28" /><Skeleton className="h-2.5 w-16" /></div>
-            <Skeleton className="h-5 w-14 rounded-full" />
-          </div>
-          <Skeleton className="h-4 w-11/12" />
-          <div className="space-y-1.5"><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-3/5" /></div>
-          <div className="flex items-center gap-2 pt-1">
-            <Skeleton className="h-5 w-12 rounded-md" /><Skeleton className="h-5 w-14 rounded-md" />
-            <div className="ml-auto flex gap-3"><Skeleton className="h-4 w-9" /><Skeleton className="h-4 w-9" /><Skeleton className="size-4 rounded-full" /></div>
-          </div>
+        <div key={i} className="px-3 py-1.5">
+          <Card className="gap-3 rounded-2xl py-4 shadow-sm">
+            <div className="flex items-center gap-3 px-4">
+              <Skeleton className="size-10 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-3.5 w-32" /><Skeleton className="h-2.5 w-20" /></div>
+              <Skeleton className="h-5 w-16 rounded-full" />
+            </div>
+            <div className="space-y-2 px-4">
+              <Skeleton className="h-4 w-11/12" />
+              <Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" />
+            </div>
+            <div className="mx-4 flex items-center justify-between border-t border-border pt-3"><Skeleton className="h-6 w-12 rounded-full" /><Skeleton className="h-6 w-12 rounded-full" /><Skeleton className="h-6 w-8 rounded-full" /><Skeleton className="h-6 w-8 rounded-full" /></div>
+          </Card>
         </div>
       ))}
     </div>
@@ -100,11 +102,11 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
         </div>
       )}
       {header}
-      {showSkeleton && <div className="feed-frame"><PostSkeleton /></div>}
+      {showSkeleton && <PostSkeleton />}
       {state?.status === "error" && state.ids.length === 0 && (
         <EmptyState icon={<AlertCircle />} title={t("err.load")} action={<Button variant="outline" size="sm" onClick={() => loadFeed(feed, true)}>{t("err.retry")}</Button>} />
       )}
-      <motion.div initial={false} className={list.length ? "feed-frame" : undefined}>
+      <motion.div initial={false} className={list.length ? "pb-2" : undefined}>
         {list.map((p) => <div key={p.id} className="cv-auto"><PostRow post={p} onOpen={openPost} onTag={onTag} onAuthor={(id) => router.push(`/developers/${id}`)} /></div>)}
       </motion.div>
       <div ref={sentinel} className="py-6 text-center">

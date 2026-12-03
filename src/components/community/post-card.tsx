@@ -2,12 +2,14 @@
 import { MediaPreview } from "@/components/media/media-preview";
 import { Markdown } from "@/components/markdown/markdown";
 import { memo, useLayoutEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
 import { Bookmark, BookmarkFill, CheckCircle2, Copy, ExternalLink, Heart, HeartFill, MessageSquare, Share2 } from "@/components/icons";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/kit/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { AnimatedNumber } from "@/components/animated-number";
 import { ContextMenuArea, type MenuEntry } from "@/components/kit/menu";
 import { useChannelText, useT, type Key } from "@/i18n";
@@ -17,18 +19,18 @@ import { haptic } from "@/lib/haptics";
 import { postLink, sharePost } from "@/lib/share";
 import { useCommunity } from "@/store/community-store";
 
-/** Icon + count action (like / comment / bookmark / share) used by rows and the post sheet. */
+/** Icon + count action (like / comment / bookmark / share) built on the shadcn Button; shared by cards and the post sheet. */
 function Action({ label, active, onClick, children, count, tone }: { label: string; active?: boolean; onClick?: () => void; children: React.ReactNode; count?: number; tone?: "like" | "accent" }) {
-  const Comp = onClick ? motion.button : motion.span;
   return (
-    <Comp
-      {...(onClick ? { type: "button" as const, "aria-pressed": active, onClick: (e: React.MouseEvent) => { e.stopPropagation(); onClick(); }, whileTap: { scale: 0.88 } } : {})}
-      aria-label={label}
-      className={cn("flex h-8 items-center gap-1.5 rounded-md px-2 text-[length:calc(0.78125rem*var(--fs-scale))] font-medium tabular-nums text-subtle outline-none transition-colors", onClick && "hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring", active && tone === "like" && "text-destructive", active && tone === "accent" && "text-foreground")}
+    <Button
+      type="button" variant="ghost" size="sm" aria-label={label} aria-pressed={onClick ? active : undefined}
+      onClick={onClick ? (e) => { e.stopPropagation(); onClick(); } : undefined}
+      className={cn("h-9 gap-1.5 rounded-full px-3 text-[length:calc(0.8125rem*var(--fs-scale))] font-medium tabular-nums text-muted-foreground active:scale-95", !onClick && "pointer-events-none",
+        active && tone === "like" && "text-destructive", active && tone === "accent" && "text-primary")}
     >
       {children}
       {count !== undefined && <AnimatedNumber value={count} />}
-    </Comp>
+    </Button>
   );
 }
 
@@ -36,7 +38,7 @@ export function ActionBar({ post, className }: { post: Post; className?: string 
   const { t } = useT();
   const { toggleLike, toggleSave } = useCommunity();
   return (
-    <div className={cn("flex items-center gap-0.5", className)}>
+    <div className={cn("flex items-center justify-between", className)}>
       <Action label={post.liked ? t("post.unlike") : t("post.like")} active={post.liked} tone="like" count={post.likes} onClick={() => { haptic.impact(post.liked ? "light" : "medium"); toggleLike(post.id); }}>
         {post.liked ? <HeartFill className="size-4" /> : <Heart className="size-4" />}
       </Action>
@@ -95,41 +97,49 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
 
   return (
     <ContextMenuArea items={menu}>
-      <article
-        role="link" tabIndex={0} aria-label={post.title}
-        onClick={() => { haptic.impact("light"); onOpen(post.id); }}
-        onKeyDown={(e) => { if (e.key === "Enter") onOpen(post.id); }}
-        className="post-row group hairline-b flex cursor-pointer gap-3 px-4 py-4 outline-none transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/70"
-      >
-        <button type="button" className="avatar-slot h-fit shrink-0 rounded-full outline-none" onClick={(e) => { e.stopPropagation(); onAuthor?.(a.id); }} aria-label={a.name}>
-          <Avatar name={a.name} id={a.id} src={a.photoUrl ?? undefined} className="size-11" />
-        </button>
-        <div className="min-w-0 flex-1">
-          {/* Telegram-style source line: name in the accent colour, time on the right. */}
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="min-w-0 truncate text-[length:calc(1rem*var(--fs-scale))] font-medium text-primary">{a.name}</span>
-            <span className="t-meta shrink-0" suppressHydrationWarning>{timeAgo(post.createdAt)}</span>
-          </div>
-          {(channel || a.role) && (
-            <p className="meta t-meta truncate">{a.role}{a.role && channel ? " · " : ""}{channel && <>#{chText.name(channel.id, channel.name)}</>}</p>
-          )}
+      <div className="px-3 py-1.5">
+        <Card
+          role="link" tabIndex={0} aria-label={post.title}
+          onClick={() => { haptic.impact("light"); onOpen(post.id); }}
+          onKeyDown={(e) => { if (e.key === "Enter") onOpen(post.id); }}
+          className="post-card cursor-pointer gap-3 rounded-2xl py-4 shadow-sm outline-none transition-[box-shadow,transform] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.995]"
+        >
+          <CardHeader className="px-4">
+            <div className="flex items-center gap-3">
+              <button type="button" className="avatar-slot shrink-0 rounded-full outline-none" onClick={(e) => { e.stopPropagation(); onAuthor?.(a.id); }} aria-label={a.name}>
+                <Avatar name={a.name} id={a.id} src={a.photoUrl ?? undefined} className="size-10" />
+              </button>
+              <div className="min-w-0 flex-1">
+                <CardTitle className="truncate text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold">{a.name}</CardTitle>
+                <CardDescription className="meta truncate text-xs" suppressHydrationWarning>{a.role ? `${a.role} · ` : ""}{timeAgo(post.createdAt)}</CardDescription>
+              </div>
+              {channel && <Badge variant="secondary" className="max-w-[40%] shrink-0 truncate">#{chText.name(channel.id, channel.name)}</Badge>}
+            </div>
+          </CardHeader>
 
-          <h3 className="t-title mt-1.5">
-            {post.title}
-            {solved && <CheckCircle2 aria-label={t("post.solved")} className="ml-1.5 inline size-4 -translate-y-px text-success" />}
-          </h3>
-          <ClippedBody body={post.body} onOpen={() => onOpen(post.id)} />
-          {post.media.length > 0 && <MediaPreview media={post.media} />}
+          <CardContent className="space-y-2 px-4">
+            <h3 className="t-title">
+              {post.title}
+              {solved && <CheckCircle2 aria-label={t("post.solved")} className="ml-1.5 inline size-4 -translate-y-px text-success" />}
+            </h3>
+            <ClippedBody body={post.body} onOpen={() => onOpen(post.id)} />
+            {post.media.length > 0 && <MediaPreview media={post.media} />}
+            {(post.kind !== "discussion" || post.tags.length > 0) && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {post.kind !== "discussion" && <Badge data-kind={post.kind}>{t(`kind.${post.kind}` as Key)}</Badge>}
+                {post.tags.map((tag) => (
+                  <Badge key={tag} variant="outline" render={<button type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); onTag?.(tag); }} />} className="cursor-pointer font-mono text-[11px] text-muted-foreground hover:text-foreground">#{tag}</Badge>
+                ))}
+              </div>
+            )}
+          </CardContent>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {post.kind !== "discussion" && <Badge data-kind={post.kind}>{t(`kind.${post.kind}` as Key)}</Badge>}
-            {post.tags.map((tag) => (
-              <button key={tag} type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); onTag?.(tag); }} className="font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-subtle outline-none hover:text-foreground focus-visible:text-foreground">#{tag}</button>
-            ))}
-          </div>
-          <ActionBar post={post} className="-ml-2 mt-1.5" />
-        </div>
-      </article>
+          <Separator className="mx-4 w-auto" />
+          <CardFooter className="border-t-0 bg-transparent px-2 py-0">
+            <ActionBar post={post} className="w-full" />
+          </CardFooter>
+        </Card>
+      </div>
     </ContextMenuArea>
   );
 }

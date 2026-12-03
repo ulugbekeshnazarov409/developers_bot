@@ -1,20 +1,14 @@
 "use client";
 import { useState } from "react";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { Search, X } from "@/components/icons";
+import { X } from "@/components/icons";
 import { AppBar } from "@/components/app-bar";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { FeedPill } from "./feed-pill";
 import { ChipRow } from "@/components/kit/chip-row";
 import { useT, type Key } from "@/i18n";
-import { haptic } from "@/lib/haptics";
 import type { FeedKey } from "@/lib/types";
-import { useUi } from "@/store/ui-store";
 import { PostList } from "./post-list";
 import { RightRail } from "./right-rail";
-
-const SearchSheet = dynamic(() => import("./search-sheet").then((m) => m.SearchSheet), { ssr: false });
 
 /** Two primary feeds sit in the top tab bar; everything else is a one-tap filter chip underneath. */
 const PRIMARY: { id: FeedKey; key: Key }[] = [{ id: "foryou", key: "feed.foryou" }, { id: "following", key: "feed.following" }];
@@ -25,11 +19,8 @@ const CHIPS: { id: FeedKey; key: Key }[] = [
 
 export function HomeView() {
   const { t } = useT();
-  const router = useRouter();
-  const openPost = useUi((s) => s.openPost);
   const [feed, setFeed] = useState<FeedKey>("foryou");
   const [tag, setTag] = useState<string | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
   const isPrimary = PRIMARY.some((p) => p.id === feed);
 
   const chips = (
@@ -53,9 +44,7 @@ export function HomeView() {
           <UnderlineTabs fill layoutId="home-primary" items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex items-center justify-center gap-3 px-3 md:hidden">
-          <FeedPill label={t("nav.home")} items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} className="min-w-0 flex-1 max-w-72 [&>button]:flex-1 [&>button]:px-2" />
-          <button type="button" aria-label={t("common.search")} onClick={() => { haptic.selection(); setSearchOpen(true); }}
-            className="pointer-events-auto grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground shadow-lg shadow-black/10 outline-none active:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><Search className="size-[18px]" /></button>
+          <FeedPill label={t("nav.home")} items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} className="min-w-0 flex-1 max-w-80 [&>button]:flex-1 [&>button]:px-2" />
         </div>
         <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">
           <PostList
@@ -69,10 +58,6 @@ export function HomeView() {
         </div>
       </div>
       <RightRail onTag={setTag} />
-      <SearchSheet
-        open={searchOpen} onClose={() => setSearchOpen(false)} onOpenPost={openPost}
-        onPickChannel={(id) => router.push(`/channels?open=${id}`)} onPickMember={(id) => router.push(`/developers/${id}`)} onPickTag={setTag}
-      />
     </div>
   );
 }
