@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PostSkeleton } from "@/components/community/post-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDelayed } from "@/hooks/use-delayed";
+import { useLive } from "@/hooks/use-live";
 import { useT, type Key } from "@/i18n";
 import { useCommunity } from "@/store/community-store";
 
@@ -17,14 +18,8 @@ export function DataGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { if (useCommunity.getState().status === "idle") load(); }, [load]);
 
-  // Keep the unread badge fresh while the app is visible.
-  useEffect(() => {
-    if (status !== "ready") return;
-    const tick = () => { if (document.visibilityState === "visible") useCommunity.getState().refreshUnread(); };
-    const id = setInterval(tick, 20_000);
-    document.addEventListener("visibilitychange", tick);
-    return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
-  }, [status]);
+  // Realtime: unread badge, open thread's comments, new-post pings (SSE with polling fallback).
+  useLive(status === "ready");
 
   const showSkeleton = useDelayed(status !== "ready" && status !== "error");
   if (status === "ready") return <>{children}</>;

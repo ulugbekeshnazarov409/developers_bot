@@ -37,6 +37,11 @@ type State = {
   loadComments: (postId: string) => Promise<void>;
   loadNotifications: () => Promise<void>;
   refreshUnread: () => Promise<void>;
+  /** realtime: merges comments pushed by /api/live (dedup by id) and bumps the post's counter */
+  ingestComments: (postId: string, items: Comment[]) => void;
+  /** realtime: bumps when someone publishes a post, so the visible feed revalidates */
+  feedPing: number;
+  setUnread: (n: number) => void;
   markAllRead: () => void;
   solve: (postId: string, commentId: string | null) => void;
   load: () => Promise<void>;
@@ -87,7 +92,7 @@ export const useCommunity = create<State>()((set, get) => {
 
   return {
     status: "idle", error: null, me: null, channels: [], posts: [], comments: {}, members: [], events: [],
-    feeds: {}, explore: null, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0, aiLive: false,
+    feeds: {}, explore: null, commentsStatus: {}, notifications: [], notificationsLoaded: false, unread: 0, aiLive: false, feedPing: 0,
 
     load: async () => {
       if (get().status === "loading") return;
@@ -189,6 +194,16 @@ export const useCommunity = create<State>()((set, get) => {
     refreshUnread: async () => {
       try { const r = await api<{ unread: number }>("/notifications?count=1"); set({ unread: r.unread }); } catch { /* offline */ }
     },
+    setUnread: (n) => { if (get().unread !== n) set({ unread: n }); },
+    ingestComments: (postId, items) => {
+      const cur = get().comments[postId];
+      if (!cur) return; // thread not loaded — it will fetch fresh when opened
+      const have = new Set(cur.map((c) => c.id));
+      const add = items.filter((c) => !have.has(c.id));
+      if (!add.length) return;
+      set((s) => ({ comments: { ...s.comments, [postId]: [...(s.comments[postId] ?? []), ...add] } }));
+      patchPost(postId, (p) => ({ ...p, commentCount: p.commentCount + add.length }));
+    },
     markAllRead: () => {
       if (!get().unread) return;
       const prev = get().notifications;
@@ -251,6 +266,7 @@ export const useCommunity = create<State>()((set, get) => {
 
     addComment: async (postId, body) => {
       const c = await api<Comment>(`/posts/${postId}/comments`, { method: "POST", json: { body } });
+      if ((get().comments[postId] ?? []).some((x) => x.id === c.id)) return; // the live stream got here first
       set((s) => ({ comments: { ...s.comments, [postId]: [...(s.comments[postId] ?? []), c] } }));
       patchPost(postId, (p) => ({ ...p, commentCount: p.commentCount + 1 }));
     },

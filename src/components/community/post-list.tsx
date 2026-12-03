@@ -18,7 +18,7 @@ import { useUi } from "@/store/ui-store";
 import { PostRow } from "./post-card";
 import { useRouter } from "next/navigation";
 
-const FEED_REFRESH_MS = 20_000;
+const FEED_REFRESH_MS = 45_000; // fallback cadence; /api/live pings on new posts
 
 /** Placeholder shaped like a PostRow: author line, title, two text lines, tag chips and the action bar. */
 export function PostSkeleton({ rows = 4 }: { rows?: number }) {
@@ -73,6 +73,9 @@ export function PostList({ feed, filter, empty, onTag, className, header }: { fe
     window.addEventListener("online", tick);
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); window.removeEventListener("online", tick); };
   }, [feed, refreshFeed]);
+  // realtime ping from /api/live → revalidate right away instead of waiting for the next tick
+  const ping = useCommunity((s) => s.feedPing);
+  useEffect(() => { if (ping) void refreshFeed(feed); }, [ping, feed, refreshFeed]);
   const fresh = state?.fresh?.length ?? 0;
   useEffect(() => { if (fresh && atTop) showFresh(feed); }, [fresh, atTop, feed, showFresh]); // at the top: insert silently; scrolled down: offer the pill
 
