@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 import { useUi } from "@/store/ui-store";
 import { PostList } from "./post-list";
 import { RightRail } from "./right-rail";
-import { HomeOverview } from "./home-overview";
 
 const SearchSheet = dynamic(() => import("./search-sheet").then((m) => m.SearchSheet), { ssr: false });
 
@@ -64,8 +63,6 @@ export function HomeView() {
             feed={feed}
             filter={tag ? (p) => p.tags.includes(tag) : undefined}
             onTag={setTag}
-            // The dashboard header is desktop-only: on phones the feed starts right under the tabs.
-            header={feed === "foryou" && !tag ? <div className="hidden md:block"><HomeOverview onTag={setTag} /></div> : undefined}
             empty={feed === "following" ? t("feed.emptyFollowing") : t("feed.emptyFeed")}
           />
         </div>
