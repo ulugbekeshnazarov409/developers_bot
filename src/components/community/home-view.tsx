@@ -5,6 +5,7 @@ import { AppBar } from "@/components/app-bar";
 import { UnderlineTabs } from "@/components/kit/tabs";
 import { FeedPill } from "./feed-pill";
 import { StoriesRow } from "@/components/stories/stories-row";
+import { SuggestedFollows } from "@/components/growth/suggested-follows";
 import { AppearanceTour } from "@/components/onboarding/appearance-tour";
 import { ChipRow } from "@/components/kit/chip-row";
 import { useT, type Key } from "@/i18n";
@@ -57,7 +58,7 @@ export function HomeView() {
             feed={feed}
             filter={tag ? (p) => p.tags.includes(tag) : undefined}
             onTag={setTag}
-            header={chips}
+            header={<>{chips}{feed === "foryou" && !tag && <SuggestedFollows />}</>}
             empty={feed === "following" ? t("feed.emptyFollowing") : t("feed.emptyFeed")}
           />
         </div>

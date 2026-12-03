@@ -10,6 +10,7 @@ import { AppBar, BarButton } from "@/components/app-bar";
 import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
 import { GithubCard } from "@/components/github/github-card";
 import { HighlightsRow } from "@/components/stories/highlights-row";
+import { BadgesStrip } from "@/components/growth/badges-strip";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
 import { NAV } from "@/lib/nav";
@@ -187,6 +188,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
 
           {tab === "overview" && (
             <div>
+              {targetId && <BadgesStrip memberId={targetId} isMe={isMe} />}
               {targetId && <GithubCard memberId={targetId} isMe={isMe} />}
               <h3 className="t-overline px-4 pb-1 pt-4">{t("dev.recent")}</h3>
               {recent.length === 0 ? <p className="px-4 py-8 text-text-2">{t("dev.noActivity")}</p> : recent.map((p: Post) => <PostRow key={p.id} post={p} onOpen={openPost} />)}

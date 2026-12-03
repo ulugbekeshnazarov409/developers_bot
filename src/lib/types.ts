@@ -39,6 +39,9 @@ export type Bootstrap = { me: Me; channels: Channel[]; posts: Post[]; nextCursor
 export type ThreadSummary = { tldr: string; points: string[]; answer: string | null };
 export type CodeReview = { verdict: string; issues: { severity: "high" | "medium" | "low"; title: string; detail: string }[]; improved: string | null };
 
+export type Leaderboard = { period: "week" | "month" | "all"; items: { member: Member; points: number; rank: number; me: boolean }[]; me: { points: number; rank: number } | null };
+export type BadgeId = "top10" | "helper" | "popular" | "influencer" | "author" | "talker" | "github" | "supporter" | "firstAnswer" | "firstPost";
+
 export type ReportTarget = "post" | "comment" | "user";
 export type ReportReason = "spam" | "abuse" | "offtopic" | "scam" | "other";
 export type AdminReport = {
