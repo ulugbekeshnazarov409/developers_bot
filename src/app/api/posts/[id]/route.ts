@@ -18,7 +18,7 @@ export const PATCH = route<P>(async (req, { id }) => {
   const existing = await db.post.findUnique({ where: { id }, select: { authorId: true } });
   if (!existing) throw new HttpError(404, "post not found");
   if (existing.authorId !== me.id) throw new HttpError(403, "only the author can edit");
-  const data = await body(req, postSchema.partial());
+  const data = await body(req, postSchema.omit({ mediaIds: true }).partial()); // media is attached at creation only
   return toPost(await db.post.update({ where: { id }, data, include: postInclude(me.id) }));
 });
 

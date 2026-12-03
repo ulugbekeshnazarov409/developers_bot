@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { Author, Comment, CommunityEvent, Me, Member, Post } from "@/lib/types";
 import { isAdmin, type Viewer } from "./auth";
+import { mediaUrl } from "./media";
 
 export const authorSelect = { id: true, name: true, username: true, role: true, photoUrl: true, level: true } satisfies Prisma.UserSelect;
 
@@ -10,13 +11,14 @@ export const postInclude = (viewerId: string) =>
     _count: { select: { likes: true, comments: true } },
     likes: { where: { userId: viewerId }, select: { userId: true } },
     saves: { where: { userId: viewerId }, select: { userId: true } },
+    media: { orderBy: { createdAt: "asc" }, select: { id: true, kind: true, width: true, height: true, duration: true } },
   }) satisfies Prisma.PostInclude;
 
 type PostRow = Prisma.PostGetPayload<{ include: ReturnType<typeof postInclude> }>;
 
 export const toPost = (p: PostRow): Post => ({
   id: p.id, author: p.author, channelId: p.channelId, title: p.title, body: p.body, tags: p.tags,
-  createdAt: p.createdAt.getTime(), likes: p._count.likes, liked: p.likes.length > 0, saved: p.saves.length > 0, commentCount: p._count.comments, solvedCommentId: p.solvedCommentId, kind: p.kind as import("@/lib/types").PostKind,
+  createdAt: p.createdAt.getTime(), likes: p._count.likes, liked: p.likes.length > 0, saved: p.saves.length > 0, commentCount: p._count.comments, solvedCommentId: p.solvedCommentId, media: p.media.map((m) => ({ id: m.id, kind: m.kind as import("@/lib/types").MediaKind, url: mediaUrl(m.id), width: m.width, height: m.height, duration: m.duration })), kind: p.kind as import("@/lib/types").PostKind,
 });
 
 export const commentInclude = { author: { select: authorSelect } } satisfies Prisma.CommentInclude;

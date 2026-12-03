@@ -5,7 +5,7 @@
  */
 import type { IconBaseProps, IconType } from "react-icons";
 import {
-  LuActivity, LuArrowDown, LuArrowLeft, LuArrowRight, LuArrowUp, LuAtSign, LuBadgeCheck, LuBell, LuBold, LuBookOpen, LuBookmark, LuBot, LuBrain, LuBriefcase, LuBug, LuCalendarDays, LuCheck, LuCheckCheck, LuChevronDown, LuChevronLeft, LuChevronRight, LuChevronUp, LuChevronsUpDown, LuCircleAlert, LuCircleCheck, LuCircleHelp, LuCircleUserRound, LuClipboardCopy, LuClock, LuCode, LuCommand, LuCompass, LuCopy, LuCornerDownLeft, LuCpu, LuCrosshair, LuCrown, LuDatabase, LuEllipsis, LuEraser, LuExternalLink, LuEye, LuFileCode, LuFileText, LuGlobe, LuGraduationCap, LuHash, LuHeading, LuHeading1, LuHeading2, LuHeading3, LuHeart, LuHistory, LuHouse, LuImage, LuInfo, LuItalic, LuLanguages, LuLifeBuoy, LuLayers, LuLink2, LuLink2Off, LuList, LuListChecks, LuListOrdered, LuLoaderCircle, LuLogOut, LuMapPin, LuMessageCircle, LuMessageSquare, LuMessageSquarePlus, LuMessagesSquare, LuMinus, LuMonitor, LuMoon, LuOctagonX, LuPalette, LuPanelLeft, LuPencil, LuPhone, LuPlus, LuQuote, LuRedo2, LuRefreshCw, LuRocket, LuRotateCcw, LuSearch, LuSearchCode, LuSend, LuServer, LuSettings, LuShare2, LuShieldCheck, LuSmartphone, LuSmile, LuSquare, LuSquareCode, LuStar, LuStrikethrough, LuSun, LuTable, LuTextSelect, LuTrash2, LuTrendingUp, LuTriangleAlert, LuType, LuUndo2, LuUserPen, LuUserPlus, LuUsers, LuVibrate, LuWandSparkles, LuWifiOff, LuX, LuZap,
+  LuActivity, LuArrowDown, LuArrowLeft, LuArrowRight, LuArrowUp, LuAtSign, LuBadgeCheck, LuBell, LuBold, LuBookOpen, LuBookmark, LuBot, LuBrain, LuBriefcase, LuBug, LuCalendarDays, LuCheck, LuCheckCheck, LuChevronDown, LuChevronLeft, LuChevronRight, LuChevronUp, LuChevronsUpDown, LuCircleAlert, LuCircleCheck, LuCircleHelp, LuCircleUserRound, LuClipboardCopy, LuClock, LuCode, LuCommand, LuCompass, LuCopy, LuCornerDownLeft, LuCpu, LuCrosshair, LuCrown, LuDatabase, LuEllipsis, LuEraser, LuExternalLink, LuEye, LuFileCode, LuFileText, LuGlobe, LuGraduationCap, LuHash, LuHeading, LuHeading1, LuHeading2, LuHeading3, LuHeart, LuHistory, LuHouse, LuImage, LuInfo, LuItalic, LuLanguages, LuLifeBuoy, LuLayers, LuLink2, LuLink2Off, LuList, LuListChecks, LuListOrdered, LuLoaderCircle, LuLogOut, LuMapPin, LuMessageCircle, LuMessageSquare, LuMessageSquarePlus, LuMessagesSquare, LuMic, LuMinus, LuMonitor, LuMoon, LuOctagonX, LuPalette, LuPanelLeft, LuPaperclip, LuPencil, LuPhone, LuPlay, LuPlus, LuQuote, LuRedo2, LuRefreshCw, LuRocket, LuRotateCcw, LuSearch, LuSearchCode, LuSend, LuServer, LuSettings, LuShare2, LuShieldCheck, LuSmartphone, LuSmile, LuSquare, LuSquareCode, LuStar, LuStrikethrough, LuSun, LuTable, LuTextSelect, LuTrash2, LuTrendingUp, LuTriangleAlert, LuType, LuUndo2, LuUserPen, LuUserPlus, LuUsers, LuVibrate, LuVideo, LuWandSparkles, LuWifiOff, LuX, LuZap,
 } from "react-icons/lu";
 
 export type { IconType as LucideIcon, IconType } from "react-icons";
@@ -62,6 +62,10 @@ export {
   LuHistory as History,
   LuHouse as Home,
   LuImage as Image,
+  LuMic as Mic,
+  LuPaperclip as Paperclip,
+  LuPlay as Play,
+  LuVideo as Video,
   LuInfo as Info,
   LuItalic as Italic,
   LuLanguages as Languages,

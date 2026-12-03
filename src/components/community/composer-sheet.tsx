@@ -1,8 +1,9 @@
 "use client";
+import { MediaPicker } from "@/components/composer/media-picker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
-import { AlertCircle, ArrowLeft, Check, Copy, Ellipsis, Hash, Layers, Send, Trash2 as Trash, Type } from "@/components/icons";
+import { AlertCircle, ArrowLeft, Check, Copy, Ellipsis, Hash, Layers, Paperclip, Send, Trash2 as Trash, Type } from "@/components/icons";
 import { CategoryPicker } from "@/components/composer/category-picker";
 import { KindSwitch } from "@/components/composer/kind-switch";
 import { ModeTabs, type EditorMode } from "@/components/composer/mode-tabs";
@@ -23,7 +24,7 @@ import { useT } from "@/i18n";
 import { loadDraft } from "@/lib/draft";
 import { errorText } from "@/lib/error-text";
 import { haptic } from "@/lib/haptics";
-import type { Post, PostKind } from "@/lib/types";
+import type { Post, PostKind, PostMedia } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
@@ -73,6 +74,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
   const [body, setBody] = useState(editing?.body ?? "");
   const [tags, setTags] = useState<string[]>(editing?.tags ?? []);
   const [kind, setKind] = useState<PostKind>(editing?.kind ?? "discussion");
+  const [media, setMedia] = useState<PostMedia[]>([]);
   const [mode, setMode] = useState<EditorMode>("write");
   const [busy, setBusy] = useState(false);
   const [root, setRoot] = useState<HTMLElement | null>(null);
@@ -142,7 +144,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
 
   const discardDraft = async () => {
     if (!(await confirm({ title: t("composer.discardTitle"), description: t("composer.discardDesc"), confirmLabel: t("composer.discard") }))) return;
-    setTitle(""); setBody(""); setTags([]);
+    setTitle(""); setBody(""); setTags([]); setMedia([]);
     await autosave.discard();
     toast(t("composer.discarded"));
   };
@@ -151,7 +153,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
     if (busy) return;
     if (!valid) { haptic.notify("error"); toast.warning(hint); return; }
     setBusy(true);
-    const input = { channelId: targetChannel, title: title.trim(), body: body.trim(), tags, kind };
+    const input = { channelId: targetChannel, title: title.trim(), body: body.trim(), tags, kind, ...(editing ? {} : { mediaIds: media.map((m) => m.id) }) };
     try {
       if (editing) await editPost(editing.id, input);
       else {
@@ -207,6 +209,7 @@ export function ComposerSheet({ open, onClose, onCreated, editing, presetChannel
               <Prop icon={<Type />} label={t("composer.propType")}><KindSwitch value={kind} onChange={setKind} /></Prop>
               <Prop icon={<Layers />} label={t("composer.propChannel")}><CategoryPicker channels={channels} value={targetChannel} onChange={setChannelId} /></Prop>
               <Prop icon={<Hash />} label={t("composer.propTags")}><TagInput value={tags} onChange={setTags} suggestions={suggestions} /></Prop>
+              {!editing && <Prop icon={<Paperclip />} label={t("composer.propMedia")}><MediaPicker value={media} onChange={setMedia} /></Prop>}
             </div>
 
             <div className="flex items-center justify-between border-b border-border">

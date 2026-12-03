@@ -61,8 +61,11 @@ export const POST = route(async (req) => {
   const me = await requireUser(req);
   const data = await body(req, postSchema);
   if (!(await db.channel.findUnique({ where: { id: data.channelId }, select: { id: true } }))) throw new HttpError(404, "channel not found");
+  const { mediaIds, ...fields } = data;
+  // Only the caller's own, still-unattached tray items can be attached.
+  const owned = mediaIds.length ? await db.media.findMany({ where: { id: { in: mediaIds }, ownerId: me.id, postId: null }, select: { id: true } }) : [];
   const [post] = await db.$transaction([
-    db.post.create({ data: { ...data, authorId: me.id }, include: postInclude(me.id) }),
+    db.post.create({ data: { ...fields, authorId: me.id, media: { connect: owned.map((m) => ({ id: m.id })) } }, include: postInclude(me.id) }),
     // Posting in a channel makes you a member of it.
     db.membership.upsert({ where: { userId_channelId: { userId: me.id, channelId: data.channelId } }, create: { userId: me.id, channelId: data.channelId }, update: {} }),
   ]);

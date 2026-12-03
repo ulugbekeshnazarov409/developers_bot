@@ -1,0 +1,93 @@
+"use client";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Check, Image as ImageIcon, Mic, Paperclip, Plus, Video, X } from "@/components/icons";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
+import { EmptyState } from "@/components/kit/empty-state";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useT } from "@/i18n";
+import { api } from "@/lib/api";
+import { haptic } from "@/lib/haptics";
+import { openBot } from "@/lib/share";
+import { cn } from "@/lib/utils";
+import type { PostMedia } from "@/lib/types";
+
+export const MAX_ATTACH = 4;
+
+function Thumb({ m, className }: { m: PostMedia; className?: string }) {
+  if (m.kind === "photo") {
+    // eslint-disable-next-line @next/next/no-img-element -- signed same-origin stream
+    return <img src={m.url} alt="" loading="lazy" className={cn("size-full object-cover", className)} />;
+  }
+  const Icon = m.kind === "voice" ? Mic : Video;
+  return <span className={cn("grid size-full place-items-center bg-muted text-muted-foreground", className)}><Icon className="size-5" /></span>;
+}
+
+/** Media row of the composer: media you sent to the bot waits in a tray; pick up to four to attach. */
+export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange: (v: PostMedia[]) => void }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const [tray, setTray] = useState<PostMedia[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    api<PostMedia[]>("/media").then((r) => { if (live) { setTray(r); setFailed(false); } }).catch(() => live && setFailed(true));
+    return () => { live = false; };
+  }, [open]);
+
+  const selected = new Set(value.map((m) => m.id));
+  const toggle = (m: PostMedia) => {
+    haptic.selection();
+    if (selected.has(m.id)) return onChange(value.filter((x) => x.id !== m.id));
+    if (value.length >= MAX_ATTACH) { haptic.notify("warning"); toast.warning(t("media.max", { n: MAX_ATTACH })); return; }
+    onChange([...value, m]);
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        {value.map((m) => (
+          <span key={m.id} className="group relative size-12 overflow-hidden rounded-lg border border-border">
+            <Thumb m={m} />
+            <button type="button" aria-label={t("media.remove")} onClick={() => onChange(value.filter((x) => x.id !== m.id))}
+              className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-background/90 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="size-3" /></button>
+          </span>
+        ))}
+        {value.length < MAX_ATTACH && (
+          <Button type="button" variant="outline" size="sm" className="h-8 gap-1.5" onClick={() => { haptic.selection(); setOpen(true); }}>
+            {value.length ? <Plus className="size-4" /> : <Paperclip className="size-4" />}{t("media.add")}
+          </Button>
+        )}
+      </div>
+
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerContent>
+          <div className="space-y-3 px-4 pb-4 pt-1">
+            <DrawerTitle className="t-display">{t("media.title")}</DrawerTitle>
+            <p className="text-[length:calc(0.875rem*var(--fs-scale))] text-text-2">{t("media.hint")}</p>
+            {failed ? <p className="text-sm text-muted-foreground">{t("err.load")}</p>
+              : !tray ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="aspect-square rounded-lg" />)}</div>
+              : tray.length === 0 ? <EmptyState icon={<ImageIcon />} title={t("media.empty")} description={t("media.emptyHint")} action={<Button size="sm" onClick={() => openBot()}>{t("media.openBot")}</Button>} />
+              : (
+                <ul className="grid grid-cols-3 gap-2">
+                  {tray.map((m) => (
+                    <li key={m.id}>
+                      <button type="button" onClick={() => toggle(m)} aria-pressed={selected.has(m.id)}
+                        className={cn("relative aspect-square w-full overflow-hidden rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring", selected.has(m.id) ? "border-primary ring-2 ring-primary" : "border-border")}>
+                        <Thumb m={m} />
+                        {selected.has(m.id) && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            <Button className="h-11 w-full" onClick={() => setOpen(false)}>{t("media.done")}{value.length ? ` · ${value.length}` : ""}</Button>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+}

@@ -67,6 +67,8 @@ const T = {
   phoneAsk: ["📱 Telegram raqamingizni profilga ulash uchun pastdagi tugmani bosing. Raqam boshqalarga <b>ko'rsatilmaydi</b>.", "📱 Tap the button below to link your Telegram number. It is <b>never shown</b> to other people.", "📱 Нажмите кнопку ниже, чтобы привязать номер Telegram. Другим он <b>не показывается</b>."],
   locationAsk: ["📍 Yaqin atrofdagi dasturchilarni topish uchun joylashuvingizni yuboring. Faqat ~1 km aniqlikda saqlanadi.", "📍 Send your location to find developers nearby. Only ~1 km precision is stored.", "📍 Отправьте геолокацию, чтобы находить разработчиков рядом. Хранится с точностью ~1 км."],
   phoneSaved: ["✅ Raqam ulandi: <b>{phone}</b>", "✅ Number linked: <b>{phone}</b>", "✅ Номер привязан: <b>{phone}</b>"],
+  mediaSaved: ["📎 <b>Saqlandi.</b> Post yozayotganda <b>Media</b> bo'limidan biriktiring.", "📎 <b>Saved.</b> Attach it from the <b>Media</b> section when you write a post.", "📎 <b>Сохранено.</b> Прикрепите его в разделе <b>Медиа</b> при создании поста."],
+  mediaBig: ["Fayl juda katta. 20 MB gacha yuboring.", "That file is too large. Send one up to 20 MB.", "Файл слишком большой. Отправьте до 20 МБ."],
   phoneOther: ["Bu boshqa odamning kontakti. Faqat o'zingiznikini yuboring.", "That is someone else's contact. Please share your own.", "Это чужой контакт. Отправьте свой."],
   locationSaved: ["✅ Joylashuv saqlandi. Sozlamalardan masofani ko'rsatishni yoqishingiz mumkin.", "✅ Location saved. You can turn on distance sharing in Settings.", "✅ Геолокация сохранена. Показ расстояния можно включить в настройках."],
   // help

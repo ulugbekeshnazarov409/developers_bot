@@ -44,6 +44,7 @@ model User {
   updatedAt  DateTime @updatedAt
 
   posts       Post[]
+  media       Media[]
   comments    Comment[]
   likes       Like[]
   saves       Save[]
@@ -97,6 +98,7 @@ model Post {
   likes     Like[]
   saves     Save[]
   notifications Notification[]
+  media     Media[]
 
   @@index([channelId, createdAt(sort: Desc)])
   @@index([authorId])
@@ -181,4 +183,27 @@ model Notification {
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([userId, readAt])
+}
+
+/// Photo / video / voice sent to the bot. Bytes stay in Telegram (file_id); `postId` null = waiting in the owner's tray.
+model Media {
+  id        String   @id @default(cuid())
+  ownerId   String
+  postId    String?
+  /// photo | video | voice | video_note
+  kind      String
+  fileId    String
+  uniqueId  String
+  mime      String?
+  width     Int?
+  height    Int?
+  duration  Int?
+  size      Int?
+  createdAt DateTime @default(now())
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, uniqueId])
+  @@index([postId])
+  @@index([ownerId, postId, createdAt(sort: Desc)])
 }

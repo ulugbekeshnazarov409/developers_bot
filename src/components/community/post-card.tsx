@@ -1,4 +1,5 @@
 "use client";
+import { MediaPreview } from "@/components/media/media-preview";
 import { memo } from "react";
 import { motion } from "motion/react";
 import { Bookmark, BookmarkFill, CheckCircle2, Copy, ExternalLink, Heart, HeartFill, MessageSquare, Share2 } from "@/components/icons";
@@ -114,6 +115,7 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
         </h3>
         <p className="mt-1 line-clamp-2 text-[length:calc(0.875rem*var(--fs-scale))] leading-[var(--lh)] text-text-2">{plain(post.body)}</p>
         {code && <CodePreview lang={code[1]} code={code[2]} />}
+        {post.media.length > 0 && <MediaPreview media={post.media} />}
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
           {post.kind !== "discussion" && <Badge data-kind={post.kind}>{t(`kind.${post.kind}` as Key)}</Badge>}

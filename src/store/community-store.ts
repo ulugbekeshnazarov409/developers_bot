@@ -5,7 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { tNow } from "@/i18n";
 import type { AppNotification, Bootstrap, Channel, Comment, CommunityEvent, Explore, FeedKey, Me, Member, Post, PostKind } from "@/lib/types";
 
-export type PostInput = { channelId: string; title: string; body: string; tags: string[]; kind: PostKind };
+export type PostInput = { channelId: string; title: string; body: string; tags: string[]; kind: PostKind; mediaIds?: string[] };
 export type FeedState = { ids: string[]; next: string | null; status: "loading" | "ready" | "error"; loadingMore: boolean; /** ids from a background refresh that are not shown yet */ fresh?: string[] };
 
 type State = {

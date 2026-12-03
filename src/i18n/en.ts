@@ -399,4 +399,5 @@ export const en: Dict = {
   "admin.title": "Admin", "admin.forbidden": "Admins only", "admin.forbiddenHint": "Your Telegram ID is not in the admin list.", "admin.users": "Users", "admin.active": "Active (14d)", "admin.posts": "Posts", "admin.comments": "Comments", "admin.likes": "Likes", "admin.channels": "Channels", "admin.activity": "Activity", "admin.activityHint": "Last 14 days", "admin.topChannels": "Top channels", "admin.kinds": "Post types", "admin.topTags": "Popular tags", "admin.open": "Admin panel", "feed.newPosts": "{n} new", "feed.newPostsOne": "1 new post",
   "admin.total": "Total", "admin.new": "new",
   "admin.members": "Members", "admin.member": "Member", "admin.joined": "Joined",
+  "media.add": "Add media", "media.remove": "Remove", "media.title": "Your media", "media.hint": "Send photos, videos or voice messages to the bot. They appear here for 14 days.", "media.empty": "Nothing here yet", "media.emptyHint": "Send a photo, video or voice message to the bot, then come back.", "media.openBot": "Open bot", "media.done": "Done", "media.max": "Up to {n} files per post", "composer.propMedia": "Media",
 };

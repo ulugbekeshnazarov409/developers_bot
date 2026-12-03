@@ -6,6 +6,7 @@ export const postSchema = z.object({
   body: z.string().trim().min(10).max(8000),
   tags: z.array(z.string().trim().toLowerCase().min(1).max(24)).max(4).default([]),
   kind: z.enum(["question", "article", "discussion"]).default("discussion"),
+  mediaIds: z.array(z.string().min(1)).max(4).default([]),
 });
 export const commentSchema = z.object({ body: z.string().trim().min(1).max(2000) });
 export const channelSchema = z.object({

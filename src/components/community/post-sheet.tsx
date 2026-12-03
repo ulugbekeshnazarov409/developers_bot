@@ -1,4 +1,5 @@
 "use client";
+import { MediaGallery } from "@/components/media/media-gallery";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
@@ -125,6 +126,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             </div>
             <DrawerTitle className="text-[length:calc(1.375rem*var(--fs-scale))] font-bold leading-tight tracking-tight">{post.title}</DrawerTitle>
             <Markdown content={post.body} />
+            <MediaGallery media={post.media} />
             <div className="flex flex-wrap gap-1.5">{post.tags.map((t) => <span key={t} className="text-[length:calc(0.8125rem*var(--fs-scale))] font-medium text-primary">#{t}</span>)}</div>
             <ActionBar post={post} className="-ml-2.5 border-b border-border/70 pb-2" />
 

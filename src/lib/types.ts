@@ -17,8 +17,11 @@ export type Member = Author & { bio: string; city: string; stack: string[]; repu
 export type Comment = { id: string; postId: string; author: Author; body: string; createdAt: number };
 export type Post = {
   id: string; author: Author; channelId: string; title: string; body: string; tags: string[]; createdAt: number;
-  likes: number; liked: boolean; saved: boolean; commentCount: number; solvedCommentId: string | null; kind: PostKind;
+  likes: number; liked: boolean; saved: boolean; commentCount: number; solvedCommentId: string | null; kind: PostKind; media: PostMedia[];
 };
+export type MediaKind = "photo" | "video" | "voice" | "video_note";
+/** `url` is a signed, header-less link (usable in <img>/<video>/<audio>). */
+export type PostMedia = { id: string; kind: MediaKind; url: string; width: number | null; height: number | null; duration: number | null };
 export type PostKind = "question" | "article" | "discussion";
 export type FeedKey = "foryou" | "following" | "latest" | "trending" | "question" | "article" | "discussion";
 export type EventKind = "meetup" | "workshop" | "hackathon" | "online" | "community";

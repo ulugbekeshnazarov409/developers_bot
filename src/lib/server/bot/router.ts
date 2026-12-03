@@ -1,3 +1,4 @@
+import { MAX_MEDIA_BYTES } from "@/lib/server/media";
 import { db } from "@/lib/db";
 import { notify } from "../notify";
 import { botUsername, tgCall } from "../bot-api";
@@ -6,9 +7,23 @@ import { s, allOf, isLang, type Lang, type SKey } from "./strings";
 import { deepBtn, esc, menuRow, openBtn, replyKeyboard, type Screen } from "./ui";
 
 export type TgFrom = { id: number; first_name: string; language_code?: string };
-export type TgMessage = { message_id: number; from?: TgFrom; chat: { id: number; type: string }; text?: string; contact?: { phone_number: string; user_id?: number }; location?: { latitude: number; longitude: number } };
+export type TgMessage = { message_id: number; from?: TgFrom; chat: { id: number; type: string }; text?: string; contact?: { phone_number: string; user_id?: number }; location?: { latitude: number; longitude: number };
+  photo?: { file_id: string; file_unique_id: string; width: number; height: number; file_size?: number }[];
+  video?: { file_id: string; file_unique_id: string; width: number; height: number; duration: number; mime_type?: string; file_size?: number };
+  voice?: { file_id: string; file_unique_id: string; duration: number; mime_type?: string; file_size?: number };
+  video_note?: { file_id: string; file_unique_id: string; length: number; duration: number; file_size?: number } };
 export type CallbackQuery = { id: string; from: TgFrom; data?: string; message?: TgMessage };
 export type InlineQuery = { id: string; from: TgFrom; query: string };
+
+type Ingest = { kind: string; fileId: string; uniqueId: string; mime?: string; width?: number; height?: number; duration?: number; size?: number };
+/** Pulls the single media item out of a message (largest photo size). */
+function extractMedia(m: TgMessage): Ingest | null {
+  if (m.photo?.length) { const p = m.photo[m.photo.length - 1]; return { kind: "photo", fileId: p.file_id, uniqueId: p.file_unique_id, width: p.width, height: p.height, size: p.file_size, mime: "image/jpeg" }; }
+  if (m.video) { const v = m.video; return { kind: "video", fileId: v.file_id, uniqueId: v.file_unique_id, width: v.width, height: v.height, duration: v.duration, size: v.file_size, mime: v.mime_type }; }
+  if (m.voice) { const v = m.voice; return { kind: "voice", fileId: v.file_id, uniqueId: v.file_unique_id, duration: v.duration, size: v.file_size, mime: v.mime_type }; }
+  if (m.video_note) { const v = m.video_note; return { kind: "video_note", fileId: v.file_id, uniqueId: v.file_unique_id, width: v.length, height: v.length, duration: v.duration, size: v.file_size, mime: "video/mp4" }; }
+  return null;
+}
 
 const guessLang = (stored: string | undefined, code?: string): Lang => (isLang(stored) ? stored : isLang(code?.slice(0, 2)) ? (code!.slice(0, 2) as Lang) : "en");
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -72,6 +87,14 @@ export async function handleMessage(m: TgMessage) {
     const upd = await db.user.update({ where: { id: user.id }, data: { latitude: round2(m.location.latitude), longitude: round2(m.location.longitude), locationAt: new Date() } });
     await tgCall("sendMessage", { chat_id: chat, text: s(lang, "locationSaved"), reply_markup: replyKeyboard(lang) });
     return void send(chat, settingsScreenFor(c, upd));
+  }
+
+  const media = extractMedia(m);
+  if (media) {
+    if (!user) return void send(chat, { text: s(lang, "noProfile"), kb: [[openBtn(lang)]] }, { reply_markup: replyKeyboard(lang) });
+    if ((media.size ?? 0) > MAX_MEDIA_BYTES) return void tgCall("sendMessage", { chat_id: chat, text: s(lang, "mediaBig"), reply_markup: replyKeyboard(lang) });
+    await db.media.upsert({ where: { ownerId_uniqueId: { ownerId: user.id, uniqueId: media.uniqueId } }, create: { ownerId: user.id, ...media }, update: {} });
+    return void send(chat, { text: s(lang, "mediaSaved"), kb: [[openBtn(lang)]] });
   }
 
   const text = (m.text ?? "").trim();
