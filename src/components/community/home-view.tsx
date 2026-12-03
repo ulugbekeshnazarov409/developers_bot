@@ -3,8 +3,9 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Search, X } from "@/components/icons";
-import { AppBar, BarButton } from "@/components/app-bar";
+import { AppBar } from "@/components/app-bar";
 import { UnderlineTabs } from "@/components/kit/tabs";
+import { FeedPill } from "./feed-pill";
 import { useT, type Key } from "@/i18n";
 import { haptic } from "@/lib/haptics";
 import type { FeedKey } from "@/lib/types";
@@ -31,12 +32,9 @@ export function HomeView() {
   const [searchOpen, setSearchOpen] = useState(false);
   const isPrimary = PRIMARY.some((p) => p.id === feed);
 
-  return (
-    <div className="flex min-h-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <AppBar title={t("nav.home")} actions={<BarButton className="md:hidden" label={t("common.search")} onClick={() => setSearchOpen(true)}><Search className="size-[18px]" /></BarButton>} />
-        <UnderlineTabs fill layoutId="home-primary" items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
-        <div role="group" aria-label={t("feed.filters")} className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-2.5">
+  const chips = (
+    <>
+        <div role="group" aria-label={t("feed.filters")} className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2.5 pt-16 md:pt-2.5">
           {CHIPS.map((c) => {
             const on = feed === c.id;
             return (
@@ -57,12 +55,29 @@ export function HomeView() {
             <button onClick={() => setTag(null)} className="inline-flex items-center gap-1 rounded-sm border border-border bg-secondary px-2 py-0.5 font-mono text-[length:calc(0.75rem*var(--fs-scale))] outline-none focus-visible:ring-2 focus-visible:ring-ring">#{tag}<X className="size-3" /></button>
           </div>
         )}
+    </>
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Desktop keeps the classic header + tabs; phones get the floating Telegram-style pill below. */}
+        <div className="hidden md:block">
+          <AppBar title={t("nav.home")} />
+          <UnderlineTabs fill layoutId="home-primary" items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex items-center justify-center px-3 md:hidden">
+          <FeedPill label={t("nav.home")} items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
+          <button type="button" aria-label={t("common.search")} onClick={() => { haptic.selection(); setSearchOpen(true); }}
+            className="pointer-events-auto absolute right-3 grid size-11 place-items-center rounded-full border border-border bg-card text-foreground shadow-lg shadow-black/10 outline-none active:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><Search className="size-[18px]" /></button>
+        </div>
         <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">
           <PostList
             key={feed}
             feed={feed}
             filter={tag ? (p) => p.tags.includes(tag) : undefined}
             onTag={setTag}
+            header={chips}
             empty={feed === "following" ? t("feed.emptyFollowing") : t("feed.emptyFeed")}
           />
         </div>

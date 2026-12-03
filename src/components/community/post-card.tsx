@@ -1,7 +1,7 @@
 "use client";
 import { MediaPreview } from "@/components/media/media-preview";
 import { Markdown } from "@/components/markdown/markdown";
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Bookmark, BookmarkFill, CheckCircle2, Copy, ExternalLink, Heart, HeartFill, MessageSquare, Share2 } from "@/components/icons";
 import { toast } from "sonner";
@@ -15,7 +15,6 @@ import type { Post } from "@/lib/types";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import { postLink, sharePost } from "@/lib/share";
-import { gradientCss } from "@/lib/channel-theme";
 import { useCommunity } from "@/store/community-store";
 
 /** Icon + count action (like / comment / bookmark / share) used by rows and the post sheet. */
@@ -63,24 +62,27 @@ export function usePostMenu(post: Post, onOpen?: (id: string) => void): MenuEntr
   ];
 }
 
-const codeOf = (body: string) => body.match(/```(\w*)\n?([\s\S]*?)```/);
-const plain = (body: string) => body.replace(/```[\s\S]*?```/g, " ").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/^\s*(?:[-*>]|\d+\.|#+)\s+/gm, "").replace(/[*`_~|]/g, "").replace(/\s+/g, " ").trim();
 
-/** First snippet of a post, rendered as a quiet code block. */
-function CodePreview({ lang, code }: { lang: string; code: string }) {
-  const lines = code.trim().split("\n");
-  const shown = lines.slice(0, 6);
+/** Body clipped to ~8 lines with a Telegram-style "Show more"; the toggle only appears when the text really overflows. */
+function ExpandableBody({ body }: { body: string }) {
+  const { t } = useT();
+  const ref = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => { const el = ref.current; if (el) setOverflow(el.scrollHeight > COLLAPSED_PX + 8); }, [body]);
+  const clipped = overflow && !open;
   return (
-    <div className="code-block mt-2.5 overflow-hidden rounded-md">
-      <div className="flex items-center justify-between border-b border-[var(--code-border)] px-3 py-1 font-mono text-[length:calc(0.6875rem*var(--fs-scale))] text-[var(--tok-comment)]">
-        <span>{lang || "code"}</span>{lines.length > shown.length && <span>+{lines.length - shown.length}</span>}
-      </div>
-      <pre tabIndex={0} aria-label="code" className="overflow-x-auto px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [mask-image:linear-gradient(90deg,#000_92%,transparent)]">{shown.join("\n")}</pre>
+    <div className="mt-1.5">
+      <div ref={ref} style={clipped ? { maxHeight: COLLAPSED_PX } : undefined} className={cn("overflow-hidden", clipped && "[mask-image:linear-gradient(to_bottom,#000_70%,transparent)]")}><Markdown content={body} /></div>
+      {overflow && (
+        <button type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); setOpen((v) => !v); }} className="mt-1 text-[length:calc(1rem*var(--fs-scale))] text-primary outline-none focus-visible:underline">
+          {open ? t("post.showLess") : t("post.showMore")}
+        </button>
+      )}
     </div>
   );
 }
-
-const LEVEL_KEY: Record<string, Key> = { junior: "level.junior.l", middle: "level.middle.l", senior: "level.senior.l" };
+const COLLAPSED_PX = 224;
 
 /** Editorial post row: hairline-separated, content-first. Metadata is quiet and optional (Appearance → metadata). */
 function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void; onAuthor?: (id: string) => void }) {
@@ -88,7 +90,6 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
   const chText = useChannelText();
   const channel = useCommunity((s) => s.channels.find((c) => c.id === post.channelId));
   const menu = usePostMenu(post, onOpen);
-  const code = codeOf(post.body);
   const a = post.author;
   const solved = !!post.solvedCommentId;
 
@@ -98,40 +99,36 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
         role="link" tabIndex={0} aria-label={post.title}
         onClick={() => { haptic.impact("light"); onOpen(post.id); }}
         onKeyDown={(e) => { if (e.key === "Enter") onOpen(post.id); }}
-        className="post-row group hairline-b cursor-pointer px-4 py-4 outline-none transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/70"
+        className="post-row group hairline-b flex cursor-pointer gap-3 px-4 py-4 outline-none transition-colors hover:bg-secondary/50 focus-visible:bg-secondary/70"
       >
-        <div className="flex items-center gap-x-2">
-          <button type="button" className="avatar-slot rounded-full outline-none" onClick={(e) => { e.stopPropagation(); onAuthor?.(a.id); }} aria-label={a.name}>
-            <Avatar name={a.name} id={a.id} src={a.photoUrl ?? undefined} className="size-6" />
-          </button>
-          <span className="min-w-0 max-w-[9rem] shrink truncate text-[length:calc(0.8125rem*var(--fs-scale))] font-medium">{a.name}</span>
-          {LEVEL_KEY[a.level] && <Badge variant="outline" className="meta max-[420px]:hidden">{t(LEVEL_KEY[a.level])}</Badge>}
-          <span className="meta t-meta truncate"><span className="hidden sm:inline">{a.role ? `${a.role} · ` : ""}</span>{timeAgo(post.createdAt)}</span>
-          {channel && <span className="chan-pill meta t-meta ml-auto min-w-0 max-w-[45%] shrink-0 truncate" style={{ "--g": gradientCss(channel.id) } as React.CSSProperties}><i aria-hidden />#{chText.name(channel.id, channel.name).toLowerCase()}</span>}
-        </div>
+        <button type="button" className="avatar-slot h-fit shrink-0 rounded-full outline-none" onClick={(e) => { e.stopPropagation(); onAuthor?.(a.id); }} aria-label={a.name}>
+          <Avatar name={a.name} id={a.id} src={a.photoUrl ?? undefined} className="size-11" />
+        </button>
+        <div className="min-w-0 flex-1">
+          {/* Telegram-style source line: name in the accent colour, time on the right. */}
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="min-w-0 truncate text-[length:calc(1rem*var(--fs-scale))] font-medium text-primary">{a.name}</span>
+            <span className="t-meta shrink-0" suppressHydrationWarning>{timeAgo(post.createdAt)}</span>
+          </div>
+          {(channel || a.role) && (
+            <p className="meta t-meta truncate">{a.role}{a.role && channel ? " · " : ""}{channel && <>#{chText.name(channel.id, channel.name)}</>}</p>
+          )}
 
-        <h3 className="t-title mt-2">
-          {post.title}
-          {solved && <CheckCircle2 aria-label={t("post.solved")} className="ml-1.5 inline size-4 -translate-y-px text-success" />}
-        </h3>
-        {post.kind === "article" ? (
-          // Articles read in full right in the feed; the rest stay as a two-line teaser.
-          <div className="mt-2"><Markdown content={post.body} /></div>
-        ) : (
-          <>
-            <p className="mt-1 line-clamp-2 text-[length:calc(0.875rem*var(--fs-scale))] leading-[var(--lh)] text-text-2">{plain(post.body)}</p>
-            {code && <CodePreview lang={code[1]} code={code[2]} />}
-          </>
-        )}
-        {post.media.length > 0 && <MediaPreview media={post.media} />}
+          <h3 className="t-title mt-1.5">
+            {post.title}
+            {solved && <CheckCircle2 aria-label={t("post.solved")} className="ml-1.5 inline size-4 -translate-y-px text-success" />}
+          </h3>
+          <ExpandableBody body={post.body} />
+          {post.media.length > 0 && <MediaPreview media={post.media} />}
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          {post.kind !== "discussion" && <Badge data-kind={post.kind}>{t(`kind.${post.kind}` as Key)}</Badge>}
-          {post.tags.map((tag) => (
-            <button key={tag} type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); onTag?.(tag); }} className="font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-subtle outline-none transition-colors hover:text-foreground focus-visible:text-foreground">#{tag}</button>
-          ))}
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {post.kind !== "discussion" && <Badge data-kind={post.kind}>{t(`kind.${post.kind}` as Key)}</Badge>}
+            {post.tags.map((tag) => (
+              <button key={tag} type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); onTag?.(tag); }} className="font-mono text-[length:calc(0.75rem*var(--fs-scale))] text-subtle outline-none hover:text-foreground focus-visible:text-foreground">#{tag}</button>
+            ))}
+          </div>
+          <ActionBar post={post} className="-ml-2 mt-1.5" />
         </div>
-        <ActionBar post={post} className="-ml-2 mt-1.5" />
       </article>
     </ContextMenuArea>
   );
