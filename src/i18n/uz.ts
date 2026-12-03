@@ -399,7 +399,7 @@ export const uz = {
   "admin.members": "A'zolar", "admin.member": "A'zo", "admin.joined": "Qo'shilgan",
   "media.add": "Media qo'shish", "media.remove": "Olib tashlash", "media.title": "Mediangiz", "media.hint": "Botga rasm, video yoki ovozli xabar yuboring. Ular bu yerda 14 kun turadi.", "media.empty": "Hozircha bo'sh", "media.emptyHint": "Botga rasm, video yoki ovozli xabar yuboring, so'ng qaytib keling.", "media.openBot": "Botni ochish", "media.done": "Tayyor", "media.max": "Postga {n} tagacha fayl", "composer.propMedia": "Media",
   "feed.filters": "Lenta filtrlari",
-  "post.showMore": "Ko'proq", "post.showLess": "Kamroq",
+  "post.showMore": "Davomini o'qish",
 } as const;
 
 export type Dict = Record<keyof typeof uz, string>;

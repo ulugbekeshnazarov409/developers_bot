@@ -401,5 +401,5 @@ export const en: Dict = {
   "admin.members": "Members", "admin.member": "Member", "admin.joined": "Joined",
   "media.add": "Add media", "media.remove": "Remove", "media.title": "Your media", "media.hint": "Send photos, videos or voice messages to the bot. They appear here for 14 days.", "media.empty": "Nothing here yet", "media.emptyHint": "Send a photo, video or voice message to the bot, then come back.", "media.openBot": "Open bot", "media.done": "Done", "media.max": "Up to {n} files per post", "composer.propMedia": "Media",
   "feed.filters": "Feed filters",
-  "post.showMore": "Show more", "post.showLess": "Show less",
+  "post.showMore": "Read more",
 };

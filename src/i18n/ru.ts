@@ -401,5 +401,5 @@ export const ru: Dict = {
   "admin.members": "Участники", "admin.member": "Участник", "admin.joined": "Вступил",
   "media.add": "Добавить медиа", "media.remove": "Убрать", "media.title": "Ваши медиа", "media.hint": "Отправьте боту фото, видео или голосовое. Они появятся здесь на 14 дней.", "media.empty": "Пока пусто", "media.emptyHint": "Отправьте боту фото, видео или голосовое и вернитесь сюда.", "media.openBot": "Открыть бота", "media.done": "Готово", "media.max": "До {n} файлов в посте", "composer.propMedia": "Медиа",
   "feed.filters": "Фильтры ленты",
-  "post.showMore": "Ещё", "post.showLess": "Свернуть",
+  "post.showMore": "Читать полностью",
 };

@@ -66,10 +66,10 @@ export function HomeView() {
           <AppBar title={t("nav.home")} />
           <UnderlineTabs fill layoutId="home-primary" items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex items-center justify-center px-3 md:hidden">
-          <FeedPill label={t("nav.home")} items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} />
+        <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex items-center justify-center gap-3 px-3 md:hidden">
+          <FeedPill label={t("nav.home")} items={PRIMARY.map((f) => ({ id: f.id, label: t(f.key) }))} value={isPrimary ? feed : ""} onChange={(v) => setFeed(v as FeedKey)} className="min-w-0 flex-1 max-w-72 [&>button]:flex-1 [&>button]:px-2" />
           <button type="button" aria-label={t("common.search")} onClick={() => { haptic.selection(); setSearchOpen(true); }}
-            className="pointer-events-auto absolute right-3 grid size-11 place-items-center rounded-full border border-border bg-card text-foreground shadow-lg shadow-black/10 outline-none active:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><Search className="size-[18px]" /></button>
+            className="pointer-events-auto grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground shadow-lg shadow-black/10 outline-none active:bg-muted focus-visible:ring-2 focus-visible:ring-ring"><Search className="size-[18px]" /></button>
         </div>
         <div className="mx-auto flex min-h-0 w-full max-w-[var(--feed-w)] flex-1 flex-col">
           <PostList

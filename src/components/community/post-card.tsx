@@ -63,26 +63,26 @@ export function usePostMenu(post: Post, onOpen?: (id: string) => void): MenuEntr
 }
 
 
-/** Body clipped to ~8 lines with a Telegram-style "Show more"; the toggle only appears when the text really overflows. */
-function ExpandableBody({ body }: { body: string }) {
+/** Body clipped to ~8 lines with a centred "Read more" that opens the whole post; shown only when the text really overflows. */
+function ClippedBody({ body, onOpen }: { body: string; onOpen: () => void }) {
   const { t } = useT();
   const ref = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
   const [overflow, setOverflow] = useState(false);
   useLayoutEffect(() => { const el = ref.current; if (el) setOverflow(el.scrollHeight > COLLAPSED_PX + 8); }, [body]);
-  const clipped = overflow && !open;
   return (
     <div className="mt-1.5">
-      <div ref={ref} style={clipped ? { maxHeight: COLLAPSED_PX } : undefined} className={cn("overflow-hidden", clipped && "[mask-image:linear-gradient(to_bottom,#000_70%,transparent)]")}><Markdown content={body} /></div>
+      <div ref={ref} style={overflow ? { maxHeight: COLLAPSED_PX } : undefined} className={cn("overflow-hidden", overflow && "[mask-image:linear-gradient(to_bottom,#000_65%,transparent)]")}>
+        <Markdown content={body} className="leading-[1.5] [&>*+*]:mt-2" />
+      </div>
       {overflow && (
-        <button type="button" onClick={(e) => { e.stopPropagation(); haptic.selection(); setOpen((v) => !v); }} className="mt-1 text-[length:calc(1rem*var(--fs-scale))] text-primary outline-none focus-visible:underline">
-          {open ? t("post.showLess") : t("post.showMore")}
+        <button type="button" onClick={(e) => { e.stopPropagation(); haptic.impact("light"); onOpen(); }} className="mx-auto mt-1 block rounded-full px-4 py-1.5 text-center text-[length:calc(0.9375rem*var(--fs-scale))] font-medium text-primary outline-none active:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring">
+          {t("post.showMore")}
         </button>
       )}
     </div>
   );
 }
-const COLLAPSED_PX = 224;
+const COLLAPSED_PX = 208;
 
 /** Editorial post row: hairline-separated, content-first. Metadata is quiet and optional (Appearance → metadata). */
 function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (id: string) => void; onTag?: (tag: string) => void; onAuthor?: (id: string) => void }) {
@@ -118,7 +118,7 @@ function PostRowImpl({ post, onOpen, onTag, onAuthor }: { post: Post; onOpen: (i
             {post.title}
             {solved && <CheckCircle2 aria-label={t("post.solved")} className="ml-1.5 inline size-4 -translate-y-px text-success" />}
           </h3>
-          <ExpandableBody body={post.body} />
+          <ClippedBody body={post.body} onOpen={() => onOpen(post.id)} />
           {post.media.length > 0 && <MediaPreview media={post.media} />}
 
           <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
