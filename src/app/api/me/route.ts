@@ -23,6 +23,7 @@ const profileSchema = z.object({
   city: z.string().max(60).optional(),
   onboarded: z.boolean().optional(),
   notifyBot: z.boolean().optional(),
+  openToWork: z.boolean().optional(),
   preferences: prefsSchema.optional(),
 });
 

@@ -28,15 +28,15 @@ export const toComment = (c: CommentRow): Comment => ({ id: c.id, postId: c.post
 export const toMe = (u: Viewer): Me => ({
   id: u.id, name: u.name, username: u.username, role: u.role, level: u.level, tone: u.tone, language: u.language,
   stack: u.stack, goals: u.goals, directions: u.directions, headline: u.headline, onboardingStep: u.onboardingStep, bio: u.bio, city: u.city, onboarded: u.onboarded, isAdmin: isAdmin(u),
-  photoUrl: u.photoUrl, notifyBot: u.notifyBot, isPremium: u.isPremium,
+  photoUrl: u.photoUrl, notifyBot: u.notifyBot, isPremium: u.isPremium, openToWork: u.openToWork,
   preferences: (u.preferences as import("@/lib/prefs-schema").Prefs | null) ?? null, createdAt: u.createdAt.getTime(),
   phone: u.phone, locationAt: u.locationAt?.getTime() ?? null, locationShared: u.locationShared,
 });
 
-type MemberRow = Prisma.UserGetPayload<{ select: typeof authorSelect & { bio: true; city: true; stack: true; reputation: true; level: true; goals: true; createdAt: true; latitude: true; longitude: true; locationShared: true; _count: { select: { posts: true; followers: true; following: true; comments: true } }; followers: { select: { followerId: true } } } }>;
+type MemberRow = Prisma.UserGetPayload<{ select: typeof authorSelect & { bio: true; city: true; stack: true; reputation: true; level: true; goals: true; createdAt: true; latitude: true; longitude: true; locationShared: true; openToWork: true; githubLogin: true; githubVerified: true; _count: { select: { posts: true; followers: true; following: true; comments: true } }; followers: { select: { followerId: true } } } }>;
 export const memberSelect = (viewerId: string) =>
   ({
-    ...authorSelect, bio: true, city: true, stack: true, reputation: true, level: true, goals: true, createdAt: true, latitude: true, longitude: true, locationShared: true,
+    ...authorSelect, bio: true, city: true, stack: true, reputation: true, level: true, goals: true, createdAt: true, latitude: true, longitude: true, locationShared: true, openToWork: true, githubLogin: true, githubVerified: true,
     _count: { select: { posts: true, followers: true, following: true, comments: true } },
     followers: { where: { followerId: viewerId }, select: { followerId: true } },
   }) satisfies Prisma.UserSelect;
@@ -54,6 +54,7 @@ export const toMember = (u: MemberRow, origin?: GeoPoint | null): Member => ({
   distanceKm: memberDistance(u, origin),
   id: u.id, name: u.name, username: u.username, role: u.role, photoUrl: u.photoUrl, bio: u.bio, city: u.city, stack: u.stack,
   reputation: u.reputation + u._count.posts * 10, following: u.followers.length > 0, level: u.level, followers: u._count.followers, followingCount: u._count.following, posts: u._count.posts, comments: u._count.comments, goals: u.goals, createdAt: u.createdAt.getTime(),
+  openToWork: u.openToWork, github: u.githubVerified ? u.githubLogin : null,
 });
 
 export const toEvent = (e: { id: string; title: string; place: string; date: Date; kind: string; description: string; ownerId: string | null; _count: { rsvps: number }; rsvps: unknown[] }, viewerId?: string): CommunityEvent => ({

@@ -166,6 +166,7 @@ export {
 };
 
 export const HomeFill = heavy(LuHouse);
+export const BriefcaseFill = heavy(LuBriefcase);
 export const CompassFill = heavy(LuCompass);
 export const HashFill = heavy(LuHash);
 export const MessagesSquareFill = heavy(LuMessagesSquare);

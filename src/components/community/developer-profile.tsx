@@ -4,7 +4,7 @@ import { ListSkeleton } from "@/components/skeletons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, MapPin, QrCode, Settings, StarFill, UserPen } from "@/components/icons";
+import { Briefcase, History, MapPin, QrCode, Settings, StarFill, UserPen } from "@/components/icons";
 import { QrSheet } from "@/components/qr/qr-sheet";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
@@ -99,7 +99,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
     if (isMe && me) {
       const mine = posts.filter((p) => p.author.id === me.id);
       return { id: me.id, name: me.name, username: me.username, photoUrl: me.photoUrl, role: me.role, level: me.level, bio: me.bio, city: me.city, stack: me.stack, goals: me.goals, createdAt: me.createdAt,
-        reputation: 0, followers: 0, followingCount: members.filter((m) => m.following).length, posts: mine.length, comments: 0, following: false };
+        reputation: 0, followers: 0, followingCount: members.filter((m) => m.following).length, posts: mine.length, comments: 0, following: false, openToWork: me.openToWork };
     }
     return other;
   }, [isMe, me, fetched, stored, posts, members]);
@@ -148,6 +148,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
               <p className="t-meta mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 {view.username && <span>@{view.username}</span>}{view.username && role && <span>·</span>}{role && <span className="whitespace-nowrap">{role}</span>}
                 {LEVEL_KEY[view.level] && <Badge variant="outline" className="whitespace-nowrap">{t(LEVEL_KEY[view.level])}</Badge>}
+                {view.openToWork && <Badge className="whitespace-nowrap rounded-pill border-transparent bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"><Briefcase className="size-3" />{t("jobs.otw")}</Badge>}
               </p>
               {view.city && <p className="t-meta mt-1 flex items-center gap-1"><MapPin className="size-3.5" />{view.city}</p>}
             {view.bio ? <p className="prose-body mt-4 text-[length:calc(0.9375rem*var(--fs-scale))]">{view.bio}</p> : isMe ? <p className="t-meta mt-4">{t("dev.noBio")}</p> : null}

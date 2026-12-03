@@ -3,7 +3,7 @@ export type Author = { id: string; name: string; username: string | null; role: 
 
 export type Me = {
   id: string; name: string; username: string | null; role: string; level: string; tone: string; language: string;
-  stack: string[]; goals: string[]; directions: string[]; headline: string; onboardingStep: number; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean;
+  stack: string[]; goals: string[]; directions: string[]; headline: string; onboardingStep: number; bio: string; city: string; onboarded: boolean; isAdmin: boolean; photoUrl: string | null; notifyBot: boolean; isPremium: boolean; openToWork: boolean;
   preferences: import("@/lib/prefs-schema").Prefs | null; createdAt: number;
   /** Private to the owner. Filled when the user shares their Telegram contact with the bot. */
   phone: string | null; locationAt: number | null; locationShared: boolean;
@@ -13,7 +13,7 @@ export type Channel = {
   id: string; name: string; description: string; emoji: string | null; members: number; joined: boolean;
   owner: { id: string; name: string } | null; mine: boolean; posts: number;
 };
-export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean; level: string; followers: number; followingCount: number; posts: number; comments: number; goals: string[]; createdAt: number; distanceKm: number | null };
+export type Member = Author & { bio: string; city: string; stack: string[]; reputation: number; following: boolean; level: string; followers: number; followingCount: number; posts: number; comments: number; goals: string[]; createdAt: number; distanceKm: number | null; openToWork: boolean; /** verified GitHub login, if any */ github: string | null };
 export type Comment = { id: string; postId: string; author: Author; body: string; createdAt: number };
 export type Post = {
   id: string; author: Author; channelId: string; title: string; body: string; tags: string[]; createdAt: number;
@@ -53,3 +53,12 @@ export type AdminUsers = {
 export type Story = { id: string; media: PostMedia; caption: string; createdAt: number; expiresAt: number; viewed: boolean; liked: boolean; views: number | null; viewers: { id: string; name: string; photoUrl: string | null }[] | null };
 export type StoryViewer = { id: string; name: string; username: string | null; photoUrl: string | null; liked: boolean; at: number };
 export type StoryGroup = { author: { id: string; name: string; photoUrl: string | null }; mine: boolean; seen: boolean; stories: Story[] };
+
+export type JobType = "fulltime" | "parttime" | "contract" | "freelance" | "internship";
+export type Workplace = "remote" | "hybrid" | "onsite";
+export type Job = {
+  id: string; title: string; company: string; type: JobType; workplace: Workplace; city: string; level: string;
+  salaryMin: number | null; salaryMax: number | null; currency: string; skills: string[]; description: string; applyUrl: string;
+  closed: boolean; createdAt: number; expiresAt: number; /** past expiresAt when served */ expired: boolean; owner: Author; mine: boolean;
+  /** skills overlapping the viewer's stack */ match: number;
+};

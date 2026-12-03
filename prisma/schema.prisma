@@ -39,6 +39,8 @@ model User {
   locationShared Boolean   @default(false)
   /// Synced appearance + typography preferences (validated JSON, see src/lib/prefs-schema.ts)
   preferences    Json?
+  /// "Open to work" badge on the profile and in the jobs board's talent filter.
+  openToWork     Boolean   @default(false)
   /// Linked GitHub account. `githubVerified` = the member proved ownership (code in their GitHub bio).
   githubLogin    String?
   githubVerified Boolean   @default(false)
@@ -67,6 +69,7 @@ model User {
   ownedEvents      Event[]        @relation("eventOwner")
   tipsSent         Tip[]          @relation("tipFrom")
   tipsReceived     Tip[]          @relation("tipTo")
+  jobs             Job[]
 }
 
 model Channel {
@@ -286,4 +289,34 @@ model Tip {
 
   @@index([toId, createdAt(sort: Desc)])
   @@index([postId])
+}
+
+/// Job / freelance listing. Listed for 30 days (`expiresAt`), or until the owner closes it.
+model Job {
+  id          String   @id @default(cuid())
+  ownerId     String
+  title       String
+  company     String
+  /// fulltime | parttime | contract | freelance | internship
+  type        String   @default("fulltime")
+  /// remote | hybrid | onsite
+  workplace   String   @default("remote")
+  city        String   @default("")
+  /// "junior" | "middle" | "senior" | "lead" | "" (any)
+  level       String   @default("")
+  salaryMin   Int?
+  salaryMax   Int?
+  /// USD | UZS | EUR | RUB
+  currency    String   @default("USD")
+  skills      String[]
+  description String
+  /// Where to apply: https link or empty → the poster's Telegram chat
+  applyUrl    String   @default("")
+  closed      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([closed, expiresAt, createdAt(sort: Desc)])
+  @@index([ownerId])
 }

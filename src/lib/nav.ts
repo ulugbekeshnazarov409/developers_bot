@@ -1,4 +1,4 @@
-import { Bell, BellFill, Bookmark, BookmarkFill, Bot, BotFill, CalendarDays, CalendarDaysFill, Compass, CompassFill, Hash, HashFill, Home, HomeFill, MessagesSquare, MessagesSquareFill, Settings, SettingsFill, UserRound, UserRoundFill, Users, UsersFill, type IconType } from "@/components/icons";
+import { Bell, BellFill, Bookmark, BookmarkFill, Bot, BotFill, Briefcase, BriefcaseFill, CalendarDays, CalendarDaysFill, Compass, CompassFill, Hash, HashFill, Home, HomeFill, MessagesSquare, MessagesSquareFill, Settings, SettingsFill, UserRound, UserRoundFill, Users, UsersFill, type IconType } from "@/components/icons";
 import type { Key } from "@/i18n";
 
 export type NavItem = { id: string; href: string; key: Key; short?: Key; icon: IconType; activeIcon: IconType; match?: (path: string) => boolean };
@@ -12,6 +12,7 @@ export const NAV: Record<string, NavItem> = {
   channels: { id: "channels", href: "/channels", key: "nav.channels", short: "nav.s.channels", icon: Hash, activeIcon: HashFill, match: starts("/channels") },
   discussions: { id: "discussions", href: "/discussions", key: "nav.discussions", short: "nav.s.discussions", icon: MessagesSquare, activeIcon: MessagesSquareFill, match: starts("/discussions") },
   events: { id: "events", href: "/events", key: "nav.events", short: "nav.s.events", icon: CalendarDays, activeIcon: CalendarDaysFill, match: starts("/events") },
+  jobs: { id: "jobs", href: "/jobs", key: "nav.jobs", short: "nav.s.jobs", icon: Briefcase, activeIcon: BriefcaseFill, match: starts("/jobs") },
   developers: { id: "developers", href: "/developers", key: "nav.developers", short: "nav.s.developers", icon: Users, activeIcon: UsersFill, match: starts("/developers") },
   bookmarks: { id: "bookmarks", href: "/bookmarks", key: "nav.bookmarks", short: "nav.s.bookmarks", icon: Bookmark, activeIcon: BookmarkFill, match: starts("/bookmarks") },
   notifications: { id: "notifications", href: "/notifications", key: "nav.notifications", short: "nav.s.notifications", icon: Bell, activeIcon: BellFill, match: starts("/notifications") },
@@ -20,9 +21,9 @@ export const NAV: Record<string, NavItem> = {
   settings: { id: "settings", href: "/settings", key: "nav.settings", icon: Settings, activeIcon: SettingsFill, match: starts("/settings") },
 };
 
-export const SIDEBAR_MAIN = ["home", "explore", "channels", "discussions", "events", "developers", "bookmarks", "notifications", "ai"].map((k) => NAV[k]);
+export const SIDEBAR_MAIN = ["home", "explore", "channels", "discussions", "events", "jobs", "developers", "bookmarks", "notifications", "ai"].map((k) => NAV[k]);
 export const SIDEBAR_FOOT = ["profile", "settings"].map((k) => NAV[k]);
 /** Phone tab bar: the five primary destinations. Everything else is reached from Home (sections strip) or Profile. */
 export const BOTTOM_TABS = [NAV.home, NAV.explore, NAV.discussions, NAV.notifications, NAV.profile];
 /** Secondary sections surfaced on Home and Profile on phones. */
-export const SECONDARY = [NAV.channels, NAV.events, NAV.developers, NAV.bookmarks, NAV.ai];
+export const SECONDARY = [NAV.channels, NAV.events, NAV.jobs, NAV.developers, NAV.bookmarks, NAV.ai];
