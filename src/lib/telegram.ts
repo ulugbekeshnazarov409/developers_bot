@@ -33,6 +33,9 @@ export type TgWebApp = {
     getLocation(cb: (data: { latitude: number; longitude: number } | null) => void): void;
     openSettings(): void;
   };
+  /** Bot API 6.4+: native QR scanner. Return true from the callback to close the popup. */
+  showScanQrPopup?(p: { text?: string }, cb?: (text: string) => boolean | void): void;
+  closeScanQrPopup?(): void;
   addToHomeScreen?(): void;
   checkHomeScreenStatus?(cb?: (status: "unsupported" | "unknown" | "added" | "missed") => void): void;
   CloudStorage?: {

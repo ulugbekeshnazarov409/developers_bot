@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSettingsButton } from "@/hooks/use-telegram-extras";
 import { useTelegram } from "@/components/telegram-provider";
 import { getTg } from "@/lib/telegram";
+import { routeStartParam } from "@/lib/deep-link";
 import { useCommunity } from "@/store/community-store";
 import { useUi } from "@/store/ui-store";
 import { ChannelEditorSheet } from "@/components/community/channel-editor-sheet";
@@ -32,14 +33,12 @@ export function AppOverlays() {
   const toProfile = useCallback(() => router.push("/profile"), [router]);
   useSettingsButton(toProfile); // Telegram's ⋯ menu → "Settings"
 
-  // Deep links: t.me/<bot>?startapp=post_<id> | channel_<id>
+  // Deep links: t.me/<bot>?startapp=post_<id> | channel_<id> | dev_<id>
   useEffect(() => {
     if (!ready) return;
     const sp = getTg()?.initDataUnsafe.start_param;
-    if (sp?.startsWith("post_")) openPost(sp.slice(5));
-    else if (sp?.startsWith("channel_")) useUi.getState().openChannel(sp.slice(8));
-    else if (sp?.startsWith("dev_")) router.push(`/developers/${sp.slice(4)}`);
-  }, [ready, openPost, router]);
+    if (sp) routeStartParam(sp, router.push);
+  }, [ready, router]);
 
   // Ask once for permission to message the user through the bot (powers push-style notifications).
   useEffect(() => {

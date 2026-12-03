@@ -33,3 +33,20 @@ export function inviteFriends() {
   const tg = getTg();
   if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank", "noopener");
 }
+
+export const devLink = (id: string) => `https://t.me/${process.env.NEXT_PUBLIC_BOT_USERNAME || "devcommunity_bot"}?startapp=dev_${id}`;
+
+export function shareDev(id: string, name: string) {
+  const url = `https://t.me/share/url?url=${encodeURIComponent(devLink(id))}&text=${encodeURIComponent(name)}`;
+  const tg = getTg();
+  if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank", "noopener");
+}
+
+/** Parses a scanned/pasted Mini App deep link (t.me/<bot>?startapp=…) → its start param, or null. */
+export function parseStartParam(text: string): string | null {
+  try {
+    const u = new URL(text.trim());
+    if (!/^(www\.)?(t|telegram)\.me$/.test(u.hostname)) return null;
+    return u.searchParams.get("startapp");
+  } catch { return null; }
+}

@@ -1,10 +1,11 @@
 "use client";
 import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, MapPin, Settings, UserPen } from "@/components/icons";
+import { History, MapPin, QrCode, Settings, UserPen } from "@/components/icons";
+import { QrSheet } from "@/components/qr/qr-sheet";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
@@ -77,6 +78,8 @@ export function DeveloperProfile({ id }: { id?: string }) {
 
   const [fetched, setFetched] = useState<Member | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
+  const [qrOpen, setQrOpen] = useState(false);
+  const closeQr = useCallback(() => setQrOpen(false), []);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
@@ -114,8 +117,12 @@ export function DeveloperProfile({ id }: { id?: string }) {
     <>
       <AppBar
         title={isMe ? t("nav.profile") : view.name} back={!isMe} parent={isMe ? undefined : { label: t("nav.developers"), href: "/developers" }}
-        actions={isMe ? <BarButton label={t("nav.settings")} onClick={() => router.push("/settings")}><Settings className="size-[18px]" /></BarButton> : undefined}
+        actions={<>
+          {view.id && <BarButton label={t("qr.show")} onClick={() => { haptic.impact("light"); setQrOpen(true); }}><QrCode className="size-[18px]" /></BarButton>}
+          {isMe && <BarButton label={t("nav.settings")} onClick={() => router.push("/settings")}><Settings className="size-[18px]" /></BarButton>}
+        </>}
       />
+      {view.id && <QrSheet open={qrOpen} onClose={closeQr} person={{ id: view.id, name: view.name, username: view.username ?? null, photoUrl: view.photoUrl ?? null }} />}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[var(--feed-w)]">
           <header className="px-3 pb-3 pt-3">
