@@ -54,7 +54,13 @@ type State = {
   toggleJoin: (id: string) => void;
   toggleFollow: (id: string) => void;
   toggleRsvp: (id: string) => void;
+  createEvent: (input: EventInput) => Promise<CommunityEvent>;
+  updateEvent: (id: string, input: Partial<EventInput>) => Promise<void>;
+  deleteEvent: (id: string) => Promise<void>;
 };
+
+export type EventInput = { title: string; place: string; date: number; kind: CommunityEvent["kind"]; description: string };
+const byDate = (a: CommunityEvent, b: CommunityEvent) => a.date - b.date;
 
 /** A new post goes to the top of "latest" and its kind feed; personalised feeds are refetched on next view. */
 const invalidate = (feeds: State["feeds"], post: Post): State["feeds"] => {
@@ -200,6 +206,19 @@ export const useCommunity = create<State>()((set, get) => {
     },
     deleteAccount: async () => { await api("/me", { method: "DELETE" }); },
 
+    createEvent: async (input) => {
+      const e = await api<CommunityEvent>("/events", { method: "POST", json: { ...input, date: new Date(input.date).toISOString() } });
+      if (e.date >= Date.now()) set((s) => ({ events: [...s.events, e].sort(byDate) }));
+      return e;
+    },
+    updateEvent: async (id, input) => {
+      const e = await api<CommunityEvent>(`/events/${id}`, { method: "PATCH", json: { ...input, ...(input.date ? { date: new Date(input.date).toISOString() } : {}) } });
+      set((s) => ({ events: s.events.map((x) => (x.id === id ? e : x)).sort(byDate) }));
+    },
+    deleteEvent: async (id) => {
+      await api(`/events/${id}`, { method: "DELETE" });
+      set((s) => ({ events: s.events.filter((x) => x.id !== id) }));
+    },
     createChannel: async (input) => {
       const c = await api<Channel>("/channels", { method: "POST", json: input });
       set((s) => ({ channels: [...s.channels, c] }));

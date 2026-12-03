@@ -57,6 +57,7 @@ model User {
   notificationsIn  Notification[] @relation("recipient")
   notificationsOut Notification[] @relation("actor")
   ownedChannels Channel[] @relation("owner")
+  ownedEvents Event[]  @relation("eventOwner")
 }
 
 model Channel {
@@ -158,7 +159,12 @@ model Event {
   /// meetup | workshop | hackathon | online | community
   kind        String   @default("meetup")
   description String   @default("")
+  /// Member who created it (null for seeded / admin-created events).
+  ownerId     String?
+  owner       User?    @relation("eventOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   rsvps       Rsvp[]
+
+  @@index([date])
 }
 
 model Rsvp {

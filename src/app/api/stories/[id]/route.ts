@@ -1,6 +1,7 @@
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/server/auth";
-import { HttpError, route } from "@/lib/server/http";
+import { body, HttpError, route } from "@/lib/server/http";
 
 type P = { id: string };
 
@@ -19,5 +20,17 @@ export const DELETE = route<P>(async (req, { id }) => {
   const s = await db.story.findUnique({ where: { id }, select: { authorId: true, mediaId: true } });
   if (!s || s.authorId !== me.id) throw new HttpError(404, "not found");
   await db.media.delete({ where: { id: s.mediaId } }); // cascades to the story and its views
+  return { ok: true };
+});
+
+const patchSchema = z.object({ caption: z.string().trim().max(200) });
+
+/** Author edits the caption. */
+export const PATCH = route<P>(async (req, { id }) => {
+  const me = await requireUser(req);
+  const { caption } = await body(req, patchSchema);
+  const s = await db.story.findUnique({ where: { id }, select: { authorId: true } });
+  if (!s || s.authorId !== me.id) throw new HttpError(404, "not found");
+  await db.story.update({ where: { id }, data: { caption } });
   return { ok: true };
 });

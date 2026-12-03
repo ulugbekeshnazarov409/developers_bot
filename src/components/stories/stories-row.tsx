@@ -4,6 +4,11 @@ import { toast } from "sonner";
 import { Plus } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
+import type { PostMedia } from "@/lib/types";
 import { useT } from "@/i18n";
 import { errorText } from "@/lib/error-text";
 import { haptic } from "@/lib/haptics";
@@ -27,19 +32,33 @@ export function StoriesRow({ className }: { className?: string }) {
   const { groups, load, open, publish } = useStories();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<PostMedia | null>(null);
+  const [caption, setCaption] = useState("");
+  const [sharing, setSharing] = useState(false);
   useEffect(() => { void load(); }, [load]);
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true);
     try {
-      await publish(await uploadMedia(file));
-      haptic.notify("success");
-      toast.success(t("story.published"));
+      setCaption("");
+      setDraft(await uploadMedia(file)); // review + caption before it goes live
     } catch (e) {
       haptic.notify("error");
       toast.error(e instanceof UploadError ? t(e.code === "size" ? "story.tooBig" : "story.badType") : errorText(e));
     } finally { setBusy(false); if (input.current) input.current.value = ""; }
+  };
+
+  const share = async () => {
+    if (!draft) return;
+    setSharing(true);
+    try {
+      await publish(draft, caption.trim());
+      haptic.notify("success");
+      toast.success(t("story.published"));
+      setDraft(null);
+    } catch (e) { haptic.notify("error"); toast.error(errorText(e)); }
+    finally { setSharing(false); }
   };
 
   if (!me) return null;
@@ -70,6 +89,23 @@ export function StoriesRow({ className }: { className?: string }) {
           <span className={cn("w-full truncate text-center text-[11px]", g.seen ? "text-muted-foreground" : "font-medium text-foreground")}>{g.author.name.split(" ")[0]}</span>
         </div>
       ))}
+      <Drawer open={!!draft} onOpenChange={(o) => !o && !sharing && setDraft(null)}>
+        <DrawerContent>
+          {draft && (
+            <div className="space-y-4 px-4 pb-4 pt-2">
+              <DrawerTitle className="t-display">{t("story.add")}</DrawerTitle>
+              <div className="mx-auto aspect-[9/16] max-h-[52vh] overflow-hidden rounded-2xl bg-black">
+                {draft.kind === "photo"
+                  // eslint-disable-next-line @next/next/no-img-element -- signed same-origin stream
+                  ? <img src={draft.url} alt="" className="size-full object-contain" />
+                  : <video src={draft.url} autoPlay muted loop playsInline className="size-full object-contain" />}
+              </div>
+              <Input aria-label={t("story.caption")} placeholder={t("story.captionPh")} value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} />
+              <Button size="lg" className="h-12 w-full rounded-full" disabled={sharing} onClick={share}>{sharing && <Spinner />}{t("story.publish")}</Button>
+            </div>
+          )}
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }

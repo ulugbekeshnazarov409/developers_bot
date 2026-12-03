@@ -2,8 +2,12 @@
 import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useState } from "react";
-import { CalendarDays, Clock, MapPin, Users } from "@/components/icons";
-import { AppBar } from "@/components/app-bar";
+import { CalendarDays, Clock, MapPin, Pencil, Plus, Trash2, Users } from "@/components/icons";
+import { toast } from "sonner";
+import { useConfirm } from "@/components/confirm-provider";
+import { errorText } from "@/lib/error-text";
+import { EventEditorSheet } from "./event-editor-sheet";
+import { AppBar, BarButton } from "@/components/app-bar";
 import { Badge } from "@/components/ui/badge";
 import { gradientCss } from "@/lib/channel-theme";
 import { Button } from "@/components/ui/button";
@@ -34,10 +38,14 @@ export function EventsView() {
   const { t, lang } = useT();
   const upcoming = useCommunity((s) => s.events);
   const toggleRsvp = useCommunity((s) => s.toggleRsvp);
+  const deleteEvent = useCommunity((s) => s.deleteEvent);
+  const isAdmin = useCommunity((s) => !!s.me?.isAdmin);
+  const confirm = useConfirm();
+  const [editor, setEditor] = useState<"new" | "edit" | null>(null);
   const [tab, setTab] = useState<Tab>("upcoming");
   const [past, setPast] = useState<CommunityEvent[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  useBackButton(selected ? () => setSelected(null) : null);
+  useBackButton(selected && !editor ? () => setSelected(null) : null);
 
   useEffect(() => {
     if (tab !== "past" || past) return;
@@ -46,10 +54,23 @@ export function EventsView() {
 
   const rows = tab === "upcoming" ? upcoming : tab === "mine" ? upcoming.filter((e) => e.rsvp) : past;
   const current = [...upcoming, ...(past ?? [])].find((e) => e.id === selected);
+  const canManage = !!current && (current.mine || isAdmin);
+
+  const askDelete = async () => {
+    if (!current) return;
+    const ok = await confirm({ title: t("evx.delete.title"), description: t("evx.delete.desc"), confirmLabel: t("common.delete") });
+    if (!ok) return;
+    try {
+      await deleteEvent(current.id);
+      setPast((p) => p?.filter((e) => e.id !== current.id) ?? null);
+      setSelected(null);
+      haptic.notify("warning");
+    } catch (e) { toast.error(errorText(e)); }
+  };
 
   return (
     <>
-      <AppBar title={t("ev.title")} />
+      <AppBar title={t("ev.title")} actions={<BarButton label={t("evx.new")} onClick={() => { haptic.selection(); setEditor("new"); }}><Plus className="size-5" /></BarButton>} />
       <ChipRow value={tab} onChange={(v) => setTab(v as Tab)} items={[{ id: "upcoming", label: t("ev.upcoming") }, { id: "past", label: t("ev.past") }, { id: "mine", label: t("ev.mine"), count: upcoming.filter((e) => e.rsvp).length || undefined }]} />
       <div className="mx-auto min-h-0 w-full max-w-[var(--feed-w)] flex-1 overflow-y-auto overscroll-contain">
         {!rows && <ListSkeleton rows={4} media="square" />}
@@ -68,7 +89,7 @@ export function EventsView() {
             {tab !== "past" && <Button size="sm" className="mt-3 h-9 w-full rounded-full sm:w-auto" variant={e.rsvp ? "secondary" : "outline"} aria-pressed={e.rsvp} onClick={() => { haptic.notify(e.rsvp ? "warning" : "success"); toggleRsvp(e.id); }}>{e.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
           </div>
         ))}
-        {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} />}
+        {rows && rows.length === 0 && <EmptyState icon={<CalendarDays />} description={t("ev.none")} action={tab !== "past" ? <Button size="sm" className="rounded-full" onClick={() => setEditor("new")}><Plus className="size-4" />{t("evx.new")}</Button> : undefined} />}
       </div>
 
       <Drawer open={!!current} onOpenChange={(o) => !o && setSelected(null)}>
@@ -82,11 +103,19 @@ export function EventsView() {
                 <div className="flex items-center gap-3 px-3.5 py-3"><Users className="size-4 text-text-2" /><dd>{t("ev.attending", { n: current.going })}</dd></div>
               </dl>
               <p className="prose-body text-text-2">{current.description || t("ev.noDescription")}</p>
+              {canManage && (
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="secondary" className="h-11 rounded-full" onClick={() => setEditor("edit")}><Pencil className="size-4" />{t("evx.edit")}</Button>
+                  <Button variant="destructive" className="h-11 rounded-full" onClick={askDelete}><Trash2 className="size-4" />{t("common.delete")}</Button>
+                </div>
+              )}
               {!(past ?? []).some((e) => e.id === current.id) && <Button size="lg" className="w-full" variant={current.rsvp ? "secondary" : "default"} onClick={() => toggleRsvp(current.id)}>{current.rsvp ? t("ch.goingYes") : t("ch.going")}</Button>}
             </div>
           )}
         </DrawerContent>
       </Drawer>
+      <EventEditorSheet mode={editor} editing={current} onClose={() => setEditor(null)}
+        onSaved={(e) => { setPast((p) => p?.map((x) => (x.id === e.id ? e : x)) ?? null); if (editor === "new") { setTab("upcoming"); setSelected(null); } }} />
     </>
   );
 }

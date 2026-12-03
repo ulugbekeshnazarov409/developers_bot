@@ -56,9 +56,9 @@ export const toMember = (u: MemberRow, origin?: GeoPoint | null): Member => ({
   reputation: u.reputation + u._count.posts * 10, following: u.followers.length > 0, level: u.level, followers: u._count.followers, followingCount: u._count.following, posts: u._count.posts, comments: u._count.comments, goals: u.goals, createdAt: u.createdAt.getTime(),
 });
 
-export const toEvent = (e: { id: string; title: string; place: string; date: Date; kind: string; description: string; _count: { rsvps: number }; rsvps: unknown[] }): CommunityEvent => ({
+export const toEvent = (e: { id: string; title: string; place: string; date: Date; kind: string; description: string; ownerId: string | null; _count: { rsvps: number }; rsvps: unknown[] }, viewerId?: string): CommunityEvent => ({
   id: e.id, title: e.title, place: e.place, date: e.date.getTime(), going: e._count.rsvps, rsvp: e.rsvps.length > 0,
-  kind: e.kind as CommunityEvent["kind"], description: e.description,
+  kind: e.kind as CommunityEvent["kind"], description: e.description, mine: !!viewerId && e.ownerId === viewerId,
 });
 export const eventInclude = (viewerId: string) =>
   ({ _count: { select: { rsvps: true } }, rsvps: { where: { userId: viewerId }, select: { userId: true } } }) satisfies Prisma.EventInclude;

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Check, Image as ImageIcon, Mic, Paperclip, Plus, Video, X } from "@/components/icons";
+import { Check, Image as ImageIcon, Mic, Paperclip, Plus, Trash2, Video, X } from "@/components/icons";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/kit/drawer";
 import { EmptyState } from "@/components/kit/empty-state";
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,15 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
     if (input.current) input.current.value = "";
   };
 
+  const discard = async (m: PostMedia) => {
+    try {
+      await api(`/media/${m.id}`, { method: "DELETE" });
+      haptic.notify("warning");
+      setTray((tr) => tr?.filter((x) => x.id !== m.id) ?? null);
+      onChange(value.filter((x) => x.id !== m.id));
+    } catch (e) { toast.error(errorText(e)); }
+  };
+
   const selected = new Set(value.map((m) => m.id));
   const toggle = (m: PostMedia) => {
     haptic.selection();
@@ -97,12 +106,14 @@ export function MediaPicker({ value, onChange }: { value: PostMedia[]; onChange:
               : (
                 <ul className="grid grid-cols-3 gap-2">
                   {tray.map((m) => (
-                    <li key={m.id}>
+                    <li key={m.id} className="relative">
                       <button type="button" onClick={() => toggle(m)} aria-pressed={selected.has(m.id)}
                         className={cn("relative aspect-square w-full overflow-hidden rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-ring", selected.has(m.id) ? "border-primary ring-2 ring-primary" : "border-border")}>
                         <Thumb m={m} />
                         {selected.has(m.id) && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-3" /></span>}
                       </button>
+                      <button type="button" aria-label={t("media.delete")} onClick={() => discard(m)}
+                        className="absolute bottom-1 right-1 grid size-7 place-items-center rounded-full bg-background/90 text-destructive shadow outline-none focus-visible:ring-2 focus-visible:ring-ring"><Trash2 className="size-3.5" /></button>
                     </li>
                   ))}
                 </ul>

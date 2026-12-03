@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Eye, Trash2, X } from "@/components/icons";
+import { Check, Eye, Pencil, Trash2, X } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { useConfirm } from "@/components/confirm-provider";
 import { useT } from "@/i18n";
@@ -24,7 +24,8 @@ export function StoryViewer() {
 function Player({ viewing }: { viewing: number }) {
   const { t } = useT();
   const confirm = useConfirm();
-  const { groups, open, markSeen, remove } = useStories();
+  const { groups, open, markSeen, remove, editCaption } = useStories();
+  const [editing, setEditing] = useState<string | null>(null);
   const group = groups?.[viewing];
   const [idx, setIdx] = useState(() => Math.max(0, group?.stories.findIndex((s) => !s.viewed) ?? 0));
   const [paused, setPaused] = useState(false);
@@ -67,6 +68,12 @@ function Player({ viewing }: { viewing: number }) {
     const prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", key); document.body.style.overflow = prevOverflow; };
   }, [viewing, close, next, prev]);
+
+  const saveCaption = async () => {
+    if (!story || editing == null) return;
+    try { await editCaption(story.id, editing); haptic.notify("success"); setEditing(null); setPaused(false); }
+    catch (e) { toast.error(errorText(e)); }
+  };
 
   const askDelete = async () => {
     if (!story) return;
@@ -116,12 +123,22 @@ function Player({ viewing }: { viewing: number }) {
                   <p className="truncate text-sm font-semibold">{group.mine ? t("story.yours") : group.author.name}</p>
                   <p className="text-xs text-white/70">{timeAgo(story.createdAt)}</p>
                 </div>
+                {group.mine && <button type="button" aria-label={t("story.editCaption")} onClick={() => { setPaused(true); setEditing(story.caption); }} className="grid size-9 place-items-center rounded-full outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"><Pencil className="size-5" /></button>}
                 {group.mine && <button type="button" aria-label={t("common.delete")} onClick={askDelete} className="grid size-9 place-items-center rounded-full outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"><Trash2 className="size-5" /></button>}
                 <button type="button" aria-label={t("common.close")} onClick={close} className="grid size-9 place-items-center rounded-full outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"><X className="size-6" /></button>
               </div>
             </div>
 
-            {(story.caption || story.views != null) && (
+            {editing != null && (
+              <form className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 bg-black/80 px-3 pb-[calc(0.75rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))] pt-3"
+                onSubmit={(e) => { e.preventDefault(); void saveCaption(); }}>
+                <input autoFocus value={editing} onChange={(e) => setEditing(e.target.value)} maxLength={200} aria-label={t("story.caption")} placeholder={t("story.captionPh")}
+                  className="h-11 min-w-0 flex-1 rounded-full bg-white/15 px-4 text-[0.9375rem] text-white outline-none placeholder:text-white/50 focus-visible:ring-2 focus-visible:ring-white" />
+                <button type="button" aria-label={t("common.cancel")} onClick={() => { setEditing(null); setPaused(false); }} className="grid size-11 place-items-center rounded-full hover:bg-white/15"><X className="size-5" /></button>
+                <button type="submit" aria-label={t("post.save")} className="grid size-11 place-items-center rounded-full bg-white text-black"><Check className="size-5" /></button>
+              </form>
+            )}
+            {editing == null && (story.caption || story.views != null) && (
               <div className="pointer-events-none absolute inset-x-0 bottom-0 space-y-2 px-4 pb-[calc(1.25rem+var(--tg-safe-bottom,0px)+env(safe-area-inset-bottom,0px))]">
                 {story.caption && <p className="text-[0.9375rem] leading-snug">{story.caption}</p>}
                 {story.views != null && <p className="flex items-center gap-1.5 text-sm text-white/80"><Eye className="size-4" />{story.views}</p>}

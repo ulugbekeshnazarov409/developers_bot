@@ -25,7 +25,7 @@ export type PostMedia = { id: string; kind: MediaKind; url: string; width: numbe
 export type PostKind = "question" | "article" | "discussion";
 export type FeedKey = "foryou" | "following" | "latest" | "trending" | "question" | "article" | "discussion";
 export type EventKind = "meetup" | "workshop" | "hackathon" | "online" | "community";
-export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number; rsvp: boolean; kind: EventKind; description: string };
+export type CommunityEvent = { id: string; title: string; place: string; date: number; going: number; rsvp: boolean; kind: EventKind; description: string; /** created by the viewer */ mine: boolean };
 export type Explore = { tags: { tag: string; count: number }[]; contributors: Member[]; active: Member[] };
 export type ActivityItem = { id: string; type: "post" | "comment"; at: number; post: { id: string; title: string }; excerpt: string };
 
