@@ -166,15 +166,29 @@ function Camera({ onShot, onPick, onText, onClose }: { onShot: (blob: Blob) => v
   const holdTimer = useRef(0);
   const pressed = useRef(false);
 
+  // The microphone track outlives camera flips, so flipping asks Telegram for the camera only (no second mic prompt).
+  const mic = useRef<MediaStreamTrack | null>(null);
+  useEffect(() => () => { mic.current?.stop(); mic.current = null; }, []);
+
   useEffect(() => {
     let s: MediaStream | null = null, live = true;
     if (!navigator.mediaDevices?.getUserMedia) { queueMicrotask(() => setState("denied")); return; }
     const video_ = { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } };
-    // microphone too, for hold-to-record video; fall back to a silent camera if it's refused
-    navigator.mediaDevices.getUserMedia({ video: video_, audio: true }).catch(() => navigator.mediaDevices.getUserMedia({ video: video_, audio: false }))
-      .then((x) => { if (!live) { x.getTracks().forEach((t) => t.stop()); return; } s = x; stream.current = x; if (video.current) { video.current.srcObject = x; void video.current.play().catch(() => null); } setState("live"); })
-      .catch(() => live && setState("denied"));
-    return () => { live = false; s?.getTracks().forEach((t) => t.stop()); stream.current = null; };
+    const haveMic = mic.current?.readyState === "live";
+    // first open: camera + microphone in one request (one permission dialog); fall back to a silent camera if refused
+    const req = haveMic
+      ? navigator.mediaDevices.getUserMedia({ video: video_, audio: false })
+      : navigator.mediaDevices.getUserMedia({ video: video_, audio: true }).catch(() => navigator.mediaDevices.getUserMedia({ video: video_, audio: false }));
+    req.then((x) => {
+      if (!live) { x.getVideoTracks().forEach((t) => t.stop()); x.getAudioTracks().forEach((t) => { if (!mic.current) mic.current = t; else t.stop(); }); return; }
+      const a = x.getAudioTracks()[0];
+      if (a && !mic.current) mic.current = a;
+      const out = new MediaStream([...x.getVideoTracks(), ...(mic.current ? [mic.current] : [])]);
+      s = out; stream.current = out;
+      if (video.current) { video.current.srcObject = new MediaStream(x.getVideoTracks()); void video.current.play().catch(() => null); }
+      setState("live");
+    }).catch(() => live && setState("denied"));
+    return () => { live = false; s?.getVideoTracks().forEach((t) => t.stop()); stream.current = null; };
   }, [facing]);
 
   const startRec = () => {
@@ -388,6 +402,9 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
 
   const share = async () => {
     setBusy(true);
+    // created synchronously in the tap: WebViews only let an AudioContext run if it starts from a gesture
+    const ac = source.kind === "video" && typeof AudioContext !== "undefined" ? new AudioContext() : null;
+    void ac?.resume().catch(() => null);
     try {
       let file: File;
       if (source.kind === "video") {
@@ -395,7 +412,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
         // longer than a minute or too heavy for the media store → re-encode (first 60 s, fitted bitrate) in the browser
         if (!vinfo || !fitsStory(file, vinfo)) {
           setPhase({ k: "opt", p: 0 });
-          try { file = await transcodeVideo(file, { onProgress: (p) => setPhase({ k: "opt", p }) }); }
+          try { file = await transcodeVideo(file, { audioContext: ac ?? undefined, onProgress: (p) => setPhase({ k: "opt", p }) }); }
           catch { throw new UploadError("size", "cannot fit"); }
         }
       } else file = await renderStory(source.kind === "photo" ? source.img : null, bg, strokes, layers);
@@ -407,7 +424,7 @@ function Editor({ source, onBack, onDone }: { source: Source; onBack: () => void
     } catch (e) {
       haptic.notify("error");
       toast.error(e instanceof UploadError ? t(e.code === "size" ? "story.tooBig" : "story.badType") : errorText(e));
-    } finally { setBusy(false); setPhase(null); }
+    } finally { setBusy(false); setPhase(null); void ac?.close().catch(() => null); }
   };
 
   useBackButton(mode !== "idle" ? () => (mode === "text" ? commitText() : setMode("idle")) : onBack);

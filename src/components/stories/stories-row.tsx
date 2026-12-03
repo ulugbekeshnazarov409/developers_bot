@@ -10,6 +10,7 @@ import { useCommunity } from "@/store/community-store";
 import { useStories } from "@/store/story-store";
 import { StoryEditor } from "./story-editor";
 import { StoryRing as Ring } from "./story-ring";
+import { primeStoryVideo } from "./story-video";
 
 /** Instagram/Telegram-style strip above the feed tabs: your "add story" bubble first, then everyone with an active (24 h) story. */
 export function StoriesRow({ className }: { className?: string }) {
@@ -28,7 +29,7 @@ export function StoriesRow({ className }: { className?: string }) {
     <div className={cn("no-scrollbar flex gap-3.5 overflow-x-auto px-4 pb-1 pt-2", className)} role="list" aria-label={t("story.title")}>
       <div role="listitem" className="relative flex w-[3.75rem] shrink-0 flex-col items-center gap-1">
         <button type="button" aria-label={mine >= 0 ? t("story.view") : t("story.add")}
-          onClick={() => { if (mine >= 0) { haptic.selection(); open(mine); } else create(); }}
+          onClick={() => { if (mine >= 0) { haptic.selection(); primeStoryVideo(); open(mine); } else create(); }}
           className="rounded-full outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
           <Ring stories={mine >= 0 ? groups![mine].stories : null}><Avatar name={me.name} id={me.id} src={me.photoUrl ?? undefined} className="size-full" /></Ring>
         </button>
@@ -41,7 +42,7 @@ export function StoriesRow({ className }: { className?: string }) {
       {!groups && Array.from({ length: 4 }, (_, i) => <div key={i} className="flex w-[3.75rem] shrink-0 flex-col items-center gap-1"><Skeleton className="size-[3.75rem] rounded-full" /><Skeleton className="h-2.5 w-10" /></div>)}
       {others.map(({ g, i }) => (
         <div key={g.author.id} role="listitem" className="flex w-[3.75rem] shrink-0 flex-col items-center gap-1">
-          <button type="button" aria-label={g.author.name} onClick={() => { haptic.selection(); open(i); }} className="rounded-full outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
+          <button type="button" aria-label={g.author.name} onClick={() => { haptic.selection(); primeStoryVideo(); open(i); }} className="rounded-full outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring active:scale-95">
             <Ring stories={g.stories}><Avatar name={g.author.name} id={g.author.id} src={g.author.photoUrl ?? undefined} className="size-full" /></Ring>
           </button>
           <span className={cn("w-full truncate text-center text-[11px]", g.seen ? "text-muted-foreground" : "font-medium text-foreground")}>{g.author.name.split(" ")[0]}</span>

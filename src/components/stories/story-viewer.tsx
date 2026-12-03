@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Check, ChevronUpIcon, Eye, Heart, HeartFill, MoreHorizontal, Pencil, Send, Trash2, Volume2, VolumeX, X } from "@/components/icons";
 import { Avatar } from "@/components/kit/avatar";
 import { StoryRing } from "./story-ring";
+import { storySound, storyVideo } from "./story-video";
 import { useConfirm } from "@/components/confirm-provider";
 import { Spinner } from "@/components/ui/spinner";
 import { useBackButton } from "@/hooks/use-telegram-buttons";
@@ -71,17 +72,23 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
   const [held, setHeld] = useState(false); // finger down → pause + hide chrome
   const [busyUi, setBusyUi] = useState<"menu" | "reply" | "caption" | "viewers" | null>(null);
   const [pct, setPct] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => !storySound.on);
+  const [soundBlocked, setSoundBlocked] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState("");
   const [caption, setCaption] = useState("");
   const [sending, setSending] = useState(false);
   const [burst, setBurst] = useState(0);
-  const video = useRef<HTMLVideoElement>(null);
+  const videoHost = useRef<HTMLDivElement>(null);
   const story = group.stories[Math.min(idx, group.stories.length - 1)];
   const paused = held || busyUi != null || !loaded;
 
-  const goto = useCallback((i: number) => { setIdx(i); setPct(0); setLoaded(false); }, []);
+  // re-entering the same story (e.g. "back" on the first one) restarts it instead of waiting for a load that never comes
+  const goto = useCallback((i: number) => {
+    setPct(0);
+    if (i !== idx) { setIdx(i); setLoaded(false); }
+    else if (group.stories[i]?.media.kind !== "photo") storyVideo().currentTime = 0;
+  }, [idx, group.stories]);
   const nextGroup = useCallback(() => { if (groups && viewing + 1 < groups.length) open(viewing + 1); else onClose(); }, [groups, viewing, open, onClose]);
   const prevGroup = useCallback(() => { if (viewing > 0) open(viewing - 1); else goto(0); }, [viewing, open, goto]);
   const next = useCallback(() => { if (idx < group.stories.length - 1) goto(idx + 1); else nextGroup(); }, [idx, group.stories.length, goto, nextGroup]);
@@ -112,7 +119,50 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
     // eslint-disable-next-line react-hooks/exhaustive-deps -- restart per story / pause toggle only
   }, [sid, isVideo, paused]);
 
-  useEffect(() => { const v = video.current; if (!v) return; if (paused) v.pause(); else void v.play().catch(() => { v.muted = true; setMuted(true); void v.play().catch(() => null); }); }, [paused, sid]);
+  // Mount the shared <video> (see story-video.ts) into this player while a video story is on screen.
+  const nextRef = useRef(next);
+  useEffect(() => { nextRef.current = next; }, [next]);
+  const mediaUrl = story.media.url;
+  useEffect(() => {
+    const host = videoHost.current;
+    if (!isVideo || !host) return;
+    const v = storyVideo();
+    host.appendChild(v);
+    if (v.getAttribute("src") !== mediaUrl) v.src = mediaUrl; else v.currentTime = 0;
+    v.muted = !storySound.on;
+    const onData = () => setLoaded(true);
+    const onTime = () => { if (v.duration) setPct((v.currentTime / v.duration) * 100); };
+    const onEnd = () => nextRef.current();
+    v.addEventListener("loadeddata", onData); v.addEventListener("error", onData);
+    v.addEventListener("timeupdate", onTime); v.addEventListener("ended", onEnd);
+    if (v.readyState >= 2) queueMicrotask(onData);
+    return () => {
+      v.removeEventListener("loadeddata", onData); v.removeEventListener("error", onData);
+      v.removeEventListener("timeupdate", onTime); v.removeEventListener("ended", onEnd);
+      v.pause();
+      if (v.parentNode === host) host.removeChild(v);
+    };
+  }, [sid, isVideo, mediaUrl]);
+
+  useEffect(() => {
+    if (!isVideo) return;
+    const v = storyVideo();
+    if (paused) { v.pause(); return; }
+    v.play().then(() => setSoundBlocked(false)).catch(() => {
+      // the WebView refused audible autoplay: keep the story moving muted and offer "tap for sound"
+      v.muted = true; setMuted(true); setSoundBlocked(storySound.on);
+      void v.play().catch(() => null);
+    });
+  }, [paused, sid, isVideo]);
+
+  /** Runs inside the tap, so it also unlocks sound on the shared element for every following story. */
+  const toggleSound = () => {
+    const v = storyVideo();
+    const on = muted;
+    storySound.on = on; v.muted = !on;
+    setMuted(!on); setSoundBlocked(false);
+    if (!paused) void v.play().catch(() => null);
+  };
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (busyUi) return; if (e.key === "Escape") onClose(); else if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") prev(); };
     window.addEventListener("keydown", key);
@@ -190,12 +240,15 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
             <img key={story.id} src={story.media.url} alt={story.caption} onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} className="absolute inset-0 size-full object-contain" draggable={false} />
           </>
         ) : (
-          <video key={story.id} ref={video} src={story.media.url} autoPlay playsInline muted={muted} onEnded={next}
-            onLoadedData={() => setLoaded(true)} onError={() => setLoaded(true)}
-            onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setPct((v.currentTime / v.duration) * 100); }}
-            className="absolute inset-0 size-full object-contain" />
+          <div ref={videoHost} className="absolute inset-0" />
         )}
         {!loaded && <div className="absolute inset-0 grid place-items-center"><Spinner className="size-7 text-white/80" /></div>}
+        {isVideo && soundBlocked && (
+          <button type="button" onClick={toggleSound} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
+            className={cn("absolute left-1/2 top-[calc(5.5rem+var(--tg-safe-top,0px)+env(safe-area-inset-top,0px))] z-10 flex -translate-x-1/2 items-center gap-2 rounded-pill bg-black/55 px-4 py-2 text-[0.875rem] font-semibold backdrop-blur-md", chrome)}>
+            <VolumeX className="size-4" />{t("storyv.tapSound")}
+          </button>
+        )}
 
         <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent", chrome)} />
         <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/60 to-transparent", chrome)} />
@@ -228,7 +281,7 @@ function Player({ viewing, group, onClose }: { viewing: number; group: StoryGrou
             <p className="shrink-0 text-[0.8125rem] text-white/70">{timeAgo(story.createdAt)}</p>
             <div className="ml-auto flex items-center">
               {isVideo && (
-                <button type="button" aria-label={muted ? t("storyv.unmute") : t("storyv.mute")} onClick={() => setMuted((m) => !m)} className="grid size-10 place-items-center rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <button type="button" aria-label={muted ? t("storyv.unmute") : t("storyv.mute")} onClick={toggleSound} className="grid size-10 place-items-center rounded-pill outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
                 </button>
               )}

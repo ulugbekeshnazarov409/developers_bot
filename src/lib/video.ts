@@ -43,14 +43,16 @@ export const fitsStory = (file: Blob, info: VideoInfo) => info.duration <= STORY
  * bitrate chosen so the result lands under the media-store cap. Plays the source once in real time
  * (frames → canvas → MediaRecorder; sound → WebAudio → the same stream), so it takes as long as the clip.
  */
-export async function transcodeVideo(file: Blob, opts: { maxSec?: number; onProgress?: (p: number) => void; signal?: AbortSignal } = {}): Promise<File> {
+export async function transcodeVideo(file: Blob, opts: { maxSec?: number; onProgress?: (p: number) => void; signal?: AbortSignal; audioContext?: AudioContext } = {}): Promise<File> {
   const mime = recorderMime();
   if (!mime || !("captureStream" in HTMLCanvasElement.prototype)) throw new Error("transcode unsupported");
   const maxSec = opts.maxSec ?? STORY_VIDEO_SEC;
 
   const url = URL.createObjectURL(file);
   const v = document.createElement("video");
-  v.src = url; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+  // muted: silent autoplay is always allowed (an audible one is refused outside a tap in mobile WebViews);
+  // the soundtrack is decoded separately below and mixed into the recording instead
+  v.src = url; v.playsInline = true; v.preload = "auto"; v.muted = true;
   await new Promise<void>((res, rej) => { v.onloadedmetadata = () => res(); v.onerror = () => rej(new Error("unreadable video")); });
   const dur = Math.min(Number.isFinite(v.duration) ? v.duration : maxSec, maxSec);
 
@@ -60,17 +62,18 @@ export async function transcodeVideo(file: Blob, opts: { maxSec?: number; onProg
   const g = canvas.getContext("2d")!;
   const stream = canvas.captureStream(30);
 
-  // audio: route the element through WebAudio into the recorded stream (not to the speakers)
-  let ac: AudioContext | null = null;
+  // audio: decode the soundtrack and play it into the recorded stream (never to the speakers).
+  // `audioContext` should be created inside the Share tap so it is allowed to run.
+  let ac: AudioContext | null = opts.audioContext ?? null, track: AudioBufferSourceNode | null = null;
   try {
-    ac = new AudioContext();
-    const src = ac.createMediaElementSource(v);
+    ac ??= new AudioContext();
+    const buf = await ac.decodeAudioData(await file.arrayBuffer());
     const dest = ac.createMediaStreamDestination();
-    src.connect(dest);
+    track = ac.createBufferSource(); track.buffer = buf; track.connect(dest);
     dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-  } catch { ac = null; v.muted = true; }
+  } catch { track = null; } // no audio track in the file (or undecodable) → silent video
 
-  const audioBps = ac ? 96_000 : 0;
+  const audioBps = track ? 96_000 : 0;
   const videoBps = Math.max(600_000, Math.min(3_500_000, Math.floor((MAX_VIDEO_BYTES * 8 * 0.88) / Math.max(1, dur)) - audioBps));
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: videoBps, ...(audioBps ? { audioBitsPerSecond: audioBps } : {}) });
   const parts: Blob[] = [];
@@ -93,16 +96,18 @@ export async function transcodeVideo(file: Blob, opts: { maxSec?: number; onProg
   v.onended = stop;
 
   try {
-    await ac?.resume();
+    await ac?.resume().catch(() => null);
     g.drawImage(v, 0, 0, canvas.width, canvas.height);
     rec.start(1000);
     await v.play();
+    track?.start(0, v.currentTime); // start the soundtrack together with the picture
     raf = requestAnimationFrame(draw);
     await finished;
   } finally {
     stop();
+    try { track?.stop(); } catch { /* not started */ }
     stream.getTracks().forEach((t) => t.stop());
-    void ac?.close();
+    if (!opts.audioContext) void ac?.close();
     URL.revokeObjectURL(url);
   }
   if (opts.signal?.aborted) throw new DOMException("aborted", "AbortError");
