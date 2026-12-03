@@ -54,6 +54,6 @@ for (const [l, a] of Object.entries(ABOUT)) {
   await call("setMyDescription", { description: a.long, language_code });
 }
 await call("setChatMenuButton", { menu_button: { type: "web_app", text: "Open", web_app: { url: app } } });
-await call("setWebhook", { url: `${app}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message", "callback_query", "inline_query"], drop_pending_updates: false });
+await call("setWebhook", { url: `${app}/api/telegram/webhook`, secret_token: secret, allowed_updates: ["message", "callback_query", "inline_query", "pre_checkout_query"], drop_pending_updates: false });
 console.log(`[bot:setup] ${failed ? `${failed} call(s) failed` : "done"} → ${app}`);
 if (failed && !auto) process.exitCode = 1;

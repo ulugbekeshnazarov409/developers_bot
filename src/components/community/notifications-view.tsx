@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/kit/empty-state";
 import { ListSkeleton } from "@/components/skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheckFill, Bell, CheckCheck, HeartFill, MessageSquareFill, UserPlus } from "@/components/icons";
+import { BadgeCheckFill, Bell, CheckCheck, HeartFill, MessageSquareFill, StarFill, UserPlus } from "@/components/icons";
 import { AppBar, BarButton } from "@/components/app-bar";
 import { Avatar } from "@/components/kit/avatar";
 import { ChipRow } from "@/components/kit/chip-row";
@@ -21,6 +21,7 @@ const META: Record<NotificationType, { icon: React.ReactNode; key: Key }> = {
   comment: { icon: <MessageSquareFill className="size-3" />, key: "notif.comment" },
   follow: { icon: <UserPlus className="size-3" />, key: "notif.follow" },
   solved: { icon: <BadgeCheckFill className="size-3" />, key: "notif.solved" },
+  tip: { icon: <StarFill className="size-3" />, key: "notif.tip" },
 };
 
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

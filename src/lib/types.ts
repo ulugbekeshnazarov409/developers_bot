@@ -29,7 +29,7 @@ export type CommunityEvent = { id: string; title: string; place: string; date: n
 export type Explore = { tags: { tag: string; count: number }[]; contributors: Member[]; active: Member[] };
 export type ActivityItem = { id: string; type: "post" | "comment"; at: number; post: { id: string; title: string }; excerpt: string };
 
-export type NotificationType = "like" | "comment" | "follow" | "solved";
+export type NotificationType = "like" | "comment" | "follow" | "solved" | "tip";
 export type AppNotification = { id: string; type: NotificationType; actor: Author; post: { id: string; title: string } | null; read: boolean; createdAt: number };
 export type SearchResults = { posts: Post[]; members: Member[]; channels: Channel[] };
 

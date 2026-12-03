@@ -4,9 +4,10 @@ import { ListSkeleton } from "@/components/skeletons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, MapPin, QrCode, Settings, UserPen } from "@/components/icons";
+import { History, MapPin, QrCode, Settings, StarFill, UserPen } from "@/components/icons";
 import { QrSheet } from "@/components/qr/qr-sheet";
 import { AppBar, BarButton } from "@/components/app-bar";
+import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
 import { Avatar } from "@/components/kit/avatar";
 import { Cell, Section } from "@/components/kit/cell";
 import { NAV } from "@/lib/nav";
@@ -79,6 +80,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
   const [fetched, setFetched] = useState<Member | null>(null);
   const [tab, setTab] = useState<Tab>("overview");
   const [qrOpen, setQrOpen] = useState(false);
+  const [tip, setTip] = useState<TipTarget | null>(null);
   const closeQr = useCallback(() => setQrOpen(false), []);
   const [editing, setEditing] = useState(false);
 
@@ -122,6 +124,7 @@ export function DeveloperProfile({ id }: { id?: string }) {
           {isMe && <BarButton label={t("nav.settings")} onClick={() => router.push("/settings")}><Settings className="size-[18px]" /></BarButton>}
         </>}
       />
+      <TipSheet target={tip} onClose={() => setTip(null)} />
       {view.id && <QrSheet open={qrOpen} onClose={closeQr} person={{ id: view.id, name: view.name, username: view.username ?? null, photoUrl: view.photoUrl ?? null }} />}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-[var(--feed-w)]">
@@ -133,7 +136,12 @@ export function DeveloperProfile({ id }: { id?: string }) {
                 <Avatar name={view.name} id={view.id} src={view.photoUrl ?? undefined} className="size-20 text-2xl ring-4 ring-card" />
                 {isMe
                   ? <Button size="sm" variant="secondary" className="rounded-pill px-4" onClick={() => setEditing(true)}><UserPen className="size-4" /> {t("dev.edit")}</Button>
-                  : <Button size="sm" variant={view.following ? "secondary" : "default"} className="rounded-pill px-4" onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>}
+                  : (
+                    <div className="flex items-center gap-2">
+                      <Button size="icon-sm" variant="outline" aria-label={t("tip.action")} className="rounded-full" onClick={() => { if (view.id) setTip({ id: view.id, name: view.name, photoUrl: view.photoUrl ?? null }); }}><StarFill className="size-4 text-amber-500" /></Button>
+                      <Button size="sm" variant={view.following ? "secondary" : "default"} className="rounded-pill px-4" onClick={() => { haptic.selection(); if (view.id) toggleFollow(view.id); }}>{view.following ? t("mem.following") : t("mem.follow")}</Button>
+                    </div>
+                  )}
               </div>
               <h2 className="t-display mt-3 break-words">{view.name}</h2>
               <p className="t-meta mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">

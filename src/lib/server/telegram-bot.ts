@@ -4,7 +4,7 @@ import { tgCallStatus } from "./bot-api";
 import { isLang, s, type Lang } from "./bot/strings";
 import { cut, deepBtn, esc } from "./bot/ui";
 
-const KEY = { like: "nLike", comment: "nComment", follow: "nFollow", solved: "nSolved" } as const;
+const KEY = { like: "nLike", comment: "nComment", follow: "nFollow", solved: "nSolved", tip: "nTip" } as const;
 
 /**
  * Pushes an activity notification as a formatted card with an "open" button straight into the post.

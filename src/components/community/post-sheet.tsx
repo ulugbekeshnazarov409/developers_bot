@@ -3,7 +3,7 @@ import { MediaGallery } from "@/components/media/media-gallery";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/lib/error-text";
 import { useState } from "react";
-import { ArrowUp, BadgeCheck, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, StoryShare, Trash2 } from "@/components/icons";
+import { ArrowUp, BadgeCheck, Bookmark, Clock, Copy, MessageSquare, MoreHorizontal, Pencil, Share2, StarFill, StoryShare, Trash2 } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import type { Key } from "@/i18n";
 import { useEffect } from "react";
@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useChannelText, useT } from "@/i18n";
 import { postLink, sharePost } from "@/lib/share";
 import { useStoryShare } from "@/hooks/use-story-share";
+import { TipSheet, type TipTarget } from "@/components/tips/tip-sheet";
 import { timeAgo } from "@/lib/time";
 import { haptic } from "@/lib/haptics";
 import type { Comment } from "@/lib/types";
@@ -72,6 +73,7 @@ function CommentRow({ c, mine, solution, canSolve, postId }: { c: Comment; mine:
 export function PostSheet({ postId, onClose }: { postId: string | null; onClose: () => void }) {
   const { t } = useT();
   const toStory = useStoryShare();
+  const [tip, setTip] = useState<TipTarget | null>(null);
   const chText = useChannelText();
   const post = useCommunity((s) => s.posts.find((p) => p.id === postId));
   const channel = useCommunity((s) => s.channels.find((c) => c.id === post?.channelId));
@@ -161,6 +163,11 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
             <div className="mt-5 rounded-2xl border border-border bg-card px-1.5 py-1">
               <ActionBar post={post} className="w-full" />
             </div>
+            {!mine && (
+              <Button variant="outline" className="mt-2 h-11 w-full gap-2 rounded-2xl text-[length:calc(0.9375rem*var(--fs-scale))] font-semibold" onClick={() => setTip({ id: post.author.id, name: post.author.name, photoUrl: post.author.photoUrl ?? null, postId: post.id })}>
+                <StarFill className="size-4 text-amber-500" />{t("tip.action")}
+              </Button>
+            )}
 
             {/* comments */}
             <h2 className="mt-6 flex items-center gap-2 text-[length:calc(1rem*var(--fs-scale))] font-semibold">
@@ -175,6 +182,7 @@ export function PostSheet({ postId, onClose }: { postId: string | null; onClose:
           </div>
         )}
       </DrawerContent>
+      <TipSheet target={tip} onClose={() => setTip(null)} />
       {post && mine && <ComposerSheet key={post.id} open={editing} editing={post} onClose={() => setEditing(false)} />}
     </Drawer>
   );

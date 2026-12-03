@@ -56,6 +56,7 @@ const T = {
   nLike: ["❤️ <b>{name}</b> postingizni yoqtirdi", "❤️ <b>{name}</b> liked your post", "❤️ <b>{name}</b> оценил(а) ваш пост"],
   nComment: ["💬 <b>{name}</b> izoh qoldirdi", "💬 <b>{name}</b> commented", "💬 <b>{name}</b> оставил(а) комментарий"],
   nFollow: ["👥 <b>{name}</b> sizni kuzata boshladi", "👥 <b>{name}</b> followed you", "👥 <b>{name}</b> подписался(лась) на вас"],
+  nTip: ["⭐️ <b>{name}</b> sizga Telegram Stars yubordi — rahmat!", "⭐️ <b>{name}</b> sent you Telegram Stars as a thank-you", "⭐️ <b>{name}</b> отправил(а) вам Telegram Stars в благодарность"],
   nSolved: ["✅ <b>{name}</b> javobingizni yechim deb belgiladi", "✅ <b>{name}</b> marked your answer as the solution", "✅ <b>{name}</b> отметил(а) ваш ответ как решение"],
   // settings
   settingsHead: ["⚙️ <b>Sozlamalar</b>", "⚙️ <b>Settings</b>", "⚙️ <b>Настройки</b>"],

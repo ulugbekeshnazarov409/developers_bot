@@ -59,6 +59,8 @@ model User {
   notificationsOut Notification[] @relation("actor")
   ownedChannels    Channel[]      @relation("owner")
   ownedEvents      Event[]        @relation("eventOwner")
+  tipsSent         Tip[]          @relation("tipFrom")
+  tipsReceived     Tip[]          @relation("tipTo")
 }
 
 model Channel {
@@ -103,6 +105,7 @@ model Post {
   saves           Save[]
   notifications   Notification[]
   media           Media[]
+  tips            Tip[]
 
   @@index([channelId, createdAt(sort: Desc)])
   @@index([authorId])
@@ -259,4 +262,22 @@ model UploadChunk {
   @@id([uploadId, index])
   @@index([ownerId, uploadId])
   @@index([createdAt])
+}
+
+/// Telegram Stars "thank you" from one member to another (optionally for a post). Written only by the bot webhook
+/// after Telegram confirms the payment; `chargeId` makes the write idempotent.
+model Tip {
+  id        String   @id @default(cuid())
+  fromId    String
+  toId      String
+  postId    String?
+  stars     Int
+  chargeId  String   @unique
+  createdAt DateTime @default(now())
+  from      User     @relation("tipFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to        User     @relation("tipTo", fields: [toId], references: [id], onDelete: Cascade)
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([toId, createdAt(sort: Desc)])
+  @@index([postId])
 }
